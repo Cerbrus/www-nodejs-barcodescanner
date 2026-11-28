@@ -29,7 +29,6 @@
     flex-direction: column;
     min-width: 0;
 }
-.hit-title,
 .hit-detail,
 .hit-owner {
     overflow: hidden;
@@ -38,6 +37,7 @@
 }
 .hit-title {
     font-weight: 600;
+    overflow-wrap: anywhere;
 }
 .hit-detail,
 .hit-owner {
