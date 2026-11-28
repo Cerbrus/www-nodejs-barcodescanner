@@ -15,6 +15,14 @@ export class SoundBlockDto {
     @IsOptional()
     @IsInt()
     public rate?: number;
+
+    @IsOptional()
+    @IsInt()
+    public hz?: number;
+
+    @IsOptional()
+    @IsInt()
+    public toHz?: number;
 }
 
 export class SoundBlocksDto {

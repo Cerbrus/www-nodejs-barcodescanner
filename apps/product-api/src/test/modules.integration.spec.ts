@@ -52,7 +52,7 @@ class TestModule {}
 
 async function checkFeedbackSettings(feedback: FeedbackService): Promise<void> {
     const before = await feedback.getSettings();
-    assert.equal(before.events.find((row) => row.event === 'added')?.soundId, 'beep');
+    assert.equal(before.events.find((row) => row.event === 'added')?.soundId, 'chirp');
     assert.equal(before.events.find((row) => row.event === 'ignored')?.soundId, 'none');
 
     await feedback.setSound('added', 'trill8');
@@ -61,7 +61,7 @@ async function checkFeedbackSettings(feedback: FeedbackService): Promise<void> {
     assert.equal(after.events.find((row) => row.event === 'added')?.soundId, 'trill8');
     assert.equal(after.events.find((row) => row.event === 'added')?.steps[0].kind, 'gate');
     assert.deepEqual(after.events.find((row) => row.event === 'error')?.steps, []);
-    assert.equal(after.events.find((row) => row.event === 'needs_name')?.soundId, 'long');
+    assert.equal(after.events.find((row) => row.event === 'needs_name')?.soundId, 'question');
 
     await assert.rejects(feedback.setSound('added', 'does-not-exist'));
 }
@@ -81,50 +81,79 @@ async function checkSoundPresets(feedback: FeedbackService, events: EventsServic
             'shortShortLong',
             'shortTrill',
             'trill8',
-            'rough500'
+            'rough500',
+            'chirp',
+            'chirpTwice',
+            'question',
+            'tune',
+            'tuneDown',
+            'fall',
+            'siren',
+            'fanfare'
         ]
     );
     assert.deepEqual(starters.find((sound) => sound.id === 'double')?.steps, [
-        { kind: 'on', seconds: 0.06 },
+        { kind: 'on', seconds: 0.06, tone: 2093 },
         { kind: 'off', seconds: 0.07 },
-        { kind: 'on', seconds: 0.06 }
+        { kind: 'on', seconds: 0.06, tone: 2093 }
+    ]);
+    assert.deepEqual(starters.find((sound) => sound.id === 'question')?.steps, [
+        { kind: 'on', seconds: 0.15, tone: 2093 },
+        { kind: 'off', seconds: 0.05 },
+        { kind: 'slide', seconds: 0.25, tone: 2093, toTone: 3136 }
     ]);
 
     const blocks = [
-        { kind: 'beep' as const, ms: 40, rate: 9 },
+        { kind: 'beep' as const, ms: 40, rate: 9, hz: 1760, toHz: 2093 },
         { kind: 'pause' as const, ms: 50 },
         { kind: 'buzz' as const, ms: 200, rate: 300 }
     ];
     const created = (await feedback.createSound(' Fanfare ', blocks)).sounds.at(-1);
     assert.equal(created?.name, 'Fanfare');
-    assert.deepEqual(created?.blocks[0], { kind: 'beep', ms: 40 });
+    assert.deepEqual(created?.blocks[0], { kind: 'beep', ms: 40, hz: 1760 });
     assert.deepEqual(created?.steps.at(-1), { kind: 'gate', hz: 300, duty: 50, seconds: 0.2 });
 
     const emitted: Array<string> = [];
     const watch = events.stream().subscribe((event) => emitted.push(String(event.type)));
     await feedback.setSound('needs_name', created?.id as string);
-    await feedback.changeSound(created?.id as string, undefined, [{ kind: 'trill', ms: 500, rate: 12 }]);
-    feedback.testBlocks([{ kind: 'beep', ms: 100 }]);
+    await feedback.changeSound(created?.id as string, undefined, [{ kind: 'trill', ms: 500, rate: 12, hz: 2637 }]);
+    feedback.testBlocks([{ kind: 'beep', ms: 100, hz: 2093 }]);
     watch.unsubscribe();
     const changed = await feedback.getSettings();
     assert.equal(changed.sounds.at(-1)?.name, 'Fanfare');
-    assert.equal(changed.events.find((row) => row.event === 'needs_name')?.steps[0].hz, 12);
+    assert.deepEqual(changed.events.find((row) => row.event === 'needs_name')?.steps[0], {
+        kind: 'gate',
+        hz: 12,
+        duty: 50,
+        seconds: 0.5,
+        tone: 2637
+    });
     assert.deepEqual(emitted, ['feedback_settings', 'feedback_settings', 'feedback']);
 
     await assert.rejects(feedback.deleteSound(created?.id as string), /used for needs_name/);
-    await assert.rejects(feedback.deleteSound('double'), /used for incremented/);
-    await assert.rejects(feedback.createSound('Te lang', [{ kind: 'beep', ms: 1010 }]), /at most 1000 ms/);
+    await assert.rejects(feedback.deleteSound('chirpTwice'), /used for incremented/);
+    await assert.rejects(feedback.createSound('Te lang', [{ kind: 'beep', ms: 1010, hz: 2093 }]), /at most 1000 ms/);
     const many = Array.from({ length: 50 }, (_, index) => ({
         kind: index % 2 ? ('pause' as const) : ('beep' as const),
-        ms: 20
+        ms: 20,
+        hz: 2093
     }));
     const manyMade = (await feedback.createSound('Mitrailleur', many)).sounds.at(-1);
     assert.equal(manyMade?.blocks.length, 50);
     await feedback.deleteSound(manyMade?.id as string);
     await assert.rejects(feedback.createSound('Stil', [{ kind: 'pause', ms: 100 }]), /makes sound/);
     await assert.rejects(feedback.createSound('Te snel', [{ kind: 'trill', ms: 100, rate: 41 }]), /rate from 4 to 40/);
-    await assert.rejects(feedback.createSound('Krom', [{ kind: 'beep', ms: 15 }]), /10 ms steps/);
-    await assert.rejects(feedback.createSound('  ', [{ kind: 'beep', ms: 10 }]), /name/);
+    await assert.rejects(feedback.createSound('Krom', [{ kind: 'beep', ms: 15, hz: 2093 }]), /10 ms steps/);
+    await assert.rejects(feedback.createSound('  ', [{ kind: 'beep', ms: 10, hz: 2093 }]), /name/);
+    await assert.rejects(feedback.createSound('Toonloos', [{ kind: 'beep', ms: 100 }]), /needs a note from C6 to B7/);
+    await assert.rejects(
+        feedback.createSound('Vals', [{ kind: 'trill', ms: 100, rate: 8, hz: 2000 }]),
+        /needs a note from C6 to B7/
+    );
+    await assert.rejects(
+        feedback.createSound('Vlak', [{ kind: 'slide', ms: 100, hz: 2093, toHz: 2093 }]),
+        /another note to slide to/
+    );
 
     await feedback.setSound('needs_name', 'long');
     assert.equal((await feedback.deleteSound(created?.id as string)).sounds.length, starters.length);
@@ -322,10 +351,10 @@ describe('scan flow against a real database', () => {
         const feedback = app.get(FeedbackService);
         const soundOf = async (name: string): Promise<string | undefined> =>
             (await feedback.getSettings()).events.find(({ event }) => event === name)?.soundId;
-        assert.equal(await soundOf('recipe'), 'trill8');
+        assert.equal(await soundOf('recipe'), 'tune');
 
         await feedback.setSound('added', 'beep');
-        await app.get<Repository<SoundEntity>>(getRepositoryToken(SoundEntity)).delete('trill8');
+        await app.get<Repository<SoundEntity>>(getRepositoryToken(SoundEntity)).delete('tune');
         assert.equal(await soundOf('recipe'), 'beep');
 
         await feedback.setSound('recipe', 'none');

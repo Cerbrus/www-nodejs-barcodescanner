@@ -84,22 +84,22 @@ describe('ApiService', () => {
             [() => api.setFeedbackSound('added', 'blip'), 'PUT', '/feedback/settings/added', { soundId: 'blip' }],
             [() => api.testSound('blip'), 'POST', '/feedback/test', { soundId: 'blip' }],
             [
-                () => api.testSoundBlocks([{ kind: 'beep', ms: 50 }]),
+                () => api.testSoundBlocks([{ kind: 'beep', ms: 50, hz: 2093 }]),
                 'POST',
                 '/feedback/test-blocks',
-                { blocks: [{ kind: 'beep', ms: 50 }] }
+                { blocks: [{ kind: 'beep', ms: 50, hz: 2093 }] }
             ],
             [
-                () => api.createSound('Toeter', [{ kind: 'beep', ms: 50 }]),
+                () => api.createSound('Toeter', [{ kind: 'beep', ms: 50, hz: 2093 }]),
                 'POST',
                 '/feedback/sounds',
-                { name: 'Toeter', blocks: [{ kind: 'beep', ms: 50 }] }
+                { name: 'Toeter', blocks: [{ kind: 'beep', ms: 50, hz: 2093 }] }
             ],
             [
                 () =>
                     api.changeSound('s1', undefined, [
                         { kind: 'pause', ms: 50 },
-                        { kind: 'beep', ms: 50 }
+                        { kind: 'beep', ms: 50, hz: 2093 }
                     ]),
                 'PUT',
                 '/feedback/sounds/s1',
@@ -107,7 +107,7 @@ describe('ApiService', () => {
                     name: undefined,
                     blocks: [
                         { kind: 'pause', ms: 50 },
-                        { kind: 'beep', ms: 50 }
+                        { kind: 'beep', ms: 50, hz: 2093 }
                     ]
                 }
             ],

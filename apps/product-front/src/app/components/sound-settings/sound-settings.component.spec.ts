@@ -9,7 +9,7 @@ import { FeedbackSettings } from '../../models';
 import { ApiService } from '../../services/api.service';
 import { SoundSettingsComponent } from './sound-settings.component';
 
-const beep: Array<SoundBlock> = [{ kind: 'beep', ms: 80 }];
+const beep: Array<SoundBlock> = [{ kind: 'beep', ms: 80, hz: 2093 }];
 const SETTINGS: FeedbackSettings = {
     events: [
         { event: 'added', soundId: 'beep', steps: [] },
@@ -17,7 +17,7 @@ const SETTINGS: FeedbackSettings = {
     ],
     sounds: [
         { id: 'beep', blocks: beep, steps: [] },
-        { id: 'a1b2c3d4', name: 'Fanfare', blocks: [{ kind: 'trill', ms: 500, rate: 12 }], steps: [] }
+        { id: 'a1b2c3d4', name: 'Fanfare', blocks: [{ kind: 'trill', ms: 500, rate: 12, hz: 2093 }], steps: [] }
     ]
 };
 
@@ -137,7 +137,7 @@ describe('SoundSettingsComponent', () => {
         click(page, 'app-sound-editor button.save');
         await settle();
 
-        expect(api.createSound).toHaveBeenCalledWith('Toeter', [{ kind: 'beep', ms: 100 }]);
+        expect(api.createSound).toHaveBeenCalledWith('Toeter', [{ kind: 'beep', ms: 100, hz: 2093 }]);
         expect(api.setFeedbackSound).toHaveBeenCalledWith('added', 'new12345');
         expect(page.querySelector('app-sound-editor')).toBeNull();
     });
@@ -166,7 +166,7 @@ describe('SoundSettingsComponent', () => {
         expect(page.querySelector('app-sound-editor')).not.toBeNull();
         expect((page.querySelector('#sound-name') as HTMLInputElement).value).toBe('Fanfare 2');
         expect(api.createSound).toHaveBeenCalledWith('Fanfare sound.copySuffix', [
-            { kind: 'trill', ms: 500, rate: 12 }
+            { kind: 'trill', ms: 500, rate: 12, hz: 2093 }
         ]);
         expect(texts(page, '.row.preset .font-semibold')).toEqual(['sound.name.beep', 'Fanfare', 'Fanfare 2']);
     });

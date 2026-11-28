@@ -76,6 +76,40 @@
                     />
                     <span class="text-sm">{{ 'sound.duration' | translate: { ms: block.ms } }}</span>
                 </label>
+                @if (block.kind === 'beep' || block.kind === 'trill' || block.kind === 'slide') {
+                    @let note = notes[noteStep(block.hz)];
+                    <label class="slider pitch">
+                        <input
+                            #hzField
+                            type="range"
+                            min="0"
+                            [max]="notes.length - 1"
+                            step="1"
+                            [value]="noteStep(block.hz)"
+                            [attr.aria-label]="'sound.pitchLabel' | translate"
+                            (input)="change(index, 'hz', notes[+hzField.value].hz)"
+                        />
+                        <span class="text-sm">{{ 'sound.pitch' | translate: { note: note.name, hz: note.hz } }}</span>
+                    </label>
+                }
+                @if (block.kind === 'slide') {
+                    @let toNote = notes[noteStep(block.toHz)];
+                    <label class="slider pitch-to">
+                        <input
+                            #toHzField
+                            type="range"
+                            min="0"
+                            [max]="notes.length - 1"
+                            step="1"
+                            [value]="noteStep(block.toHz)"
+                            [attr.aria-label]="'sound.pitchToLabel' | translate"
+                            (input)="change(index, 'toHz', notes[+toHzField.value].hz)"
+                        />
+                        <span class="text-sm">{{
+                            'sound.pitchTo' | translate: { note: toNote.name, hz: toNote.hz }
+                        }}</span>
+                    </label>
+                }
                 @if (block.kind === 'trill' || block.kind === 'buzz') {
                     <label class="slider">
                         <input
@@ -96,9 +130,9 @@
     </div>
 
     <span class="field-label">{{ 'sound.addBlock' | translate }}</span>
-    <div class="grid grid-cols-4 gap-2">
+    <div class="grid grid-cols-5 gap-1">
         @for (kind of kinds; track kind) {
-            <button type="button" class="btn add px-2 text-sm" (click)="add(kind)">
+            <button type="button" class="btn add px-1 text-xs" (click)="add(kind)">
                 {{ 'sound.kind.' + kind | translate }}
             </button>
         }

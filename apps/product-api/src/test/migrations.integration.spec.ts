@@ -21,6 +21,7 @@ import { RecipeCategory1764100000000 } from '../data/migrations/1764100000000-re
 import { RecipeSourceUrl1764200000000 } from '../data/migrations/1764200000000-recipe-source-url';
 import { RecipePicture1764300000000 } from '../data/migrations/1764300000000-recipe-picture';
 import { StockedProducts1764400000000 } from '../data/migrations/1764400000000-stocked-products';
+import { SoundPitch1764500000000 } from '../data/migrations/1764500000000-sound-pitch';
 
 const folder = mkdtempSync(join(tmpdir(), 'barcodescanner-migrations-'));
 
@@ -126,6 +127,40 @@ describe('migrations', () => {
         assert.deepEqual(await database.query('SELECT "event", "sound_id" FROM "feedback_setting" ORDER BY "event"'), [
             { event: 'error', sound_id: 'trill8' },
             { event: 'ignored', sound_id: 'none' }
+        ]);
+    });
+
+    it('gives every beep and trill a note and adds the sounds with pitch, and takes both away again', async () => {
+        const blocksOf = async (id: string): Promise<unknown> =>
+            JSON.parse(
+                (
+                    (await database.query('SELECT "blocks" FROM "sound" WHERE "id" = ?', [id])) as Array<{
+                        blocks: string;
+                    }>
+                )[0]?.blocks ?? 'null'
+            );
+        const runner = database.createQueryRunner();
+        await new SoundPitch1764500000000().up(runner);
+        await database.query(`INSERT INTO "feedback_setting" ("event", "sound_id") VALUES ('added', 'chirp')`);
+
+        assert.deepEqual(await blocksOf('trill8'), [{ kind: 'trill', ms: 900, rate: 8, hz: 2093 }]);
+        assert.deepEqual(await blocksOf('rough500'), [{ kind: 'buzz', ms: 600, rate: 500 }]);
+        assert.deepEqual(await blocksOf('chirp'), [{ kind: 'slide', ms: 90, hz: 1568, toHz: 2093 }]);
+        assert.equal(((await database.query('SELECT "id" FROM "sound"')) as Array<unknown>).length, 19);
+
+        await new SoundPitch1764500000000().down(runner);
+
+        assert.deepEqual(await blocksOf('trill8'), [{ kind: 'trill', ms: 900, rate: 8 }]);
+        assert.equal(await blocksOf('chirp'), null);
+        assert.deepEqual(await database.query(`SELECT "event" FROM "feedback_setting" WHERE "sound_id" = 'chirp'`), []);
+
+        await new SoundPitch1764500000000().up(runner);
+        await runner.release();
+
+        assert.deepEqual(await blocksOf('double'), [
+            { kind: 'beep', ms: 60, hz: 2093 },
+            { kind: 'pause', ms: 70 },
+            { kind: 'beep', ms: 60, hz: 2093 }
         ]);
     });
 

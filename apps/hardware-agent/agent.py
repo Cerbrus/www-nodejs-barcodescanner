@@ -40,13 +40,15 @@ RECIPE_CODE = re.compile(r'R\d;')
 LOGGED_CHARACTERS = 40
 
 FEEDBACK_OUTPUT = os.environ.get('FEEDBACK_OUTPUT', 'none').lower() or 'none'
-GPIO_CHIP = os.environ.get('GPIO_CHIP') or '/dev/gpiochip0'
-BUZZER_PIN = int(os.environ.get('BUZZER_PIN') or 18)
-BUZZER_TYPE = (os.environ.get('BUZZER_TYPE') or 'active').lower()
-BUZZER_ACTIVE_LOW = (os.environ.get('BUZZER_ACTIVE_LOW') or 'false').lower() in ('1', 'true', 'yes')
+PWM_CHIP = os.environ.get('PWM_CHIP') or '/sys/class/pwm/pwmchip0'
+PWM_CHANNEL = int(os.environ.get('PWM_CHANNEL') or 0)
+PWM_READY_SECONDS = 5
 FEEDBACK_QUEUE_SIZE = 4
-PASSIVE_TONE_HZ = 2400
-SLEEP_ABOVE_SECONDS = 0.005
+TONE_HZ = 2093
+TONE_DUTY = 50
+TRILL_BELOW_HZ = 100
+SLIDE_STEP_SECONDS = 0.01
+NANOSECONDS = 1_000_000_000
 EVENT_STREAM_TIMEOUT_SECONDS = 60
 STATUS_REPEAT_SECONDS = 60
 HELD_SCANS_LIMIT = 50
@@ -55,8 +57,8 @@ SERVER_ERROR = 500
 BLIP, GAP = 0.06, 0.07
 
 
-def on(seconds):
-    return {'kind': 'on', 'seconds': seconds}
+def on(seconds, tone=TONE_HZ):
+    return {'kind': 'on', 'seconds': seconds, 'tone': tone}
 
 
 def off(seconds):
@@ -67,7 +69,7 @@ DEFAULT_SIGNALS = {
     'added': [on(0.08)],
     'incremented': [on(BLIP), off(GAP), on(BLIP)],
     'needs_name': [on(0.45)],
-    'recipe': [{'kind': 'gate', 'hz': 8, 'duty': 50, 'seconds': 0.9}],
+    'recipe': [{'kind': 'gate', 'hz': 8, 'duty': 50, 'seconds': 0.9, 'tone': TONE_HZ}],
     'recipe_partial': [{'kind': 'gate', 'hz': 500, 'duty': 50, 'seconds': 0.6}],
     'ignored': [],
     'held': [on(0.3), off(BLIP), on(BLIP)],
@@ -156,64 +158,70 @@ def read_scans(device):
                 readable = False
 
 
-class Buzzer:
+class PwmBuzzer:
     def __init__(self):
-        import gpiod
-        from gpiod.line import Direction, Value
+        self.channel = f'{PWM_CHIP}/pwm{PWM_CHANNEL}'
+        if not os.path.isdir(self.channel):
+            with open(f'{PWM_CHIP}/export', 'w') as file:
+                file.write(str(PWM_CHANNEL))
+        ready_before = time.monotonic() + PWM_READY_SECONDS
+        while not os.access(f'{self.channel}/enable', os.W_OK):
+            if time.monotonic() > ready_before:
+                raise PermissionError(f'{self.channel}/enable is not writable')
+            time.sleep(0.05)
+        self.silence()
 
-        self.high, self.low = Value.ACTIVE, Value.INACTIVE
-        self.lines = gpiod.request_lines(GPIO_CHIP, consumer='barcodescanner', config={
-            BUZZER_PIN: gpiod.LineSettings(direction=Direction.OUTPUT, output_value=self.low,
-                                           active_low=BUZZER_ACTIVE_LOW),
-        })
+    def put(self, name, value):
+        with open(f'{self.channel}/{name}', 'w') as file:
+            file.write(str(value))
+
+    def silence(self):
+        self.put('enable', 0)
+
+    def tone(self, hz, duty=TONE_DUTY):
+        period = round(NANOSECONDS / hz)
+        self.put('enable', 0)
+        self.put('duty_cycle', 0)
+        self.put('period', period)
+        self.put('duty_cycle', round(period * duty / 100))
+        self.put('enable', 1)
 
     def play(self, steps):
         try:
             for step in steps:
                 kind, seconds = step['kind'], float(step['seconds'])
+                tone = float(step.get('tone') or TONE_HZ)
                 if kind == 'off':
                     time.sleep(seconds)
                 elif kind == 'gate':
-                    self.gate(float(step.get('hz') or 10), float(step.get('duty') or 50), seconds)
+                    self.gate(float(step.get('hz') or 10), float(step.get('duty') or TONE_DUTY), seconds, tone)
+                elif kind == 'slide':
+                    self.slide(tone, float(step.get('toTone') or tone), seconds)
                 else:
-                    self.sound(seconds)
+                    self.sound(tone, seconds)
         finally:
-            self.write(False)
+            self.silence()
 
-    def write(self, sounding):
-        self.lines.set_value(BUZZER_PIN, self.high if sounding else self.low)
+    def sound(self, hz, seconds, duty=TONE_DUTY):
+        self.tone(hz, duty)
+        time.sleep(seconds)
+        self.silence()
 
-    def sound(self, seconds):
-        if BUZZER_TYPE == 'passive':
-            self.square_wave(PASSIVE_TONE_HZ, 50, seconds)
-        else:
-            self.write(True)
-            time.sleep(seconds)
-            self.write(False)
-
-    def gate(self, hz, duty, seconds):
-        if BUZZER_TYPE == 'passive' and hz < 100:
-            period = 1 / hz
-            for _ in range(max(1, round(seconds * hz))):
-                self.square_wave(PASSIVE_TONE_HZ, 50, period * duty / 100)
-                time.sleep(period * (100 - duty) / 100)
-        else:
-            self.square_wave(hz, duty, seconds)
-
-    def square_wave(self, hz, duty, seconds):
+    def gate(self, hz, duty, seconds, tone):
+        if hz >= TRILL_BELOW_HZ:
+            self.sound(hz, seconds, duty)
+            return
         period = 1 / hz
-        phases = ((True, period * duty / 100), (False, period * (100 - duty) / 100))
-        end = time.perf_counter() + seconds
-        while time.perf_counter() < end:
-            for sounding, length in phases:
-                self.write(sounding)
-                if length > SLEEP_ABOVE_SECONDS:
-                    time.sleep(length)
-                else:
-                    wake_at = time.perf_counter() + length
-                    while time.perf_counter() < wake_at:
-                        pass
-        self.write(False)
+        for _ in range(max(1, round(seconds * hz))):
+            self.sound(tone, period * duty / 100)
+            time.sleep(period * (100 - duty) / 100)
+
+    def slide(self, start, end, seconds):
+        parts = max(1, round(seconds / SLIDE_STEP_SECONDS))
+        for part in range(parts):
+            self.tone(start * (end / start) ** (part / max(1, parts - 1)))
+            time.sleep(seconds / parts)
+        self.silence()
 
 
 class Feedback:
@@ -228,12 +236,12 @@ class Feedback:
             return
 
         try:
-            self.output = Buzzer()
+            self.output = PwmBuzzer()
         except Exception as error:
-            log.warning('buzzer on %s pin %d not available (%s), feedback is off', GPIO_CHIP, BUZZER_PIN, error)
+            log.warning('buzzer on %s channel %d not available (%s), feedback is off', PWM_CHIP, PWM_CHANNEL, error)
             return
 
-        log.info('feedback: %s buzzer on GPIO %d%s', BUZZER_TYPE, BUZZER_PIN, ', active low' if BUZZER_ACTIVE_LOW else '')
+        log.info('feedback: buzzer on %s channel %d', PWM_CHIP, PWM_CHANNEL)
         threading.Thread(target=self.work, daemon=True).start()
         threading.Thread(target=self.listen_for_tests, daemon=True).start()
 

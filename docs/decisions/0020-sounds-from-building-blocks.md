@@ -1,6 +1,6 @@
 # 0020. Sounds are built from blocks and kept as presets
 
-- Status: accepted
+- Status: superseded by [0135](0135-passive-buzzer-on-pwm-with-pitch.md)
 - Date: 2026-11-15
 - Decided by: the owner
 - Supersedes: [0017](0017-buzzer-sound-per-event.md)

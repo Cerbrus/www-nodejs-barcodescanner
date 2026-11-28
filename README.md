@@ -23,7 +23,7 @@ Scan the barcode of an empty package before tossing it, and the product lands on
 | ------------------- | ---------------------- | --------------------------------------------------------------------- |
 | API                 | `apps/product-api/`    | NestJS, TypeORM, SQLite; layered into `api`, `core`, `data`, `config` |
 | Web app             | `apps/product-front/`  | Angular 22, TailwindCSS                                               |
-| Hardware agent      | `apps/hardware-agent/` | Python, evdev, libgpiod                                               |
+| Hardware agent      | `apps/hardware-agent/` | Python, evdev                                                         |
 | Deployment          | `deployment/`          | Docker Compose, systemd timers, shell scripts                         |
 | Seed data and icons | `data/`                | `seed-items.json`, `icons/*.png`                                      |
 

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 
 import { Sound } from '@barcodescanner/shared';
@@ -12,9 +13,9 @@ import { SoundEditorComponent, SoundSaved } from './sound-editor.component';
 const DOUBLE: Sound = {
     id: 'double',
     blocks: [
-        { kind: 'beep', ms: 60 },
+        { kind: 'beep', ms: 60, hz: 2093 },
         { kind: 'pause', ms: 70 },
-        { kind: 'beep', ms: 60 }
+        { kind: 'beep', ms: 60, hz: 2093 }
     ],
     steps: []
 };
@@ -52,6 +53,17 @@ describe('SoundEditorComponent', () => {
         await settle();
     };
     const button = (selector: string): HTMLButtonElement => page.querySelector(selector) as HTMLButtonElement;
+    const chooseKind = async (index: number, kind: string): Promise<void> => {
+        const select = page.querySelectorAll('.block select')[index] as HTMLSelectElement;
+        select.value = kind;
+        select.dispatchEvent(new Event('change'));
+        await settle();
+    };
+    const played = (): unknown => {
+        click(page, 'button.play');
+
+        return api.testSoundBlocks.mock.lastCall;
+    };
 
     beforeEach(() => {
         vi.clearAllMocks();
@@ -69,19 +81,16 @@ describe('SoundEditorComponent', () => {
         expect(
             Array.from(page.querySelectorAll('.block select'), (select) => (select as HTMLSelectElement).value)
         ).toEqual(['beep', 'pause', 'beep']);
-        expect(page.querySelectorAll('input[type=range]').length).toBe(3);
-        expect(texts(page, '.text-xs')).toEqual(['sound.total']);
+        expect(page.querySelectorAll('input[type=range]').length).toBe(5);
+        expect(texts(page, 'span.text-xs')).toEqual(['sound.total']);
     });
 
     it('changes, adds, moves and removes blocks, in steps of duration, with a speed only for trills and buzzes', async () => {
         await open(DOUBLE, 'Twee tikken');
         await slide(0, 14);
-        const kind = page.querySelectorAll('.block select')[2] as HTMLSelectElement;
-        kind.value = 'trill';
-        kind.dispatchEvent(new Event('change'));
-        await settle();
-        expect(page.querySelectorAll('input[type=range]').length).toBe(4);
-        await slide(3, 30);
+        await chooseKind(2, 'trill');
+        expect(page.querySelectorAll('input[type=range]').length).toBe(6);
+        await slide(5, 30);
 
         click(page, 'button.add', 3);
         await settle();
@@ -92,9 +101,91 @@ describe('SoundEditorComponent', () => {
         click(page, 'button.play');
 
         expect(api.testSoundBlocks).toHaveBeenCalledWith([
-            { kind: 'beep', ms: 200 },
+            { kind: 'beep', ms: 200, hz: 2093 },
             { kind: 'buzz', ms: 300, rate: 400 },
-            { kind: 'trill', ms: 60, rate: 30 }
+            { kind: 'trill', ms: 60, rate: 30, hz: 2093 }
+        ]);
+    });
+
+    it('gives a beep, a trill and a slide a note, shown with its name and hertz, and a slide an end note', async () => {
+        const translate = TestBed.inject(TranslateService);
+        translate.setTranslation('en', { sound: { pitch: '{{note}} {{hz}}', pitchTo: 'to {{note}} {{hz}}' } });
+        translate.use('en');
+        await open(DOUBLE, 'Twee tikken');
+
+        expect(page.querySelectorAll('.block')[1].querySelector('.pitch')).toBeNull();
+        expect((page.querySelector('.pitch input') as HTMLInputElement).value).toBe('12');
+        expect(texts(page, '.pitch span')).toEqual(['C7 2093', 'C7 2093']);
+        expect(page.querySelector('.pitch input')?.getAttribute('aria-label')).toBe('sound.pitchLabel');
+
+        await slide(1, 23);
+        expect(texts(page, '.pitch span')).toEqual(['B7 3951', 'C7 2093']);
+
+        click(page, 'button.add', 4);
+        await settle();
+        expect(page.querySelectorAll('.block')[3].querySelectorAll('input[type=range]').length).toBe(3);
+        expect(texts(page, '.pitch-to span')).toEqual(['to G7 3136']);
+        expect(page.querySelector('.pitch-to input')?.getAttribute('aria-label')).toBe('sound.pitchToLabel');
+
+        const end = page.querySelector('.pitch-to input') as HTMLInputElement;
+        end.value = '0';
+        end.dispatchEvent(new Event('input'));
+        await settle();
+
+        expect(played()).toEqual([
+            [
+                { kind: 'beep', ms: 60, hz: 3951 },
+                { kind: 'pause', ms: 70 },
+                { kind: 'beep', ms: 60, hz: 2093 },
+                { kind: 'slide', ms: 200, hz: 2093, toHz: 1047 }
+            ]
+        ]);
+    });
+
+    it('keeps the duration when the kind changes, and the note between kinds that have one', async () => {
+        await open(DOUBLE, 'Twee tikken');
+        await slide(1, 19);
+
+        await chooseKind(0, 'trill');
+        expect(played()).toEqual([[{ kind: 'trill', ms: 60, rate: 20, hz: 3136 }, ...DOUBLE.blocks.slice(1)]]);
+
+        await chooseKind(0, 'slide');
+        expect(played()).toEqual([[{ kind: 'slide', ms: 60, hz: 3136, toHz: 2093 }, ...DOUBLE.blocks.slice(1)]]);
+
+        await chooseKind(0, 'beep');
+        expect(played()).toEqual([[{ kind: 'beep', ms: 60, hz: 3136 }, ...DOUBLE.blocks.slice(1)]]);
+
+        await chooseKind(0, 'buzz');
+        expect(played()).toEqual([[{ kind: 'buzz', ms: 60, rate: 400 }, ...DOUBLE.blocks.slice(1)]]);
+
+        await chooseKind(0, 'slide');
+        expect(played()).toEqual([[{ kind: 'slide', ms: 60, hz: 2093, toHz: 3136 }, ...DOUBLE.blocks.slice(1)]]);
+
+        await chooseKind(0, 'pause');
+        expect(played()).toEqual([[{ kind: 'pause', ms: 60 }, ...DOUBLE.blocks.slice(1)]]);
+    });
+
+    it('refuses a slide that starts and ends on the same note, and takes a slide alone as a sound', async () => {
+        await open({ id: 'glide', blocks: [{ kind: 'slide', ms: 200, hz: 2093, toHz: 3136 }], steps: [] }, 'Glijder');
+        expect(page.querySelector('p.problem')).toBeNull();
+        expect(button('button.save').disabled).toBe(false);
+
+        await slide(2, 12);
+
+        expect(texts(page, 'p.problem')).toEqual(['sound.sameNotes']);
+        expect(button('button.save').disabled).toBe(true);
+        expect(button('button.play').disabled).toBe(true);
+    });
+
+    it('has a button to add each of the five kinds of block', async () => {
+        await open();
+
+        expect(texts(page, 'button.add')).toEqual([
+            'sound.kind.beep',
+            'sound.kind.pause',
+            'sound.kind.trill',
+            'sound.kind.buzz',
+            'sound.kind.slide'
         ]);
     });
 

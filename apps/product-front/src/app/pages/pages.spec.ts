@@ -27,7 +27,7 @@ const scan = (id: number, result: Scan['result'], extra: Partial<Scan> = {}): Sc
 });
 const SOUNDS = {
     events: [{ event: 'added', soundId: 'blip', steps: [] }],
-    sounds: [{ id: 'blip', blocks: [{ kind: 'beep', ms: 50 }], steps: [] }]
+    sounds: [{ id: 'blip', blocks: [{ kind: 'beep', ms: 50, hz: 2093 }], steps: [] }]
 };
 
 describe('the smaller pages', () => {

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-import { MAX_SOUND_MILLISECONDS, SoundBlock } from '@barcodescanner/shared';
+import { DEFAULT_NOTE_HZ, MAX_SOUND_MILLISECONDS, SoundBlock } from '@barcodescanner/shared';
 
 interface Wave {
     kind: SoundBlock['kind'];
@@ -10,6 +10,7 @@ interface Wave {
 const MIDDLE = 20;
 const AMPLITUDE = 16;
 const SAMPLES_PER_CYCLE = 8;
+const PITCH_SPREAD = 0.75;
 
 interface Density {
     sine: number;
@@ -21,22 +22,29 @@ const COMPACT: Density = { sine: 90, tooth: 40 };
 
 const point = (x: number, y: number): string => `${Math.round(x * 10) / 10} ${Math.round(y * 10) / 10}`;
 
-function sine(start: number, ms: number, density: Density): Array<string> {
-    const cycles = Math.max(1, Math.round(ms / density.sine));
-    const samples = cycles * SAMPLES_PER_CYCLE;
+const cyclesPerMs = (hz: number, density: Density): number => (hz / DEFAULT_NOTE_HZ) ** PITCH_SPREAD / density.sine;
 
-    return Array.from({ length: samples + 1 }, (_, index) =>
-        point(start + (ms * index) / samples, MIDDLE - AMPLITUDE * Math.sin((2 * Math.PI * cycles * index) / samples))
-    );
+function sine(start: number, ms: number, density: Density, hz: number, toHz = hz): Array<string> {
+    const from = cyclesPerMs(hz, density);
+    const to = cyclesPerMs(toHz, density);
+    const cycles = Math.max(1, Math.round((ms * (from + to)) / 2));
+    const samples = cycles * SAMPLES_PER_CYCLE * (from === to ? 1 : 2);
+
+    return Array.from({ length: samples + 1 }, (_, index) => {
+        const at = index / samples;
+        const turns = (cycles * (from * at + ((to - from) * at * at) / 2)) / ((from + to) / 2);
+
+        return point(start + ms * at, MIDDLE - AMPLITUDE * Math.sin(2 * Math.PI * turns));
+    });
 }
 
-function trill(start: number, ms: number, rate: number, density: Density): Array<string> {
+function trill(start: number, ms: number, rate: number, density: Density, hz: number): Array<string> {
     const beats = Math.max(1, Math.round((rate * ms) / 1000));
     const period = ms / beats;
 
     return Array.from({ length: beats }, (_, beat) => {
         const from = start + beat * period;
-        return [...sine(from, period / 2, density), point(from + period, MIDDLE)];
+        return [...sine(from, period / 2, density, hz), point(from + period, MIDDLE)];
     }).flat();
 }
 
@@ -50,12 +58,16 @@ function sawtooth(start: number, ms: number, rate: number, density: Density): Ar
     }).flat();
 }
 
-function pointsOf({ kind, ms, rate }: SoundBlock, start: number, density: Density): Array<string> {
+function pointsOf(block: SoundBlock, start: number, density: Density): Array<string> {
+    const { kind, ms, rate, hz = DEFAULT_NOTE_HZ } = block;
     if (kind === 'beep') {
-        return sine(start, ms, density);
+        return sine(start, ms, density, hz);
+    }
+    if (kind === 'slide') {
+        return sine(start, ms, density, hz, block.toHz ?? hz);
     }
     if (kind === 'trill') {
-        return trill(start, ms, rate ?? 1, density);
+        return trill(start, ms, rate ?? 1, density, hz);
     }
     if (kind === 'buzz') {
         return sawtooth(start, ms, rate ?? 1, density);

@@ -397,28 +397,29 @@ Web push, so it works with the app closed. The frontend registers the service wo
 
 The hardware agent turns the result of each scan into a sound on a buzzer connected to a GPIO pin of the Pi. Which sound belongs to which result is chosen on the sounds page, which the owner opens from the System page.
 
-| Event                                                                  | Default sound      |
-| ---------------------------------------------------------------------- | ------------------ |
-| `added`                                                                | short beep         |
-| `incremented`                                                          | two blips          |
-| `needs_name`                                                           | long beep          |
-| `recipe`: a recipe went on the list                                    | trill              |
-| `recipe_partial`: a recipe went on the list, with a product left out   | rough buzz         |
-| `held`: the app is not reachable; the scan is kept and delivered later | long, short        |
-| `error`: scan rejected, or too many scans waiting                      | three beeps        |
-| `ignored`: repeat within the debounce                                  | none               |
-| `updated`: the app started with a new version                          | short, short, long |
+| Event                                                                  | Default sound                                         |
+| ---------------------------------------------------------------------- | ----------------------------------------------------- |
+| `added`                                                                | chirp: one short slide up                             |
+| `incremented`                                                          | two chirps                                            |
+| `needs_name`                                                           | question: a beep, then a slide up                     |
+| `recipe`: a recipe went on the list                                    | tune: four rising notes                               |
+| `recipe_partial`: a recipe went on the list, with a product left out   | three rising notes, then a slide down                 |
+| `held`: the app is not reachable; the scan is kept and delivered later | one slide down                                        |
+| `error`: scan rejected, or too many scans waiting                      | siren: two slides down                                |
+| `ignored`: repeat within the debounce                                  | none                                                  |
+| `updated`: the app started with a new version                          | fanfare: three quick rising notes and a long high one |
 
-- **Sounds** are lists of steps: `on` and `off` with a length, and `gate`, which switches the buzzer on and off many times a second. An active buzzer has one fixed pitch, so gating is what gives it other sounds: a trill at 5 to 30 times a second, a rough buzz at a few hundred, a softer tone with a short on-time. The library of sounds is the `sound` table, filled at first by a migration; the owner makes and changes sounds on the sounds page. The rules and the default sound per event are in `core/rules/sounds.ts`.
+- **Sounds** are built from blocks ([0135](decisions/0135-passive-buzzer-on-pwm-with-pitch.md)): a beep and a trill at a note, a slide from one note to another, a buzz, which is a low tone of 100 to 1000 Hz, and a pause. A note is one of the 24 from C6 to B7 (`SOUND_NOTES` in the shared library); the buzzer in use is loudest near C7. For the agent a sound is a list of steps: `on` with a tone, `off`, `gate`, which is a trill of a tone or a buzz, and `slide` with a first and a last tone. The library of sounds is the `sound` table, filled by migrations; the owner makes and changes sounds on the sounds page. The rules and the default sound per event are in `core/rules/sounds.ts`.
 - **Settings**: the `feedback_setting` table holds the chosen sound per event; an event without a row uses the default, and `none` means silent. When the default sound of `recipe` or `recipe_partial` no longer exists, the event plays the sound of `added` or `needs_name` until one is chosen. The sounds page shows a dropdown per event and a button per sound to listen to it.
 - **Agent**: fetches the settings, with the steps of each chosen sound, when it connects to the event stream and again on a `feedback_settings` event, and keeps them in memory. So a scan that cannot reach the API still gets its error sound. Before the first contact it uses the built-in defaults.
 - **Test**: `POST /api/v1/feedback/test` sends a sound as a `feedback` event, which the agent plays at once.
-- `FEEDBACK_OUTPUT` picks the output: `none` (default) or `buzzer`. Another output, such as a speaker, would be another class next to `Buzzer`. A passive buzzer gets a square wave made in software.
-- The pin is driven through the kernel's GPIO character device (`/dev/gpiochip0`) with `libgpiod`; the container gets that one device and stays unprivileged.
+- `FEEDBACK_OUTPUT` picks the output: `none` (default) or `buzzer`. Another output, such as a speaker, would be another class next to `PwmBuzzer`.
+- The buzzer is a passive one on GPIO 18, and the Pi's PWM makes its tone: the agent writes a period, a duty cycle and on or off to the files of the PWM channel (`/sys/class/pwm/pwmchip0/pwm0` on the Pi, `/pwmchip/pwm0` in the container), and nothing while a tone lasts. A slide moves the period every 10 ms. The container gets that one folder, writable, and stays unprivileged; the Pi needs the overlay `dtoverlay=pwm,pin=18,func=2`.
+- A step without a tone, from an API older than the agent, plays at C7.
 - **Held scans.** When the app cannot be reached, which happens for some seconds at every update, the agent keeps the scan with the moment it was made, plays the "held" sound and tries again every two seconds. Scans are delivered in the order they were made, each with its own time, so two cartons of the same product scanned ten seconds apart still count as two. The API takes that time from the agent only, and not when it is older than an hour. Held scans live in memory: at most 50, for at most 30 minutes, and a restart of the agent loses them.
-- Sounds play on their own thread, so a beep never delays reading the next scan. A buzzer that cannot be opened is logged once and the agent carries on without sound.
+- Sounds play on their own thread, so a beep never delays reading the next scan. A buzzer that cannot be opened, as on a Pi without the overlay, is logged once and the agent carries on without sound.
 - `python3 agent.py --test-feedback` plays the sound of every event once.
-- `test_agent.py` tests the agent without hardware: key events become scans, sound steps drive a fake GPIO line, settings and scans go to a fake API.
+- `test_agent.py` tests the agent without hardware: key events become scans, sound steps are written to a folder that stands in for the PWM, settings and scans go to a fake API.
 
 ## Changelog
 

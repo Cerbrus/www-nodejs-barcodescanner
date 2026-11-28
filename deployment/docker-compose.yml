@@ -17,9 +17,10 @@ services:
             - app
         volumes:
             - /dev/input:/dev/input:ro
-        devices:
-            - /dev/gpiochip0
+            - ${BUZZER_PWM_FOLDER:-/dev/null}:/pwmchip
         device_cgroup_rules:
             - 'c 13:* rmw'
         env_file: .env
+        environment:
+            PWM_CHIP: /pwmchip
         mem_limit: 64m

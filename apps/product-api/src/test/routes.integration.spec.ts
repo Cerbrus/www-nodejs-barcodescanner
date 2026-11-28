@@ -731,7 +731,10 @@ describe('data routes over HTTP', () => {
         assert.equal((await sound([{ kind: 'kazoo', ms: 100 }])).status, 400);
         assert.equal((await sound([{ kind: 'beep', ms: 'long' }])).status, 400);
         assert.equal((await sound(Array.from({ length: 101 }, () => ({ kind: 'beep', ms: 10 })))).status, 400);
-        assert.equal((await sound([{ kind: 'beep', ms: 100 }], 'x'.repeat(41))).status, 400);
+        assert.equal((await sound([{ kind: 'beep', ms: 100, hz: 2093 }], 'x'.repeat(41))).status, 400);
+        assert.equal((await sound([{ kind: 'beep', ms: 100 }])).status, 400);
+        assert.equal((await sound([{ kind: 'beep', ms: 100, hz: 'high' }])).status, 400);
+        assert.equal((await sound([{ kind: 'slide', ms: 100, hz: 2093, toHz: 1568 }])).status, 201);
 
         const made = await call<{ sounds: Array<{ id: string; name?: string }> }>('POST', '/feedback/sounds', asUser, {
             name: 'Toeter',
@@ -740,11 +743,13 @@ describe('data routes over HTTP', () => {
         const id = made.body.sounds.find((preset) => preset.name === 'Toeter')?.id as string;
         assert.equal(made.status, 201);
         assert.equal(
-            (await call('PUT', `/feedback/sounds/${id}`, asUser, { blocks: [{ kind: 'beep', ms: 30 }] })).status,
+            (await call('PUT', `/feedback/sounds/${id}`, asUser, { blocks: [{ kind: 'beep', ms: 30, hz: 2093 }] }))
+                .status,
             200
         );
         assert.equal(
-            (await call('POST', '/feedback/test-blocks', asUser, { blocks: [{ kind: 'beep', ms: 30 }] })).status,
+            (await call('POST', '/feedback/test-blocks', asUser, { blocks: [{ kind: 'beep', ms: 30, hz: 2093 }] }))
+                .status,
             202
         );
         assert.equal((await call('POST', '/feedback/test-blocks', asUser, { blocks: [] })).status, 400);
@@ -805,7 +810,7 @@ describe('data routes over HTTP', () => {
             ['GET', '/feedback/settings', undefined],
             ['PUT', '/feedback/settings/added', { soundId: 'tick' }],
             ['POST', '/feedback/test', { soundId: 'tick' }],
-            ['POST', '/feedback/test-blocks', { blocks: [{ kind: 'beep', ms: 20 }] }],
+            ['POST', '/feedback/test-blocks', { blocks: [{ kind: 'beep', ms: 20, hz: 2093 }] }],
             ['POST', '/push/test', undefined]
         ] as Array<[string, string, unknown]>) {
             assert.equal((await call(method, path, asGuest, body)).status, 403, `${method} ${path} as guest`);

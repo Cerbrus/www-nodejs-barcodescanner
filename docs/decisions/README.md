@@ -9,7 +9,7 @@ One record per decision, in the MADR layout. Read this page first; open a record
 - Each record has: status, date, who decided, context, the options weighed, the decision, the consequences. "Not recorded" means the old text did not say.
 - Records marked "found afterwards" are choices that were made but never written down; their date and the person who decided are not known. Their source is named in the context.
 - To change a decision: add the new record, mark the old one, add a row here, then change the affected documents.
-- Number the next record 0135 or higher: the highest number plus one.
+- Number the next record 0136 or higher: the highest number plus one.
 
 ## Product
 
@@ -60,9 +60,10 @@ One record per decision, in the MADR layout. Read this page first; open a record
 | [0017](0017-buzzer-sound-per-event.md)                | The sound per scan result is a setting, from a fixed library                        | superseded by 0020 | 2026-11-12 |
 | [0018](0018-buzzer-announces-version.md)              | The buzzer announces a new version once it is live                                  | superseded by 0019 | 2026-11-15 |
 | [0019](0019-announce-only-higher-version.md)          | Only a version higher than the last announced one is announced                      | accepted           | 2026-11-16 |
-| [0020](0020-sounds-from-building-blocks.md)           | Sounds are built from blocks and kept as presets                                    | accepted           | 2026-11-15 |
+| [0020](0020-sounds-from-building-blocks.md)           | Sounds are built from blocks and kept as presets                                    | superseded by 0135 | 2026-11-15 |
 | [0021](0021-agent-holds-offline-scans.md)             | The agent holds a scan made while the app is unreachable                            | accepted           | 2026-11-13 |
 | [0106](0106-agent-posts-barcodes-and-recipe-codes.md) | The hardware agent rebuilds the typed text and posts only barcodes and recipe codes | accepted           | 2026-11-23 |
+| [0135](0135-passive-buzzer-on-pwm-with-pitch.md)      | The buzzer is a passive one on the Pi's PWM, and sounds carry a pitch               | accepted           | 2026-11-28 |
 
 ## Notifications
 

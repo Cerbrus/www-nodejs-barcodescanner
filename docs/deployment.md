@@ -82,7 +82,7 @@ The updater, `deployment/update.sh`, fetches the current `docker-compose.yml`, i
 `deployment/docker-compose.yml` is the source. In short:
 
 - `app`: port `${APP_PORT:-3020}`, volume `./data:/data`, runs as user 1000, memory limit 256 MB. The image carries its own health check on `/api/v1/health`.
-- `hardware-agent`: `/dev/input` mounted read-only, device rule `c 13:* rmw`, the GPIO device `/dev/gpiochip0` for the buzzer, memory limit 64 MB, not privileged.
+- `hardware-agent`: `/dev/input` mounted read-only, device rule `c 13:* rmw`, the folder of the Pi's PWM for the buzzer (`BUZZER_PWM_FOLDER`, writable, at `/pwmchip`), memory limit 64 MB, not privileged.
 
 ## Images
 
@@ -156,9 +156,7 @@ The least that must be set: `SCANNER_DEVICE`. For login also `GOOGLE_CLIENT_ID`,
 | `AGENT_TOKEN`                              | Secret the hardware agent uses instead of a login; `install.sh` creates it                                                                                                                       |
 | `CSP_MODE`                                 | Content security policy: `report` (default) writes to the system log what the policy would block, `enforce` blocks it, `off` sends no policy. Restart the app after changing it                  |
 | `FEEDBACK_OUTPUT`                          | `none` (default) or `buzzer`: sound at the scanner, see "Buzzer" below                                                                                                                           |
-| `BUZZER_PIN`                               | GPIO number of the buzzer pin, default `18`                                                                                                                                                      |
-| `BUZZER_TYPE`                              | `active` (default) or `passive`                                                                                                                                                                  |
-| `BUZZER_ACTIVE_LOW`                        | `true` for modules that sound when the pin is low, default `false`                                                                                                                               |
+| `BUZZER_PWM_FOLDER`                        | The folder of the Pi's PWM that the agent's container gets for the buzzer; empty (default) means no sound. See "Buzzer" below                                                                    |
 | `PUSH_SUBJECT`                             | Contact address sent to the push services with every notification: `mailto:you@your-domain` or an `https` address. Set your own; some push services refuse placeholder addresses.                |
 
 Find the scanner path with `ls -l /dev/input/by-id/` after plugging in the dongle. Optional and not in the template: `GEMINI_MODEL` (default `gemini-3.5-flash-lite`) picks the model that reads a recipe, `CONNECTORS` (default `ah,off`) picks the product lookup sources, `LOG_LEVEL` (default `INFO`) sets how much the hardware agent logs, and `GPIO_CHIP` (default `/dev/gpiochip0`) names the GPIO device of the buzzer.
@@ -267,22 +265,34 @@ Notes:
 
 ## Buzzer
 
-Optional sound at the scanner. Connect with the Pi switched off:
+Optional sound at the scanner: a passive buzzer, the kind with two legs of the same length and an open underside. Held between 3.3 V and ground it gives a single click; one that gives a steady tone is an active buzzer and does not work here ([0135](decisions/0135-passive-buzzer-on-pwm-with-pitch.md)).
 
-- Bare buzzer with two legs: long leg (+) to GPIO 18, which is physical pin 12; short leg to ground, physical pin 14 next to it. Peel off the sticker; it only protects the opening during soldering.
-- Module with three pins: `VCC` to 3.3 V (physical pin 1), `GND` to physical pin 14, `I/O` to GPIO 18.
-- GPIO 14 is taken by the fan. Any other free GPIO works; set `BUZZER_PIN` to its GPIO number, not the physical pin number.
+The buzzer draws more than a pin of the Pi may give, so it sits behind a transistor. With an NPN transistor (BC337, BC547 or 2N2222), a resistor of 1 kΩ, one of 100 Ω and a diode (1N4148), connected with the Pi switched off:
 
-Which kind: held between 3.3 V and ground, an active buzzer gives a steady tone and a passive one a single click.
+- 5 V (physical pin 2 or 4) through the 100 Ω resistor to one leg of the buzzer, the plus leg when it is marked.
+- The other leg of the buzzer to the collector of the transistor.
+- The diode across the two legs of the buzzer, its stripe on the 5 V side.
+- GPIO 18, which is physical pin 12, through the 1 kΩ resistor to the base.
+- The emitter to ground, physical pin 14 next to it.
 
-Then set `FEEDBACK_OUTPUT=buzzer` and `BUZZER_TYPE` in `.env`, restart with `sudo docker compose up -d`, and play every signal once:
+The legs of a transistor differ per type: look them up for the one in hand. The pin has to be GPIO 18; GPIO 14 is taken by the fan.
+
+The tone is made by the Pi's PWM, not by the agent's code. `install.sh` adds the line `dtoverlay=pwm,pin=18,func=2` to `/boot/firmware/config.txt`; it works after a restart of the Pi. After that restart:
+
+```bash
+readlink -f /sys/class/pwm/pwmchip0
+```
+
+Put what that prints in `.env` as `BUZZER_PWM_FOLDER`, set `FEEDBACK_OUTPUT=buzzer`, restart with `sudo docker compose up -d`, and play every signal once:
 
 ```bash
 cd /opt/barcodescanner
 sudo docker compose exec hardware-agent python3 agent.py --test-feedback
 ```
 
-The System page has a button per sound as well, and the choice of sound per scan result. A module that beeps all the time except during a signal needs `BUZZER_ACTIVE_LOW=true`. The signals are listed in [architecture.md](architecture.md).
+Set `BUZZER_PWM_FOLDER` only once that folder exists: Docker does not start the agent's container when the folder is missing. With the setting empty the agent runs without sound and says so in the log.
+
+The System page has a button per sound as well, and the choice of sound per scan result. The signals are listed in [architecture.md](architecture.md). The analogue sound output of a Pi 3 uses the same PWM; do not play sound through it on this Pi.
 
 ## Notifications
 

@@ -16,7 +16,17 @@ import {
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Observable, finalize, tap } from 'rxjs';
 
-import { BLOCK_KINDS, MAX_SOUND_MILLISECONDS, SOUND_RATES, Sound, SoundBlock } from '@barcodescanner/shared';
+import {
+    BLOCK_KINDS,
+    DEFAULT_NOTE_HZ,
+    DEFAULT_SLIDE_TO_HZ,
+    MAX_SOUND_MILLISECONDS,
+    PITCHED_KINDS,
+    SOUND_NOTES,
+    SOUND_RATES,
+    Sound,
+    SoundBlock
+} from '@barcodescanner/shared';
 
 import { FeedbackSettings } from '../../models';
 import { ApiService } from '../../services/api.service';
@@ -37,11 +47,30 @@ const DURATIONS = [
 ];
 
 const NEW_BLOCK: Record<SoundBlock['kind'], SoundBlock> = {
-    beep: { kind: 'beep', ms: 100 },
+    beep: { kind: 'beep', ms: 100, hz: DEFAULT_NOTE_HZ },
     pause: { kind: 'pause', ms: 100 },
-    trill: { kind: 'trill', ms: 300, rate: 20 },
-    buzz: { kind: 'buzz', ms: 300, rate: 400 }
+    trill: { kind: 'trill', ms: 300, rate: 20, hz: DEFAULT_NOTE_HZ },
+    buzz: { kind: 'buzz', ms: 300, rate: 400 },
+    slide: { kind: 'slide', ms: 200, hz: DEFAULT_NOTE_HZ, toHz: DEFAULT_SLIDE_TO_HZ }
 };
+
+const NOTE_VALUES = SOUND_NOTES.map((note) => note.hz);
+
+function closestStep(values: Array<number>, target: number): number {
+    const closest = values.reduce((best, value) => (Math.abs(value - target) < Math.abs(best - target) ? value : best));
+
+    return values.indexOf(closest);
+}
+
+function pitchOf(kind: SoundBlock['kind'], kept: SoundBlock): Partial<SoundBlock> {
+    if (!PITCHED_KINDS.includes(kind) || !PITCHED_KINDS.includes(kept.kind) || kept.hz === undefined) {
+        return {};
+    }
+
+    return kind === 'slide' && kept.hz === DEFAULT_SLIDE_TO_HZ
+        ? { hz: kept.hz, toHz: DEFAULT_NOTE_HZ }
+        : { hz: kept.hz };
+}
 
 @Component({
     selector: 'app-sound-editor',
@@ -63,6 +92,7 @@ export class SoundEditorComponent {
     protected readonly rates = SOUND_RATES;
     protected readonly maxMilliseconds = MAX_SOUND_MILLISECONDS;
     protected readonly durations = DURATIONS;
+    protected readonly notes = SOUND_NOTES;
     protected readonly maxNameLength = MAX_NAME_LENGTH;
     protected readonly name = linkedSignal(() => this.shownName());
     protected readonly blocks = linkedSignal<Array<SoundBlock>>(() => this.sound()?.blocks ?? [NEW_BLOCK.beep]);
@@ -74,7 +104,13 @@ export class SoundEditorComponent {
             return 'sound.tooLong';
         }
 
-        return this.blocks().some((block) => block.kind !== 'pause') ? undefined : 'sound.needsSound';
+        if (this.blocks().every((block) => block.kind === 'pause')) {
+            return 'sound.needsSound';
+        }
+
+        return this.blocks().some((block) => block.kind === 'slide' && block.hz === block.toHz)
+            ? 'sound.sameNotes'
+            : undefined;
     });
 
     protected readonly canSave = computed(() => !this.problem() && this.name().trim());
@@ -100,14 +136,14 @@ export class SoundEditorComponent {
     }
 
     protected durationStep(ms: number): number {
-        const closest = DURATIONS.reduce((best, duration) =>
-            Math.abs(duration - ms) < Math.abs(best - ms) ? duration : best
-        );
-
-        return DURATIONS.indexOf(closest);
+        return closestStep(DURATIONS, ms);
     }
 
-    protected change(index: number, field: 'ms' | 'rate', value: string | number): void {
+    protected noteStep(hz = DEFAULT_NOTE_HZ): number {
+        return closestStep(NOTE_VALUES, hz);
+    }
+
+    protected change(index: number, field: 'ms' | 'rate' | 'hz' | 'toHz', value: string | number): void {
         this.blocks.update((blocks) =>
             blocks.map((block, at) => (at === index ? { ...block, [field]: Number(value) } : block))
         );
@@ -115,8 +151,11 @@ export class SoundEditorComponent {
 
     protected changeKind(index: number, value: string): void {
         const kind = this.kinds.find((candidate) => candidate === value) ?? 'beep';
-        const { ms } = this.blocks()[index];
-        this.blocks.update((blocks) => blocks.map((block, at) => (at === index ? { ...NEW_BLOCK[kind], ms } : block)));
+        this.blocks.update((blocks) =>
+            blocks.map((block, at) =>
+                at === index ? { ...NEW_BLOCK[kind], ms: block.ms, ...pitchOf(kind, block) } : block
+            )
+        );
     }
 
     protected add(kind: SoundBlock['kind']): void {

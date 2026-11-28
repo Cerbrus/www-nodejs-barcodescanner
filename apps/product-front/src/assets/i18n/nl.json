@@ -319,7 +319,7 @@
     },
     "sound": {
         "title": "Geluid bij de scanner",
-        "intro": "Kies per gebeurtenis een geluid voor de zoemer bij de scanner. Een geluid bestaat uit blokken: piep, pauze, triller en brom. Werkt alleen als de zoemer is aangesloten en aangezet.",
+        "intro": "Kies per gebeurtenis een geluid voor de zoemer bij de scanner. Een geluid bestaat uit blokken: piep, pauze, triller, brom en glijtoon. Werkt alleen als de zoemer is aangesloten en aangezet.",
         "events": "Geluid per gebeurtenis",
         "none": "Geen geluid",
         "play": "Afspelen",
@@ -346,7 +346,15 @@
             "shortShortLong": "Kort, kort, lang",
             "shortTrill": "Korte triller",
             "trill8": "Trage triller",
-            "rough500": "Brom"
+            "rough500": "Brom",
+            "chirp": "Tjilp",
+            "chirpTwice": "Twee tjilpen",
+            "question": "Vraag",
+            "tune": "Oplopend deuntje",
+            "tuneDown": "Deuntje met val",
+            "fall": "Val",
+            "siren": "Sirene",
+            "fanfare": "Fanfare"
         },
         "presets": "Geluiden",
         "new": "Nieuw geluid",
@@ -360,11 +368,16 @@
         "kindLabel": "Soort blok",
         "durationLabel": "Duur",
         "rateLabel": "Snelheid",
+        "pitchLabel": "Toonhoogte",
+        "pitchToLabel": "Eindtoon",
         "duration": "{ms} ms",
         "rate": "{rate} per seconde",
+        "pitch": "{note} · {hz} Hz",
+        "pitchTo": "→ {note} · {hz} Hz",
         "total": "{ms} van {max} ms",
         "tooLong": "Te lang: een geluid duurt hooguit 1 seconde.",
         "needsSound": "Voeg minstens één blok toe dat geluid maakt.",
+        "sameNotes": "Een glijtoon heeft twee verschillende noten nodig.",
         "save": "Opslaan",
         "saveAsNew": "Dupliceren",
         "copySuffix": "(kopie)",
@@ -378,7 +391,8 @@
             "beep": "Piep",
             "pause": "Pauze",
             "trill": "Triller",
-            "buzz": "Brom"
+            "buzz": "Brom",
+            "slide": "Glijtoon"
         }
     },
     "login": {

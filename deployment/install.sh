@@ -74,6 +74,20 @@ if grep -q '^AGENT_TOKEN=$' "$APP_DIR/.env"; then
 fi
 chmod 600 "$APP_DIR/.env"
 
+echo "==> PWM for the buzzer"
+BOOT_CONFIG=/boot/firmware/config.txt
+if [ ! -f "$BOOT_CONFIG" ]; then
+    echo "    no $BOOT_CONFIG: not a Raspberry Pi, no buzzer"
+elif grep -q '^dtoverlay=pwm' "$BOOT_CONFIG"; then
+    echo "    overlay already in $BOOT_CONFIG"
+else
+    printf '
+# Buzzer of the barcode scanner: PWM on GPIO 18
+dtoverlay=pwm,pin=18,func=2
+' >> "$BOOT_CONFIG"
+    echo "    overlay added to $BOOT_CONFIG; it works after a restart of the Pi"
+fi
+
 echo "==> Backup key"
 if [ ! -f "$APP_DIR/backup_key" ]; then
     ssh-keygen -q -t ed25519 -N '' -C "barcodescanner backup on $(hostname)" -f "$APP_DIR/backup_key"

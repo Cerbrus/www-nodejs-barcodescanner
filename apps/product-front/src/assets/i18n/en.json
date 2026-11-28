@@ -319,7 +319,7 @@
     },
     "sound": {
         "title": "Sound at the scanner",
-        "intro": "Choose a sound per event for the buzzer at the scanner. A sound is made of blocks: beep, pause, trill and buzz. Works only when the buzzer is connected and switched on.",
+        "intro": "Choose a sound per event for the buzzer at the scanner. A sound is made of blocks: beep, pause, trill, buzz and slide. Works only when the buzzer is connected and switched on.",
         "events": "Sound per event",
         "none": "No sound",
         "play": "Play",
@@ -346,7 +346,15 @@
             "shortShortLong": "Short, short, long",
             "shortTrill": "Short trill",
             "trill8": "Slow trill",
-            "rough500": "Buzz"
+            "rough500": "Buzz",
+            "chirp": "Chirp",
+            "chirpTwice": "Two chirps",
+            "question": "Question",
+            "tune": "Rising tune",
+            "tuneDown": "Tune with a fall",
+            "fall": "Fall",
+            "siren": "Siren",
+            "fanfare": "Fanfare"
         },
         "presets": "Sounds",
         "new": "New sound",
@@ -360,11 +368,16 @@
         "kindLabel": "Kind of block",
         "durationLabel": "Duration",
         "rateLabel": "Speed",
+        "pitchLabel": "Pitch",
+        "pitchToLabel": "End pitch",
         "duration": "{ms} ms",
         "rate": "{rate} per second",
+        "pitch": "{note} · {hz} Hz",
+        "pitchTo": "→ {note} · {hz} Hz",
         "total": "{ms} of {max} ms",
         "tooLong": "Too long: a sound lasts at most 1 second.",
         "needsSound": "Add at least one block that makes sound.",
+        "sameNotes": "A slide needs two different notes.",
         "save": "Save",
         "saveAsNew": "Duplicate",
         "copySuffix": "(copy)",
@@ -378,7 +391,8 @@
             "beep": "Beep",
             "pause": "Pause",
             "trill": "Trill",
-            "buzz": "Buzz"
+            "buzz": "Buzz",
+            "slide": "Slide"
         }
     },
     "login": {

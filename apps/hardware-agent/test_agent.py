@@ -1,7 +1,9 @@
 import json
 import os
+import shutil
 import socket
 import sys
+import tempfile
 import threading
 import time
 import types
@@ -19,36 +21,14 @@ KEYS.update(KEY_ENTER=28, KEY_KPENTER=96, KEY_TAB=15, KEY_LEFTSHIFT=42, KEY_RIGH
 EV_KEY, KEY_DOWN, KEY_UP = 1, 1, 0
 
 
-class FakeLines:
-    def __init__(self):
-        self.writes = []
-
-    def set_value(self, pin, value):
-        self.writes.append(value)
-
-
 def install_fakes():
     evdev = types.ModuleType('evdev')
     evdev.InputDevice = object
     evdev.ecodes = types.SimpleNamespace(EV_KEY=EV_KEY, KEY={}, **KEYS)
-    gpiod = types.ModuleType('gpiod')
-    line = types.ModuleType('gpiod.line')
-    line.Value = types.SimpleNamespace(ACTIVE=1, INACTIVE=0)
-    line.Direction = types.SimpleNamespace(OUTPUT='output')
-    gpiod.line = line
-    gpiod.LineSettings = lambda **settings: settings
-    gpiod.requests = []
-
-    def request_lines(chip, consumer, config):
-        gpiod.requests.append((chip, config))
-        return FakeLines()
-
-    gpiod.request_lines = request_lines
-    sys.modules.update({'evdev': evdev, 'gpiod': gpiod, 'gpiod.line': line})
-    return gpiod
+    sys.modules.update({'evdev': evdev})
 
 
-GPIOD = install_fakes()
+install_fakes()
 os.environ.update(SCANNER_DEVICE='/dev/input/test', API_BASE='http://127.0.0.1:9/api/v1', AGENT_TOKEN='secret-for-tests',
                   FEEDBACK_OUTPUT='none', LOG_LEVEL='CRITICAL')
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -238,42 +218,109 @@ class TellCodesApart(unittest.TestCase):
         self.assertEqual(agent.shorten('R1;' + 'x' * 60), 'R1;' + 'x' * 37 + '…')
 
 
+def fake_pwm_chip(test, exported=True):
+    folder = tempfile.mkdtemp()
+    test.addCleanup(shutil.rmtree, folder)
+    test.addCleanup(setattr, agent, 'PWM_CHIP', agent.PWM_CHIP)
+    agent.PWM_CHIP = folder
+    open(os.path.join(folder, 'export'), 'w').close()
+    if exported:
+        os.mkdir(os.path.join(folder, 'pwm0'))
+        for name in ('enable', 'period', 'duty_cycle'):
+            open(os.path.join(folder, 'pwm0', name), 'w').close()
+    return folder
+
+
+class RecordingBuzzer(agent.PwmBuzzer):
+    def __init__(self):
+        self.writes = []
+        super().__init__()
+
+    def put(self, name, value):
+        self.writes.append((name, value))
+        super().put(name, value)
+
+    def values(self, name):
+        return [value for written, value in self.writes if written == name]
+
+
 class BuzzerSounds(unittest.TestCase):
-    def setUp(self):
-        self.addCleanup(setattr, agent, 'BUZZER_TYPE', agent.BUZZER_TYPE)
+    def test_a_beep_sets_the_period_of_its_tone_at_half_duty_and_ends_silent(self):
+        fake_pwm_chip(self)
+        buzzer = RecordingBuzzer()
+        buzzer.play([agent.on(0.01, 2000)])
+        self.assertEqual(buzzer.values('period'), [500000])
+        self.assertEqual(buzzer.values('duty_cycle'), [0, 250000])
+        self.assertEqual(buzzer.values('enable'), [0, 0, 1, 0, 0])
 
-    def test_an_active_buzzer_is_switched_on_and_off_per_step(self):
-        agent.BUZZER_TYPE = 'active'
-        buzzer = agent.Buzzer()
-        buzzer.play([agent.on(0.01), agent.off(0.01), agent.on(0.01)])
-        self.assertEqual(buzzer.lines.writes, [1, 0, 1, 0, 0])
+    def test_the_duty_cycle_is_zero_before_the_period_changes(self):
+        fake_pwm_chip(self)
+        buzzer = RecordingBuzzer()
+        buzzer.play([agent.on(0.01, 1000), agent.on(0.01, 4000)])
+        names = [name for name, value in buzzer.writes if (name, value) != ('enable', 0)]
+        self.assertEqual(names, ['duty_cycle', 'period', 'duty_cycle', 'enable'] * 2)
 
-    def test_gating_switches_many_times_and_ends_silent(self):
-        agent.BUZZER_TYPE = 'active'
-        buzzer = agent.Buzzer()
-        buzzer.play([{'kind': 'gate', 'hz': 200, 'duty': 50, 'seconds': 0.05}])
-        self.assertGreater(buzzer.lines.writes.count(1), 5)
-        self.assertEqual(buzzer.lines.writes[-1], 0)
+    def test_a_step_without_a_tone_plays_the_built_in_tone(self):
+        fake_pwm_chip(self)
+        buzzer = RecordingBuzzer()
+        buzzer.play([{'kind': 'on', 'seconds': 0.01}])
+        self.assertEqual(buzzer.values('period'), [round(agent.NANOSECONDS / agent.TONE_HZ)])
 
-    def test_a_passive_buzzer_gets_a_square_wave_for_a_plain_beep(self):
-        agent.BUZZER_TYPE = 'passive'
-        buzzer = agent.Buzzer()
-        buzzer.play([agent.on(0.02)])
-        self.assertGreater(buzzer.lines.writes.count(1), 10)
-        self.assertEqual(buzzer.lines.writes[-1], 0)
+    def test_a_pause_writes_nothing_but_silence(self):
+        fake_pwm_chip(self)
+        buzzer = RecordingBuzzer()
+        buzzer.play([agent.off(0.01)])
+        self.assertEqual(buzzer.writes, [('enable', 0), ('enable', 0)])
+
+    def test_a_trill_switches_its_tone_on_once_per_beat(self):
+        fake_pwm_chip(self)
+        buzzer = RecordingBuzzer()
+        buzzer.play([{'kind': 'gate', 'hz': 50, 'duty': 50, 'seconds': 0.1, 'tone': 2000}])
+        self.assertEqual(buzzer.values('period'), [500000] * 5)
+        self.assertEqual(buzzer.values('enable').count(1), 5)
+        self.assertEqual(buzzer.values('enable')[-1], 0)
+
+    def test_a_buzz_is_one_low_tone_at_its_rate_and_duty(self):
+        fake_pwm_chip(self)
+        buzzer = RecordingBuzzer()
+        buzzer.play([{'kind': 'gate', 'hz': 500, 'duty': 25, 'seconds': 0.01}])
+        self.assertEqual(buzzer.values('period'), [2000000])
+        self.assertEqual(buzzer.values('duty_cycle'), [0, 500000])
+
+    def test_a_slide_moves_from_its_first_tone_to_its_last_in_small_steps(self):
+        fake_pwm_chip(self)
+        buzzer = RecordingBuzzer()
+        buzzer.play([{'kind': 'slide', 'seconds': 0.05, 'tone': 1000, 'toTone': 2000}])
+        periods = buzzer.values('period')
+        self.assertEqual(len(periods), 5)
+        self.assertEqual((periods[0], periods[-1]), (1000000, 500000))
+        self.assertEqual(periods, sorted(periods, reverse=True))
+        self.assertEqual(buzzer.values('enable')[-1], 0)
 
     def test_the_buzzer_ends_silent_when_a_step_is_broken(self):
-        agent.BUZZER_TYPE = 'active'
-        buzzer = agent.Buzzer()
+        fake_pwm_chip(self)
+        buzzer = RecordingBuzzer()
         with self.assertRaises(KeyError):
             buzzer.play([agent.on(0.01), {'seconds': 0.01}])
-        self.assertEqual(buzzer.lines.writes[-1], 0)
+        self.assertEqual(buzzer.writes[-1], ('enable', 0))
 
-    def test_the_configured_pin_is_requested_as_output(self):
-        agent.Buzzer()
-        chip, config = GPIOD.requests[-1]
-        self.assertEqual(chip, agent.GPIO_CHIP)
-        self.assertEqual(config[agent.BUZZER_PIN]['direction'], 'output')
+    def test_a_channel_that_is_not_there_yet_is_asked_for(self):
+        folder = fake_pwm_chip(self, exported=False)
+        self.addCleanup(setattr, agent, 'PWM_READY_SECONDS', agent.PWM_READY_SECONDS)
+        agent.PWM_READY_SECONDS = 0.1
+        with self.assertRaises(PermissionError):
+            agent.PwmBuzzer()
+        with open(os.path.join(folder, 'export')) as file:
+            self.assertEqual(file.read(), '0')
+
+    def test_feedback_goes_on_without_sound_when_the_pi_has_no_pwm(self):
+        self.addCleanup(setattr, agent, 'PWM_CHIP', agent.PWM_CHIP)
+        self.addCleanup(setattr, agent, 'FEEDBACK_OUTPUT', agent.FEEDBACK_OUTPUT)
+        agent.PWM_CHIP, agent.FEEDBACK_OUTPUT = os.path.join(tempfile.gettempdir(), 'no-pwm-chip-here'), 'buzzer'
+        feedback = agent.Feedback()
+        feedback.signal('added')
+        self.assertIsNone(feedback.output)
+        self.assertTrue(feedback.signals.empty())
 
 
 class FeedbackSettings(unittest.TestCase):
