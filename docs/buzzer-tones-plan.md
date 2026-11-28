@@ -70,6 +70,6 @@ Notes in a row need silence between them on this buzzer: two G's with 40 ms betw
 
 Low notes are unclear on this buzzer too. Of nine tunes tried by ear ([0138](decisions/0138-random-tune-at-start.md)), the four with notes from C♯6 to G6 and notes of 60 to 80 ms sounded unclear; played higher, with the lowest notes near C7 and notes of at least 80 ms, all four were clear. The tunes that sat at C7 and above were clear at once.
 
-"Shave and a haircut" had the same problem in daily use: in C its middle notes (G6, A6) were barely heard. It moved up to E, lowest note B6, the same evening.
+"Shave and a haircut" had the same problem in daily use: in C its middle notes (G6, A6) were barely heard. It moved up to E, lowest note B6, the same evening. The Turkish March was wrong from bar 3 on, written from memory; it was rewritten from the score on Wikipedia, with its whole first section of eight bars, the four-note runs connected and the grace notes played on the beat.
 
 Open: the new starter sounds by ear, and the look of the editor on a phone.

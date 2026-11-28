@@ -26,6 +26,7 @@ import { BuzzPitch1764600000000 } from '../data/migrations/1764600000000-buzz-pi
 import { ShaveAndAHaircut1764700000000 } from '../data/migrations/1764700000000-shave-and-a-haircut';
 import { Tunes1764800000000 } from '../data/migrations/1764800000000-tunes';
 import { ShaveHigher1764900000000 } from '../data/migrations/1764900000000-shave-higher';
+import { TurkishMarch1765000000000 } from '../data/migrations/1765000000000-turkish-march';
 
 const folder = mkdtempSync(join(tmpdir(), 'barcodescanner-migrations-'));
 
@@ -288,6 +289,35 @@ describe('migrations', () => {
         await runner.release();
 
         assert.equal((await tunes()).length, 30);
+    });
+
+    it('gives the turkish march its whole first section of eight bars, unless the owner changed it, and takes it back', async () => {
+        const length = async (): Promise<number> =>
+            (
+                JSON.parse(
+                    (
+                        (await database.query(`SELECT "blocks" FROM "sound" WHERE "id" = 'turkishMarch'`)) as Array<{
+                            blocks: string;
+                        }>
+                    )[0].blocks
+                ) as Array<{ ms: number }>
+            ).reduce((total, block) => total + block.ms, 0);
+        const runner = database.createQueryRunner();
+        await new TurkishMarch1765000000000().up(runner);
+        assert.equal(await length(), 8960);
+
+        await new TurkishMarch1765000000000().down(runner);
+        assert.equal(await length(), 4480);
+
+        await new TurkishMarch1765000000000().up(runner);
+        assert.equal(await length(), 8960);
+
+        await database.query(
+            `UPDATE "sound" SET "blocks" = '[{"kind":"beep","ms":100,"hz":2093}]' WHERE "id" = 'turkishMarch'`
+        );
+        await new TurkishMarch1765000000000().down(runner);
+        assert.equal(await length(), 100);
+        await runner.release();
     });
 
     it('moves shave and a haircut up to E, unless the owner changed it, and back to C', async () => {

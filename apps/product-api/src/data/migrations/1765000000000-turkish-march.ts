@@ -1,0 +1,146 @@
+import { MigrationInterface, QueryRunner } from 'typeorm';
+
+const beep = (hz: number, ms: number): object => ({ kind: 'beep', ms, hz });
+const pause = (ms: number): object => ({ kind: 'pause', ms });
+
+const FOUR_BARS = JSON.stringify([
+    beep(2349, 80),
+    pause(80),
+    beep(2093, 80),
+    pause(80),
+    beep(1976, 80),
+    pause(80),
+    beep(2093, 80),
+    pause(80),
+    beep(2489, 320),
+    pause(320),
+    beep(2794, 80),
+    pause(80),
+    beep(2489, 80),
+    pause(80),
+    beep(2349, 80),
+    pause(80),
+    beep(2489, 80),
+    pause(80),
+    beep(3136, 320),
+    pause(320),
+    beep(3322, 80),
+    pause(80),
+    beep(3136, 80),
+    pause(80),
+    beep(2960, 80),
+    pause(80),
+    beep(3136, 80),
+    pause(80),
+    beep(2349, 80),
+    pause(80),
+    beep(2093, 80),
+    pause(80),
+    beep(1976, 80),
+    pause(80),
+    beep(2093, 80),
+    pause(80),
+    beep(2489, 640)
+]);
+
+const EIGHT_BARS = JSON.stringify([
+    beep(1865, 90),
+    pause(50),
+    beep(1661, 90),
+    pause(50),
+    beep(1568, 90),
+    pause(50),
+    beep(1661, 90),
+    pause(50),
+    beep(1976, 140),
+    pause(420),
+    beep(2217, 90),
+    pause(50),
+    beep(1976, 90),
+    pause(50),
+    beep(1865, 90),
+    pause(50),
+    beep(1976, 90),
+    pause(50),
+    beep(2489, 140),
+    pause(420),
+    beep(2637, 90),
+    pause(50),
+    beep(2489, 90),
+    pause(50),
+    beep(2349, 90),
+    pause(50),
+    beep(2489, 90),
+    pause(50),
+    beep(3729, 90),
+    pause(50),
+    beep(3322, 90),
+    pause(50),
+    beep(3136, 90),
+    pause(50),
+    beep(3322, 90),
+    pause(50),
+    beep(3729, 90),
+    pause(50),
+    beep(3322, 90),
+    pause(50),
+    beep(3136, 90),
+    pause(50),
+    beep(3322, 90),
+    pause(50),
+    beep(3951, 280),
+    pause(280),
+    beep(3322, 140),
+    pause(140),
+    beep(3951, 140),
+    pause(140),
+    beep(2960, 70),
+    beep(3322, 70),
+    beep(3729, 90),
+    pause(50),
+    beep(3322, 230),
+    pause(50),
+    beep(2960, 230),
+    pause(50),
+    beep(3322, 230),
+    pause(50),
+    beep(2960, 70),
+    beep(3322, 70),
+    beep(3729, 90),
+    pause(50),
+    beep(3322, 230),
+    pause(50),
+    beep(2960, 230),
+    pause(50),
+    beep(3322, 230),
+    pause(50),
+    beep(2960, 70),
+    beep(3322, 70),
+    beep(3729, 90),
+    pause(50),
+    beep(3322, 230),
+    pause(50),
+    beep(2960, 230),
+    pause(50),
+    beep(2794, 230),
+    pause(50),
+    beep(2489, 560)
+]);
+
+export class TurkishMarch1765000000000 implements MigrationInterface {
+    public name = 'TurkishMarch1765000000000';
+
+    public async up(queryRunner: QueryRunner): Promise<void> {
+        await queryRunner.query(`UPDATE "sound" SET "blocks" = ? WHERE "id" = 'turkishMarch' AND "blocks" = ?`, [
+            EIGHT_BARS,
+            FOUR_BARS
+        ]);
+    }
+
+    public async down(queryRunner: QueryRunner): Promise<void> {
+        await queryRunner.query(`UPDATE "sound" SET "blocks" = ? WHERE "id" = 'turkishMarch' AND "blocks" = ?`, [
+            FOUR_BARS,
+            EIGHT_BARS
+        ]);
+    }
+}
