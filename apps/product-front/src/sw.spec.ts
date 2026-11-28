@@ -35,6 +35,7 @@ describe('service worker', () => {
     let stalled: boolean;
     let windows: Array<{ postMessage: ReturnType<typeof vi.fn>; focus: ReturnType<typeof vi.fn> }>;
     const fetched: Array<string> = [];
+    const kept: Array<Promise<unknown>> = [];
     const showNotification = vi.fn(() => Promise.resolve());
     const setAppBadge = vi.fn(() => Promise.resolve());
     const clearAppBadge = vi.fn(() => Promise.resolve());
@@ -63,7 +64,8 @@ describe('service worker', () => {
         let answer: Promise<Response> | undefined;
         handlers.get('fetch')?.({
             request: { url: new URL(address, SITE).href, method: init.method ?? 'GET', mode: init.mode ?? 'no-cors' },
-            respondWith: (response: Promise<Response>) => (answer = response)
+            respondWith: (response: Promise<Response>) => (answer = response),
+            waitUntil: (work: Promise<unknown>) => kept.push(work)
         });
         const response = await answer;
         await settle();
@@ -80,6 +82,7 @@ describe('service worker', () => {
         stalled = false;
         windows = [];
         fetched.length = 0;
+        kept.length = 0;
 
         const scope = {
             location: { origin: SITE },
@@ -212,6 +215,37 @@ describe('service worker', () => {
         online = false;
 
         expect(await textOf(await request('/assets/i18n/nl.json'))).toBe('fresh /assets/i18n/nl.json');
+    });
+
+    it('stays awake until a background refresh is stored', async () => {
+        appFiles().entries.set(`${SITE}/assets/i18n/nl.json`, new Response('older'));
+        appFiles().entries.set('/', new Response('older page'));
+
+        await request('/assets/i18n/nl.json');
+        await request('/', { mode: 'navigate' });
+        await Promise.all(kept);
+
+        expect(kept).toHaveLength(2);
+        expect(await textOf(await appFiles().match(`${SITE}/assets/i18n/nl.json`))).toBe('fresh /assets/i18n/nl.json');
+        expect(await textOf(await appFiles().match('/'))).toBe('fresh /');
+    });
+
+    it('takes the changelog from the network, and the kept copy only without a connection', async () => {
+        await request('/assets/changelog.json');
+        appFiles().entries.set(`${SITE}/assets/changelog.json`, new Response('older'));
+
+        expect(await textOf(await request('/assets/changelog.json'))).toBe('fresh /assets/changelog.json');
+
+        appFiles().entries.set(`${SITE}/assets/changelog.json`, new Response('older'));
+        online = false;
+
+        expect(await textOf(await request('/assets/changelog.json'))).toBe('older');
+    });
+
+    it('answers the changelog with an error when there is no connection and no copy', async () => {
+        online = false;
+
+        expect((await request('/assets/changelog.json'))?.type).toBe('error');
     });
 
     it('keeps font files from the font host', async () => {

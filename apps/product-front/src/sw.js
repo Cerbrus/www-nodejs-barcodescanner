@@ -9,6 +9,7 @@ const CACHEABLE_FILE = /\.(?:js|css|png|svg|ico|woff2?|otf|json|webmanifest)$/;
 const VERSIONED_FILE = /^\/(?:media\/)?[^/]+-[A-Za-z0-9_-]{8}\.[a-z0-9]+$/;
 const FONT_HOST = 'fonts.gstatic.com';
 const FILE_LIST = '/app-files.json';
+const CHANGELOG = '/assets/changelog.json';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => event.waitUntil(Promise.all([self.clients.claim(), dropOtherCaches()])));
@@ -31,11 +32,13 @@ self.addEventListener('fetch', (event) => {
     }
 
     if (request.mode === 'navigate') {
-        event.respondWith(pageFromCacheThenRefresh(request));
+        event.respondWith(pageFromCacheThenRefresh(event));
+    } else if (url.pathname === CHANGELOG) {
+        event.respondWith(networkThenCache(request));
     } else if (VERSIONED_FILE.test(url.pathname)) {
         event.respondWith(cacheFirst(request));
     } else if (CACHEABLE_FILE.test(url.pathname)) {
-        event.respondWith(cacheThenRefresh(request));
+        event.respondWith(cacheThenRefresh(event));
     }
 });
 
@@ -130,28 +133,47 @@ function dropOtherCaches() {
 }
 
 function keep(key, response) {
-    if (response.ok || response.type === 'opaque') {
-        const copy = response.clone();
-        self.caches.open(APP_CACHE).then((cache) => cache.put(key, copy));
+    if (!response.ok && response.type !== 'opaque') {
+        return Promise.resolve(response);
     }
 
-    return response;
+    const copy = response.clone();
+
+    return self.caches
+        .open(APP_CACHE)
+        .then((cache) => cache.put(key, copy))
+        .then(
+            () => response,
+            () => response
+        );
 }
 
-function pageFromCacheThenRefresh(request) {
+function pageFromCacheThenRefresh(event) {
     return self.caches
         .open(APP_CACHE)
         .then((cache) => cache.match(PAGE_KEY))
         .then((cached) => {
-            const fresh = self.fetch(request).then((response) => keep(PAGE_KEY, response));
+            const fresh = self.fetch(event.request).then((response) => keep(PAGE_KEY, response));
             if (!cached) {
                 return fresh.catch(() => Response.error());
             }
 
-            fresh.catch(() => undefined);
+            event.waitUntil(fresh.catch(() => undefined));
 
             return cached;
         });
+}
+
+function networkThenCache(request) {
+    return self
+        .fetch(request)
+        .then((response) => keep(request, response))
+        .catch(() =>
+            self.caches
+                .open(APP_CACHE)
+                .then((cache) => cache.match(request))
+                .then((cached) => cached || Response.error())
+        );
 }
 
 function cacheFirst(request) {
@@ -161,7 +183,9 @@ function cacheFirst(request) {
         .then((cached) => cached || self.fetch(request).then((response) => keep(request, response)));
 }
 
-function cacheThenRefresh(request) {
+function cacheThenRefresh(event) {
+    const request = event.request;
+
     return self.caches
         .open(APP_CACHE)
         .then((cache) => cache.match(request))
@@ -171,7 +195,7 @@ function cacheThenRefresh(request) {
                 return fresh;
             }
 
-            fresh.catch(() => undefined);
+            event.waitUntil(fresh.catch(() => undefined));
 
             return cached;
         });
