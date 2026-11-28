@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SoundBlock } from '@barcodescanner/shared';
 
-import { PlayingBlock, SoundPlayerService } from '../../services/sound-player.service';
+import { PlayPosition, SoundPlayerService } from '../../services/sound-player.service';
 import { soundNotation } from '../../sound-notation';
 import { SoundStaffComponent, StaffSize } from './sound-staff.component';
 
@@ -26,7 +26,7 @@ interface Render {
 
 describe('SoundStaffComponent', () => {
     let fixture: ComponentFixture<SoundStaffComponent>;
-    let playing: ReturnType<typeof signal<PlayingBlock | undefined>>;
+    let position: ReturnType<typeof signal<PlayPosition | undefined>>;
 
     const renders = (): Array<Render> =>
         abc.renderAbc.mock.calls.map(([target, notation, options]) => ({ target, notation, options }));
@@ -53,8 +53,8 @@ describe('SoundStaffComponent', () => {
 
     beforeEach(() => {
         abc.renderAbc.mockReset();
-        playing = signal<PlayingBlock | undefined>(undefined);
-        TestBed.configureTestingModule({ providers: [{ provide: SoundPlayerService, useValue: { playing } }] });
+        position = signal<PlayPosition | undefined>(undefined);
+        TestBed.configureTestingModule({ providers: [{ provide: SoundPlayerService, useValue: { position } }] });
         fixture = TestBed.createComponent(SoundStaffComponent);
     });
 
@@ -125,23 +125,72 @@ describe('SoundStaffComponent', () => {
         expect(svg?.getAttribute('viewBox')).toBe('0 20 120 68');
     });
 
-    it('lights the notes of the block that plays, and only on a staff of the sound that plays', async () => {
-        abc.renderAbc.mockImplementation((target: HTMLElement) => {
-            target.innerHTML = `<svg>${[0, 1, 2].map((note) => `<g class="abcjs-note abcjs-n${note}"></g>`).join('')}</svg>`;
-        });
-        const render = await draw(TUNE);
-        const lit = async (now?: PlayingBlock): Promise<Array<string>> => {
-            playing.set(now);
+    describe('while its sound plays', () => {
+        const STACCATO: Array<SoundBlock> = [
+            { kind: 'beep', ms: 100, hz: 2093 },
+            { kind: 'pause', ms: 300 },
+            { kind: 'slide', ms: 200, hz: 2093, toHz: 3136 }
+        ];
+        const DRAWN = [
+            { key: 'note', tag: 'g', attributes: 'class="abcjs-note abcjs-n0"', x: 0, width: 10 },
+            { key: 'rest', tag: 'g', attributes: 'class="abcjs-rest abcjs-n1"', x: 20, width: 10 },
+            { key: 'beam', tag: 'path', attributes: 'class="abcjs-beam-elem"', x: 5, width: 7 },
+            {
+                key: 'tie',
+                tag: 'path',
+                attributes: 'data-name="tie" class="abcjs-tie abcjs-start-m0-n0"',
+                x: 30,
+                width: 9
+            },
+            { key: 'slide', tag: 'g', attributes: 'class="abcjs-note abcjs-n2"', x: 40, width: 10 },
+            { key: 'slide end', tag: 'g', attributes: 'class="abcjs-note abcjs-n3"', x: 70, width: 10 },
+            { key: 'glissando', tag: 'path', attributes: 'data-name="glissando"', x: 52, width: 16 }
+        ];
+
+        const lit = async (now?: PlayPosition): Promise<Array<string>> => {
+            position.set(now);
             fixture.detectChanges();
             await fixture.whenStable();
+            const drawing = (fixture.nativeElement as HTMLElement).querySelector('.drawing');
 
-            return Array.from(render.target.querySelectorAll('.sounding'), (note) => note.getAttribute('class') ?? '');
+            return Array.from(
+                drawing?.querySelectorAll('.sounding') ?? [],
+                (drawn) => drawn.getAttribute('data-key') ?? ''
+            );
         };
 
-        expect(await lit({ blocks: TUNE, index: 0 })).toEqual(['abcjs-note abcjs-n0 sounding']);
-        expect(await lit({ blocks: TUNE, index: 1 })).toEqual([]);
-        expect(await lit({ blocks: TUNE, index: 2 })).toEqual(['abcjs-note abcjs-n1 sounding']);
-        expect(await lit({ blocks: [...TUNE], index: 2 })).toEqual([]);
-        expect(await lit(undefined)).toEqual([]);
+        beforeEach(async () => {
+            abc.renderAbc.mockImplementation((target: HTMLElement) => {
+                const elements = DRAWN.map(
+                    ({ key, tag, attributes }) => `<${tag} data-key="${key}" ${attributes}></${tag}>`
+                );
+                target.innerHTML = `<svg>${elements.join('')}</svg>`;
+                DRAWN.forEach(({ key, x, width }) => {
+                    Object.assign(target.querySelector(`[data-key="${key}"]`) ?? {}, { getBBox: () => ({ x, width }) });
+                });
+            });
+            await draw(STACCATO);
+        });
+
+        it('lights a note while it sounds, with its beam and tie, and a rest where it is written', async () => {
+            expect(await lit({ blocks: STACCATO, ms: 50 })).toEqual(['note', 'beam', 'tie']);
+            expect(await lit({ blocks: STACCATO, ms: 120 })).toEqual([]);
+            expect(await lit({ blocks: STACCATO, ms: 250 })).toEqual(['rest']);
+            expect(await lit({ blocks: STACCATO, ms: 600 })).toEqual([]);
+        });
+
+        it('lights both notes of a slide with the glissando line between them', async () => {
+            expect(await lit({ blocks: STACCATO, ms: 450 })).toEqual(['slide', 'slide end', 'glissando']);
+        });
+
+        it('lights a note shortly before it sounds, so it can fade in', async () => {
+            expect(await lit({ blocks: STACCATO, ms: 130 })).toEqual([]);
+            expect(await lit({ blocks: STACCATO, ms: 145 })).toEqual(['rest']);
+        });
+
+        it('lights nothing on a staff of another sound, or when nothing plays', async () => {
+            expect(await lit({ blocks: [...STACCATO], ms: 50 })).toEqual([]);
+            expect(await lit(undefined)).toEqual([]);
+        });
     });
 });

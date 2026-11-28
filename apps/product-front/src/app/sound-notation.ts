@@ -1,14 +1,8 @@
 import { DEFAULT_NOTE_HZ, SOUND_NOTES, SoundBlock } from '@barcodescanner/shared';
 
-interface IndexedBlock {
-    block: SoundBlock;
-    index: number;
-}
-
 interface StaffEvent {
     ms: number;
     block?: SoundBlock;
-    index?: number;
 }
 
 interface Written {
@@ -16,9 +10,16 @@ interface Written {
     symbols: number;
 }
 
+export interface DrawnSpan {
+    notes: Array<number>;
+    fromMs: number;
+    toMs: number;
+    slide?: boolean;
+}
+
 export interface SoundNotation {
     abc: string;
-    notesOfBlock: Array<Array<number>>;
+    spans: Array<DrawnSpan>;
 }
 
 interface WrittenPitch {
@@ -46,35 +47,33 @@ const NOTE_VALUES = [32, 24, 16, 12, 8, 6, 4, 3, 2, 1];
 const SLIDE_END_SHARE = 1 / 4;
 const MAX_TREMOLO_SLASHES = 3;
 
-function beepWithPause({ block, index }: IndexedBlock, pauseMs: number): Array<StaffEvent> {
-    if (pauseMs >= block.ms - MERGE_TOLERANCE_MS) {
-        const leftOver = pauseMs - block.ms;
+function beepWithPause(beep: SoundBlock, pauseMs: number): Array<StaffEvent> {
+    if (pauseMs >= beep.ms - MERGE_TOLERANCE_MS) {
+        const leftOver = pauseMs - beep.ms;
 
         return leftOver > MERGE_TOLERANCE_MS
-            ? [{ ms: block.ms * 2, block, index }, { ms: leftOver }]
-            : [{ ms: block.ms + pauseMs, block, index }];
+            ? [{ ms: beep.ms * 2, block: beep }, { ms: leftOver }]
+            : [{ ms: beep.ms + pauseMs, block: beep }];
     }
-    if (pauseMs <= block.ms * LEGATO_GAP_SHARE) {
-        return [{ ms: block.ms + pauseMs, block, index }];
+    if (pauseMs <= beep.ms * LEGATO_GAP_SHARE) {
+        return [{ ms: beep.ms + pauseMs, block: beep }];
     }
 
-    return [{ ms: block.ms, block, index }, { ms: pauseMs }];
+    return [{ ms: beep.ms, block: beep }, { ms: pauseMs }];
 }
 
-function staffEvents(blocks: Array<IndexedBlock>): Array<StaffEvent> {
+function staffEvents(blocks: Array<SoundBlock>): Array<StaffEvent> {
     const events: Array<StaffEvent> = [];
-    let at = 0;
-    while (at < blocks.length) {
-        const current = blocks[at];
-        const next = blocks[at + 1];
-        if (current.block.kind === 'beep' && next?.block.kind === 'pause') {
-            events.push(...beepWithPause(current, next.block.ms));
-            at += 2;
+    let index = 0;
+    while (index < blocks.length) {
+        const block = blocks[index];
+        const next = blocks[index + 1];
+        if (block.kind === 'beep' && next?.kind === 'pause') {
+            events.push(...beepWithPause(block, next.ms));
+            index += 2;
         } else {
-            events.push(
-                current.block.kind === 'pause' ? { ms: current.block.ms } : { ms: current.block.ms, ...current }
-            );
-            at += 1;
+            events.push(block.kind === 'pause' ? { ms: block.ms } : { ms: block.ms, block });
+            index += 1;
         }
     }
 
@@ -242,23 +241,25 @@ function eventText(event: StaffEvent, quarterMs: number, accidentals: Accidental
 }
 
 export function soundNotation(blocks: Array<SoundBlock>): SoundNotation {
-    const notesOfBlock = blocks.map((): Array<number> => []);
-    const events = staffEvents(blocks.map((block, index) => ({ block, index })).filter(({ block }) => block.ms > 0));
+    const events = staffEvents(blocks.filter((block) => block.ms > 0));
     if (!events.length) {
-        return { abc: HEADER.join('\n'), notesOfBlock };
+        return { abc: HEADER.join('\n'), spans: [] };
     }
     const quarterMs = quarterMsFor(events.map((event) => event.ms));
     const accidentals: Accidentals = new Map();
+    const spans: Array<DrawnSpan> = [];
     let drawn = 0;
+    let fromMs = 0;
     const body = events.map((event) => {
         const written = eventText(event, quarterMs, accidentals);
-        if (event.index !== undefined) {
-            notesOfBlock[event.index] = Array.from({ length: written.symbols }, (_, offset) => drawn + offset);
-        }
+        const notes = Array.from({ length: written.symbols }, (_, offset) => drawn + offset);
+        const toMs = fromMs + (event.block?.ms ?? event.ms);
+        spans.push(event.block?.kind === 'slide' ? { notes, fromMs, toMs, slide: true } : { notes, fromMs, toMs });
         drawn += written.symbols;
+        fromMs += event.ms;
 
         return written.text;
     });
 
-    return { abc: [...HEADER, body.join(' ')].join('\n'), notesOfBlock };
+    return { abc: [...HEADER, body.join(' ')].join('\n'), spans };
 }

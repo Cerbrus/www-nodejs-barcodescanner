@@ -14,7 +14,7 @@ import type { AbcVisualParams, renderAbc } from 'abcjs';
 import { SoundBlock } from '@barcodescanner/shared';
 
 import { SoundPlayerService } from '../../services/sound-player.service';
-import { soundNotation } from '../../sound-notation';
+import { DrawnSpan, soundNotation } from '../../sound-notation';
 
 export type StaffSize = 'compact' | 'full' | 'editor';
 
@@ -31,6 +31,9 @@ const LOOKS: Record<StaffSize, StaffLook> = {
     editor: { zoom: 1.2, minPadding: 0, spacesAbove: 4, spacesBelow: 2.5 }
 };
 
+const LEAD_MS = 60;
+const DRAWN_NOTES = '.abcjs-note, .abcjs-rest';
+const MIN_OVERLAP = 0.5;
 const NARROWEST_STAFF = 1;
 const UNMEASURED_WIDTH = 320;
 const SPACES_IN_STAFF = 4;
@@ -77,12 +80,68 @@ function widthToFill(drawing: HTMLElement): number | undefined {
     return width < slot ? slot : undefined;
 }
 
-function markSounding(drawing: HTMLElement, notes: Array<number>): void {
-    drawing.querySelectorAll('.sounding').forEach((note) => note.classList.remove('sounding'));
-    for (const note of notes) {
-        drawing.querySelectorAll(`.abcjs-note.abcjs-n${note}`).forEach((drawn) => drawn.classList.add('sounding'));
-    }
+type Connections = Map<Element, Array<number>>;
+
+function noteNumberOf(drawn: Element): number | undefined {
+    const number = /(?:^| )abcjs-n(\d+)(?: |$)/.exec(drawn.getAttribute('class') ?? '')?.[1];
+
+    return number === undefined ? undefined : Number(number);
 }
+
+function horizontalSpan(drawn: SVGGraphicsElement): [number, number] {
+    const box = drawn.getBBox();
+
+    return [box.x, box.x + box.width];
+}
+
+function beamConnections(drawing: HTMLElement): Connections {
+    const beams = Array.from(drawing.querySelectorAll<SVGGraphicsElement>('.abcjs-beam-elem'));
+    if (!beams.length) {
+        return new Map();
+    }
+    const notes = Array.from(drawing.querySelectorAll<SVGGraphicsElement>(DRAWN_NOTES), (drawn) => ({
+        number: noteNumberOf(drawn) ?? -1,
+        span: horizontalSpan(drawn)
+    }));
+
+    return new Map(
+        beams.map((beam) => {
+            const [left, right] = horizontalSpan(beam);
+            const under = notes.filter(({ span }) => Math.min(right, span[1]) - Math.max(left, span[0]) > MIN_OVERLAP);
+
+            return [beam, under.map(({ number }) => number)];
+        })
+    );
+}
+
+function connectionsOf(drawing: HTMLElement, spans: Array<DrawnSpan>): Connections {
+    const connections = beamConnections(drawing);
+    drawing.querySelectorAll('[data-name="tie"]').forEach((tie) => {
+        const start = /abcjs-start-m\d+-n(\d+)/.exec(tie.getAttribute('class') ?? '')?.[1];
+        connections.set(tie, start === undefined ? [] : [Number(start)]);
+    });
+    const slides = spans.filter(({ slide }) => slide);
+    drawing.querySelectorAll('[data-name="glissando"]').forEach((line, index) => {
+        connections.set(line, slides[index]?.notes ?? []);
+    });
+
+    return connections;
+}
+
+function markSounding(drawing: HTMLElement, notes: Array<number>, connections: Connections): void {
+    drawing.querySelectorAll(DRAWN_NOTES).forEach((drawn) => {
+        drawn.classList.toggle('sounding', notes.includes(noteNumberOf(drawn) ?? -1));
+    });
+    connections.forEach((connected, connector) => {
+        connector.classList.toggle(
+            'sounding',
+            connected.some((note) => notes.includes(note))
+        );
+    });
+}
+
+const sameNotes = (one: Array<number>, other: Array<number>): boolean =>
+    one.length === other.length && one.every((note, index) => note === other[index]);
 
 interface Abcjs {
     renderAbc: typeof renderAbc;
@@ -105,11 +164,21 @@ export class SoundStaffComponent {
     private readonly player = inject(SoundPlayerService);
     private readonly notation = computed(() => soundNotation(this.blocks()));
     private readonly drawing = viewChild.required<ElementRef<HTMLElement>>('drawing');
-    private readonly sounding = computed(() => {
-        const playing = this.player.playing();
+    private readonly sounding = computed(
+        () => {
+            const position = this.player.position();
+            if (!position || position.blocks !== this.blocks()) {
+                return [];
+            }
 
-        return playing?.blocks === this.blocks() ? (this.notation().notesOfBlock[playing.index] ?? []) : [];
-    });
+            return this.notation()
+                .spans.filter(({ fromMs, toMs }) => fromMs - LEAD_MS <= position.ms && position.ms < toMs)
+                .flatMap(({ notes }) => notes);
+        },
+        { equal: sameNotes }
+    );
+
+    private connections: Connections = new Map();
 
     constructor() {
         afterRenderEffect(() => {
@@ -126,9 +195,10 @@ export class SoundStaffComponent {
                     renderAbc(drawing, abc, { ...options, staffwidth: fill });
                     cropToStaff(drawing, look);
                 }
-                markSounding(drawing, this.sounding());
+                this.connections = connectionsOf(drawing, this.notation().spans);
+                markSounding(drawing, this.sounding(), this.connections);
             });
         });
-        afterRenderEffect(() => markSounding(this.drawing().nativeElement, this.sounding()));
+        afterRenderEffect(() => markSounding(this.drawing().nativeElement, this.sounding(), this.connections));
     }
 }

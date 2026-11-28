@@ -133,32 +133,48 @@ describe('SoundPlayerService', () => {
         expect(player().volume()).toBe(25);
     });
 
-    it('follows on this device which block is playing, frame by frame, and lets go at the end', () => {
+    describe('on this device', () => {
         const blocks: Array<SoundBlock> = [
             { kind: 'beep', ms: 100, hz: 1568 },
             { kind: 'pause', ms: 50 },
             { kind: 'beep', ms: 200, hz: 2093 }
         ];
-        const clock = audio.context as { currentTime: number };
-        const at = (seconds: number): number | undefined => {
-            clock.currentTime = seconds;
+        const clock = (): { currentTime: number; outputLatency?: number } =>
+            audio.context as unknown as { currentTime: number; outputLatency?: number };
+        const heardMs = (seconds: number): number | undefined => {
+            clock().currentTime = seconds;
             vi.advanceTimersToNextFrame();
+            const ms = player().position()?.ms;
 
-            return player().playing()?.index;
+            return ms === undefined ? undefined : Math.round(ms);
         };
-        vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame'] });
-        player().useTarget('device');
-        player().playBlocks(blocks);
 
-        expect(player().playing()).toEqual({ blocks, index: 0 });
-        expect([at(0.12), at(0.2), at(0.34), at(0.36)]).toEqual([1, 2, 2, undefined]);
-        vi.useRealTimers();
+        beforeEach(() => {
+            vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame'] });
+            player().useTarget('device');
+        });
+
+        afterEach(() => vi.useRealTimers());
+
+        it('follows how far the sound has played, frame by frame, and lets go at the end', () => {
+            player().playBlocks(blocks);
+
+            expect(player().position()).toEqual({ blocks, ms: 0 });
+            expect([heardMs(0.12), heardMs(0.34), heardMs(0.36)]).toEqual([120, 340, undefined]);
+        });
+
+        it('follows what is heard, after the delay the device reports on its way to the speaker', () => {
+            clock().outputLatency = 0.1;
+            player().playBlocks(blocks);
+
+            expect([heardMs(0.05), heardMs(0.3), heardMs(0.44), heardMs(0.46)]).toEqual([-50, 200, 340, undefined]);
+        });
     });
 
     it('follows nothing when the sound plays on the scanner', () => {
         player().playSound(SOUND);
 
-        expect(player().playing()).toBeUndefined();
+        expect(player().position()).toBeUndefined();
     });
 
     it('stops a sound that is still playing when the next one starts', () => {

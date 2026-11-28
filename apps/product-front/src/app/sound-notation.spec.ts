@@ -106,7 +106,7 @@ describe('the sheet music of a sound', () => {
         expect(notes([pause(100), beep(C7, 100)])).toBe('z2 c2');
     });
 
-    it('tells which drawn notes and rests belong to each sounding block, in the order they are drawn', () => {
+    it('tells when each drawn note and rest sounds, numbered in the order they are drawn', () => {
         const blocks: Array<SoundBlock> = [
             pause(100),
             beep(C7, 100),
@@ -118,6 +118,22 @@ describe('the sheet music of a sound', () => {
         ];
 
         expect(notes(blocks)).toBe('z2 c4 !style=x!c16-!style=x!c4 z6 !glissando(!c3 !glissando)!g');
-        expect(soundNotation(blocks).notesOfBlock).toEqual([[], [1], [], [], [2, 3], [], [5, 6]]);
+        expect(soundNotation(blocks).spans).toEqual([
+            { notes: [0], fromMs: 0, toMs: 100 },
+            { notes: [1], fromMs: 100, toMs: 200 },
+            { notes: [2, 3], fromMs: 300, toMs: 1300 },
+            { notes: [4], fromMs: 1300, toMs: 1600 },
+            { notes: [5, 6], fromMs: 1600, toMs: 1800, slide: true }
+        ]);
+    });
+
+    it('lets a staccato note sound only for its beep, and its rest start where the rest is written', () => {
+        const blocks = [beep(C7, 100), pause(300)];
+
+        expect(notes(blocks)).toBe('c4 z4');
+        expect(soundNotation(blocks).spans).toEqual([
+            { notes: [0], fromMs: 0, toMs: 100 },
+            { notes: [1], fromMs: 200, toMs: 400 }
+        ]);
     });
 });

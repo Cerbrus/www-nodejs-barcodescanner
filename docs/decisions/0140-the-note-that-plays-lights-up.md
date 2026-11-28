@@ -1,6 +1,6 @@
 # 0140. The note that plays lights up
 
-- Status: accepted
+- Status: superseded by [0141](0141-playing-notes-jump-and-fade.md)
 - Date: 2026-11-29
 - Decided by: the owner asked for it as an idea on 2026-11-28; the details below were chosen while building it and wait for the owner's look
 

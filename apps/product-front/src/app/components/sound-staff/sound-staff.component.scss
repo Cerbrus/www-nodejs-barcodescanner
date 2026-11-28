@@ -17,8 +17,26 @@ app-sound-staff {
         fill: var(--text-muted);
     }
 
+    .abcjs-note,
+    .abcjs-rest,
+    .abcjs-beam-elem,
+    [data-name='tie'],
+    [data-name='glissando'] {
+        transition:
+            color 150ms ease-out,
+            transform 150ms ease-out;
+    }
+
     .sounding {
         color: var(--accent);
+        transform: translateY(-2px);
+        transition-duration: 60ms;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .sounding {
+            transform: none;
+        }
     }
 }
 
