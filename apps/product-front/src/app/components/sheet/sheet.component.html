@@ -1,7 +1,7 @@
 <dialog
     #dialog
     class="sheet-dialog"
-    [class.top]="top()"
+    [class.full]="full()"
     (cancel)="$event.preventDefault(); closed.emit()"
     (click)="onClick($event)"
 >

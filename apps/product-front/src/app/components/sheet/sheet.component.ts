@@ -17,7 +17,7 @@ import {
     templateUrl: './sheet.component.html'
 })
 export class SheetComponent {
-    public readonly top = input(false);
+    public readonly full = input(false);
 
     public readonly closed = output<void>();
 

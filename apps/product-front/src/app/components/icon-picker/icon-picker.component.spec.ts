@@ -32,8 +32,8 @@ describe('IconPickerComponent', () => {
         await fixture.whenStable();
     });
 
-    it('sits at the top of the screen so the keyboard does not cover the icons', () => {
-        expect(page.querySelector('dialog')?.classList.contains('top')).toBe(true);
+    it('fills the whole screen', () => {
+        expect(page.querySelector('dialog')?.classList.contains('full')).toBe(true);
     });
 
     it('opens as a dialog and lists "none" first, then every icon with a readable name', () => {
