@@ -6,10 +6,12 @@ import { NO_SOUND, RANDOM_TUNE, Sound } from '@barcodescanner/shared';
 
 import { FeedbackSettings } from '../../models';
 import { ApiService } from '../../services/api.service';
-import { PLAY_TARGETS, SoundPlayerService } from '../../services/sound-player.service';
+import { SoundPlayerService } from '../../services/sound-player.service';
 import { SheetComponent } from '../sheet/sheet.component';
 import { SoundEditorComponent, SoundSaved } from '../sound-editor/sound-editor.component';
 import { SoundTimelineComponent } from '../sound-timeline/sound-timeline.component';
+
+type SoundTab = 'noises' | 'tunes';
 
 interface Editing {
     sound?: Sound;
@@ -26,23 +28,26 @@ interface Editing {
     styleUrl: './sound-settings.component.scss'
 })
 export class SoundSettingsComponent {
-    protected readonly playTargets = PLAY_TARGETS;
-    protected readonly targetIcons = { scanner: 'barcode_scanner', device: 'smartphone' };
     protected readonly noSound = NO_SOUND;
     protected readonly randomTune = RANDOM_TUNE;
     protected readonly settings = signal<FeedbackSettings | undefined>(undefined);
     protected readonly failed = signal(false);
     protected readonly picking = signal<string | undefined>(undefined);
     protected readonly editing = signal<Editing | undefined>(undefined);
-    protected readonly showSounds = signal(false);
-    protected readonly groups = computed(() => {
+    protected readonly tab = signal<SoundTab>('noises');
+    protected readonly tabs = computed(() => {
         const sounds = this.settings()?.sounds ?? [];
 
         return [
-            { label: 'sound.presets', sounds: sounds.filter((sound) => !sound.tune) },
-            { label: 'sound.tunes', sounds: sounds.filter((sound) => sound.tune) }
-        ].filter((group) => group.sounds.length);
+            { key: 'noises' as const, label: 'sound.noises', sounds: sounds.filter((sound) => !sound.tune) },
+            { key: 'tunes' as const, label: 'sound.tunes', sounds: sounds.filter((sound) => sound.tune) }
+        ];
     });
+
+    protected readonly pickerGroups = computed(() => this.tabs().filter((group) => group.sounds.length));
+    protected readonly shownSounds = computed(
+        () => this.tabs().find((group) => group.key === this.tab())?.sounds ?? []
+    );
 
     protected readonly player = inject(SoundPlayerService);
     private readonly api = inject(ApiService);

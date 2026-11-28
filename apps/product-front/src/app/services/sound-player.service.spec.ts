@@ -120,6 +120,19 @@ describe('SoundPlayerService', () => {
         expect(onTimes(audio.gains[0])).toEqual([0, 200, 217, 233, 250, 267, 283]);
     });
 
+    it('plays as loud as the volume says, and remembers the volume on this device', () => {
+        player().useTarget('device');
+        player().useVolume(25);
+        player().playBlocks([{ kind: 'beep', ms: 100, hz: 2093 }]);
+
+        const loud = audio.gains[0].mock.calls.find(([value]) => value > 0)?.[0] as number;
+        expect(loud).toBeCloseTo(0.03);
+        expect(localStorage.getItem('soundVolume')).toBe('25');
+        TestBed.resetTestingModule();
+        TestBed.configureTestingModule({ providers: [{ provide: ApiService, useValue: api }] });
+        expect(player().volume()).toBe(25);
+    });
+
     it('stops a sound that is still playing when the next one starts', () => {
         player().useTarget('device');
         player().playSound(SOUND);

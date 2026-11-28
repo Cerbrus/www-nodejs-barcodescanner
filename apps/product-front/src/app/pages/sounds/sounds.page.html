@@ -3,6 +3,9 @@
         <i class="material-symbols-outlined">arrow_back</i>
         {{ 'nav.system' | translate }}
     </a>
-    <h1 class="page-title">{{ 'sound.title' | translate }}</h1>
+    <div class="title-row">
+        <h1 class="page-title">{{ 'sound.title' | translate }}</h1>
+        <app-play-target />
+    </div>
     <app-sound-settings />
 </div>

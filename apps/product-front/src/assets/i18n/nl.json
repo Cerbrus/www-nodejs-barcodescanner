@@ -391,8 +391,9 @@
             "scanner": "Afspelen op de scanner",
             "device": "Afspelen op dit apparaat"
         },
+        "noises": "Geluidjes",
+        "volume": "Volume",
         "tunes": "Deuntjes",
-        "presets": "Geluiden",
         "new": "Nieuw geluid",
         "choose": "Geluid bij: {event}",
         "edit": "Bewerken",

@@ -391,8 +391,9 @@
             "scanner": "Play on the scanner",
             "device": "Play on this device"
         },
+        "noises": "Noises",
+        "volume": "Volume",
         "tunes": "Tunes",
-        "presets": "Sounds",
         "new": "New sound",
         "choose": "Sound for: {event}",
         "edit": "Edit",

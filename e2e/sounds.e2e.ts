@@ -17,7 +17,7 @@ test('make a sound from blocks, rename it and choose it for an event', async ({ 
     await editor.locator('button.save').click();
     await expect(editor).toHaveCount(0);
 
-    await page.locator('button.toggle').click();
+    await expect(page.locator('.tabs [role="tab"][aria-selected="true"]')).toContainText('Geluidjes');
     const made = page.locator('.row.preset', { hasText: 'Toeter' });
     await expect(made).toBeVisible();
 

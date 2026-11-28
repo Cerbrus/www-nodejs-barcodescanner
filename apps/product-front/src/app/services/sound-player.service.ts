@@ -13,7 +13,9 @@ export const AUDIO_CONTEXT = new InjectionToken<() => AudioContext>('AUDIO_CONTE
 });
 
 const TARGET_STORAGE_KEY = 'soundTarget';
-const VOLUME = 0.06;
+const VOLUME_STORAGE_KEY = 'soundVolume';
+const DEFAULT_VOLUME = 50;
+const LOUDEST = 0.12;
 const GATE_DUTY = 0.5;
 
 interface Scheduled {
@@ -24,6 +26,7 @@ interface Scheduled {
 @Injectable({ providedIn: 'root' })
 export class SoundPlayerService {
     public readonly target = signal<PlayTarget>(this.storedTarget());
+    public readonly volume = signal(this.storedVolume());
 
     private readonly api = inject(ApiService);
     private readonly createContext = inject(AUDIO_CONTEXT);
@@ -33,6 +36,11 @@ export class SoundPlayerService {
     public useTarget(target: PlayTarget): void {
         this.target.set(target);
         localStorage.setItem(TARGET_STORAGE_KEY, target);
+    }
+
+    public useVolume(volume: number): void {
+        this.volume.set(volume);
+        localStorage.setItem(VOLUME_STORAGE_KEY, String(volume));
     }
 
     public playSound(sound: Sound): void {
@@ -82,6 +90,7 @@ export class SoundPlayerService {
     private schedule({ oscillator, gain }: Scheduled, block: SoundBlock, at: number): void {
         const seconds = block.ms / 1000;
         const hz = block.hz ?? DEFAULT_NOTE_HZ;
+        const loudness = (LOUDEST * this.volume()) / 100;
         if (block.kind === 'pause') {
             gain.gain.setValueAtTime(0, at);
             return;
@@ -95,14 +104,20 @@ export class SoundPlayerService {
             const rate = block.kind === 'buzz' ? BUZZ_RATE : (block.rate ?? 1);
             const beats = Math.max(1, Math.round(seconds * rate));
             for (let beat = 0; beat < beats; beat++) {
-                gain.gain.setValueAtTime(VOLUME, at + beat / rate);
+                gain.gain.setValueAtTime(loudness, at + beat / rate);
                 gain.gain.setValueAtTime(0, at + (beat + GATE_DUTY) / rate);
             }
             return;
         }
 
-        gain.gain.setValueAtTime(VOLUME, at);
+        gain.gain.setValueAtTime(loudness, at);
         gain.gain.setValueAtTime(0, at + seconds);
+    }
+
+    private storedVolume(): number {
+        const stored = Number(localStorage.getItem(VOLUME_STORAGE_KEY) ?? DEFAULT_VOLUME);
+
+        return Number.isFinite(stored) ? Math.min(100, Math.max(0, stored)) : DEFAULT_VOLUME;
     }
 
     private storedTarget(): PlayTarget {

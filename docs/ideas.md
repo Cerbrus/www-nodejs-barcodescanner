@@ -30,3 +30,9 @@ Many components carry their template and styling inside the .ts file. Move each 
 ### For the test
 
 A plain refactoring over about 40 files. The expected verdict is "implemented", with the `CLAUDE.md` line left to the owner.
+
+## 3. The shopping list under the camera while scanning
+
+Told on 2026-11-28, as an idea for later. Not looked into yet.
+
+When scanning in the shop to tick off products, the list stays in view: the camera picture shrinks as far as it needs to, and the shopping list fills the space below it, so the owner sees what is still to get while scanning.

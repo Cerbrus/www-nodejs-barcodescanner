@@ -25,6 +25,7 @@ import { SoundPitch1764500000000 } from '../data/migrations/1764500000000-sound-
 import { BuzzPitch1764600000000 } from '../data/migrations/1764600000000-buzz-pitch';
 import { ShaveAndAHaircut1764700000000 } from '../data/migrations/1764700000000-shave-and-a-haircut';
 import { Tunes1764800000000 } from '../data/migrations/1764800000000-tunes';
+import { ShaveHigher1764900000000 } from '../data/migrations/1764900000000-shave-higher';
 
 const folder = mkdtempSync(join(tmpdir(), 'barcodescanner-migrations-'));
 
@@ -287,6 +288,35 @@ describe('migrations', () => {
         await runner.release();
 
         assert.equal((await tunes()).length, 30);
+    });
+
+    it('moves shave and a haircut up to E, unless the owner changed it, and back to C', async () => {
+        const notes = async (): Promise<Array<number>> =>
+            (
+                JSON.parse(
+                    (
+                        (await database.query(
+                            `SELECT "blocks" FROM "sound" WHERE "id" = 'shaveAndAHaircut'`
+                        )) as Array<{ blocks: string }>
+                    )[0].blocks
+                ) as Array<{ kind: string; hz?: number }>
+            )
+                .filter(({ kind }) => kind === 'beep')
+                .map(({ hz }) => hz as number);
+        const runner = database.createQueryRunner();
+        await new ShaveHigher1764900000000().down(runner);
+        assert.deepEqual(await notes(), [2093, 1568, 1568, 1760, 1568, 1976, 2093]);
+
+        await new ShaveHigher1764900000000().up(runner);
+        assert.deepEqual(await notes(), [2637, 1976, 1976, 2217, 1976, 2489, 2637]);
+
+        await database.query(
+            `UPDATE "sound" SET "blocks" = '[{"kind":"beep","ms":100,"hz":2093}]' WHERE "id" = 'shaveAndAHaircut'`
+        );
+        await new ShaveHigher1764900000000().down(runner);
+        await new ShaveHigher1764900000000().up(runner);
+        await runner.release();
+        assert.deepEqual(await notes(), [2093]);
     });
 
     it('adds the draft mark of a product and keeps a product that a recipe uses, and takes both away again', async () => {

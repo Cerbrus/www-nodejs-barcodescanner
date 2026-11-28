@@ -1,19 +1,3 @@
-<div class="segments wide play-target mb-3">
-    @for (target of playTargets; track target) {
-        <button
-            type="button"
-            class="segment"
-            [class.chosen]="player.target() === target"
-            [attr.aria-pressed]="player.target() === target"
-            [attr.aria-label]="'sound.playOn.' + target | translate"
-            [attr.title]="'sound.playOn.' + target | translate"
-            (click)="player.useTarget(target)"
-        >
-            <i class="material-symbols-outlined">{{ targetIcons[target] }}</i>
-        </button>
-    }
-</div>
-
 @if (settings(); as settings) {
     <div class="card text-sm">
         <h3 class="field-label">{{ 'sound.events' | translate }}</h3>
@@ -57,16 +41,21 @@
     </button>
 
     <div class="card text-sm">
-        <button
-            type="button"
-            class="toggle field-label flex w-full items-center"
-            [attr.aria-expanded]="showSounds()"
-            (click)="showSounds.set(!showSounds())"
-        >
-            <span class="grow text-left">{{ 'sound.presets' | translate }} ({{ settings.sounds.length }})</span>
-            <i class="material-symbols-outlined muted">{{ showSounds() ? 'expand_less' : 'expand_more' }}</i>
-        </button>
-        @for (sound of showSounds() ? settings.sounds : []; track sound.id) {
+        <div class="segments wide tabs" role="tablist">
+            @for (group of tabs(); track group.key) {
+                <button
+                    type="button"
+                    class="segment"
+                    role="tab"
+                    [class.chosen]="tab() === group.key"
+                    [attr.aria-selected]="tab() === group.key"
+                    (click)="tab.set(group.key)"
+                >
+                    {{ group.label | translate }} ({{ group.sounds.length }})
+                </button>
+            }
+        </div>
+        @for (sound of shownSounds(); track sound.id) {
             <div class="row preset">
                 <span class="min-w-0 grow truncate font-semibold">
                     {{ sound.name ?? ('sound.name.' + sound.id | translate) }}
@@ -131,7 +120,7 @@
                 >check</i
             >
         </button>
-        @for (group of groups(); track group.label) {
+        @for (group of pickerGroups(); track group.key) {
             <h3 class="field-label group">{{ group.label | translate }}</h3>
             @for (sound of group.sounds; track sound.id) {
                 <button

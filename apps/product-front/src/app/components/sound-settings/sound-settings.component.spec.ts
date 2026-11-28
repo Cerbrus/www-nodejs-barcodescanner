@@ -48,8 +48,8 @@ describe('SoundSettingsComponent', () => {
         fixture.detectChanges();
     };
 
-    const openList = async (): Promise<void> => {
-        click(page, 'button.toggle');
+    const openTab = async (index: number): Promise<void> => {
+        click(page, '.tabs [role="tab"]', index);
         await settle();
     };
 
@@ -69,7 +69,7 @@ describe('SoundSettingsComponent', () => {
         await settle();
     });
 
-    it('shows each event with its sound and a timeline, and keeps the list of sounds folded until opened', async () => {
+    it('shows each event with its sound and a timeline, and the sounds in a noises and a tunes tab', async () => {
         expect(texts(page, '.row.event .text-xs')).toEqual([
             'sound.event.added',
             'sound.event.ignored',
@@ -77,22 +77,20 @@ describe('SoundSettingsComponent', () => {
         ]);
         expect(texts(page, '.row.event .font-semibold')).toEqual(['sound.name.beep', 'sound.none', 'sound.random']);
         expect(page.querySelectorAll('.row.event app-sound-timeline').length).toBe(1);
-        expect(page.querySelector('.row.preset')).toBeNull();
+        expect(texts(page, '.tabs [role="tab"]')).toEqual(['sound.noises (1)', 'sound.tunes (1)']);
+        expect(page.querySelector('.tabs [aria-selected="true"]')?.textContent?.trim()).toBe('sound.noises (1)');
+        expect(texts(page, '.row.preset .font-semibold')).toEqual(['sound.name.beep']);
 
-        await openList();
-        expect(texts(page, '.row.preset .font-semibold')).toEqual(['sound.name.beep', 'Fanfare']);
-
-        click(page, 'button.toggle');
-        await settle();
-        expect(page.querySelector('.row.preset')).toBeNull();
+        await openTab(1);
+        expect(texts(page, '.row.preset .font-semibold')).toEqual(['Fanfare']);
+        expect(page.querySelector('.tabs [aria-selected="true"]')?.textContent?.trim()).toBe('sound.tunes (1)');
     });
 
     it('marks the sounds that are a tune in the list', async () => {
-        await openList();
-        const rows = Array.from(page.querySelectorAll('.row.preset'));
+        expect(page.querySelector('.row.preset .tune-mark')).toBeNull();
 
-        expect(rows.map((row) => row.querySelector('.tune-mark') !== null)).toEqual([false, true]);
-        expect(rows[1].querySelector('.tune-mark')?.getAttribute('aria-hidden')).toBe('true');
+        await openTab(1);
+        expect(page.querySelector('.row.preset .tune-mark')?.getAttribute('aria-hidden')).toBe('true');
     });
 
     it('plays the sound chosen for an event, and has nothing to play for "no sound" or "random tune"', () => {
@@ -107,8 +105,8 @@ describe('SoundSettingsComponent', () => {
     });
 
     it('plays a sound from the list on request', async () => {
-        await openList();
-        click(page, '.row.preset button[aria-label="sound.play"]', 1);
+        await openTab(1);
+        click(page, '.row.preset button[aria-label="sound.play"]', 0);
 
         expect(api.testSound).toHaveBeenCalledWith('a1b2c3d4');
     });
@@ -172,7 +170,7 @@ describe('SoundSettingsComponent', () => {
         click(page, '.row.event button.pick', 0);
         await settle();
 
-        expect(texts(page, 'app-sheet .group')).toEqual(['sound.presets', 'sound.tunes']);
+        expect(texts(page, 'app-sheet .group')).toEqual(['sound.noises', 'sound.tunes']);
         expect(texts(page, 'app-sheet .row.option .font-semibold')).toEqual([
             'sound.none',
             'sound.random',
@@ -187,30 +185,17 @@ describe('SoundSettingsComponent', () => {
 
         expect(cards.length).toBe(2);
         expect(cards[0].querySelector('.row.event')).not.toBeNull();
-        expect(cards[1].querySelector('button.toggle')).not.toBeNull();
+        expect(cards[1].querySelector('.tabs')).not.toBeNull();
         expect(cards[0].nextElementSibling?.matches('button.new')).toBe(true);
         expect(page.textContent).not.toContain('sound.intro');
     });
 
-    it('has a toggle at the top to play on the scanner or on this device, and plays where it points', async () => {
-        const toggle = Array.from(page.querySelectorAll('.play-target .segment')) as Array<HTMLButtonElement>;
-        expect(page.firstElementChild?.matches('.play-target')).toBe(true);
-        expect(toggle.map((button) => button.getAttribute('aria-label'))).toEqual([
-            'sound.playOn.scanner',
-            'sound.playOn.device'
-        ]);
-        expect(toggle.map((button) => button.getAttribute('aria-pressed'))).toEqual(['true', 'false']);
-
+    it('plays a sound through the player, so it plays where the toggle on the page points', () => {
         const player = TestBed.inject(SoundPlayerService);
-        const playHere = vi.spyOn(player, 'playSound').mockImplementation(() => undefined);
-        toggle[1].click();
-        await settle();
+        const playSound = vi.spyOn(player, 'playSound').mockImplementation(() => undefined);
         click(page, '.row.event button[aria-label="sound.play"]', 0);
 
-        expect(player.target()).toBe('device');
-        expect(toggle.map((button) => button.getAttribute('aria-pressed'))).toEqual(['false', 'true']);
-        expect(playHere).toHaveBeenCalledWith(SETTINGS.sounds[0]);
-        player.useTarget('scanner');
+        expect(playSound).toHaveBeenCalledWith(SETTINGS.sounds[0]);
     });
 
     it('marks "random tune" as the choice of an event set to it', async () => {
@@ -244,7 +229,6 @@ describe('SoundSettingsComponent', () => {
     });
 
     it('opens a preset for editing, and knows whether it is in use', async () => {
-        await openList();
         click(page, '.row.preset button[aria-label="sound.edit"]', 0);
         await settle();
 
@@ -253,8 +237,8 @@ describe('SoundSettingsComponent', () => {
     });
 
     it('does not count a tune as in use because an event plays a random tune', async () => {
-        await openList();
-        click(page, '.row.preset button[aria-label="sound.edit"]', 1);
+        await openTab(1);
+        click(page, '.row.preset button[aria-label="sound.edit"]', 0);
         await settle();
 
         expect((page.querySelector('app-sound-editor button.danger') as HTMLButtonElement).disabled).toBe(false);
@@ -266,8 +250,8 @@ describe('SoundSettingsComponent', () => {
             sounds: [...SETTINGS.sounds, { id: 'copy1234', name: 'Fanfare 2', tune: true, blocks: beep, steps: [] }]
         };
         api.createSound.mockReturnValue(of(copied));
-        await openList();
-        click(page, '.row.preset button[aria-label="sound.edit"]', 1);
+        await openTab(1);
+        click(page, '.row.preset button[aria-label="sound.edit"]', 0);
         await settle();
         click(page, 'app-sound-editor button.save-new');
         await settle();
@@ -279,6 +263,6 @@ describe('SoundSettingsComponent', () => {
             [{ kind: 'trill', ms: 500, rate: 12, hz: 2093 }],
             true
         );
-        expect(texts(page, '.row.preset .font-semibold')).toEqual(['sound.name.beep', 'Fanfare', 'Fanfare 2']);
+        expect(texts(page, '.row.preset .font-semibold')).toEqual(['Fanfare', 'Fanfare 2']);
     });
 });
