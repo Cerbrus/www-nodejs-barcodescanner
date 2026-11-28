@@ -354,7 +354,8 @@
             "tuneDown": "Tune with a fall",
             "fall": "Fall",
             "siren": "Siren",
-            "fanfare": "Fanfare"
+            "fanfare": "Fanfare",
+            "shaveAndAHaircut": "Shave and a haircut"
         },
         "presets": "Sounds",
         "new": "New sound",

@@ -354,7 +354,8 @@
             "tuneDown": "Deuntje met val",
             "fall": "Val",
             "siren": "Sirene",
-            "fanfare": "Fanfare"
+            "fanfare": "Fanfare",
+            "shaveAndAHaircut": "Shave and a haircut"
         },
         "presets": "Geluiden",
         "new": "Nieuw geluid",

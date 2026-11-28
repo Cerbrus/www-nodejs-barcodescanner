@@ -23,6 +23,7 @@ import { RecipePicture1764300000000 } from '../data/migrations/1764300000000-rec
 import { StockedProducts1764400000000 } from '../data/migrations/1764400000000-stocked-products';
 import { SoundPitch1764500000000 } from '../data/migrations/1764500000000-sound-pitch';
 import { BuzzPitch1764600000000 } from '../data/migrations/1764600000000-buzz-pitch';
+import { ShaveAndAHaircut1764700000000 } from '../data/migrations/1764700000000-shave-and-a-haircut';
 
 const folder = mkdtempSync(join(tmpdir(), 'barcodescanner-migrations-'));
 
@@ -187,6 +188,41 @@ describe('migrations', () => {
         await runner.release();
 
         assert.deepEqual(await buzz(), [{ kind: 'buzz', ms: 600, hz: 2093 }]);
+    });
+
+    it('adds shave and a haircut, seven beats at 150 a minute, and takes it away with the events that chose it', async () => {
+        const blocksOf = async (): Promise<Array<{ kind: string; ms: number; hz?: number }> | undefined> => {
+            const rows = (await database.query(
+                `SELECT "blocks" FROM "sound" WHERE "id" = 'shaveAndAHaircut'`
+            )) as Array<{
+                blocks: string;
+            }>;
+
+            return rows[0] ? JSON.parse(rows[0].blocks) : undefined;
+        };
+        const runner = database.createQueryRunner();
+        await new ShaveAndAHaircut1764700000000().up(runner);
+
+        const blocks = (await blocksOf()) ?? [];
+        assert.equal(
+            blocks.reduce((total, block) => total + block.ms, 0),
+            7 * 400
+        );
+        assert.deepEqual(
+            blocks.filter((block) => block.kind === 'beep').map((block) => block.hz),
+            [2093, 1568, 1568, 1760, 1568, 1976, 2093]
+        );
+
+        await database.query(
+            `INSERT INTO "feedback_setting" ("event", "sound_id") VALUES ('updated', 'shaveAndAHaircut')`
+        );
+        await new ShaveAndAHaircut1764700000000().down(runner);
+
+        assert.equal(await blocksOf(), undefined);
+        assert.deepEqual(await database.query(`SELECT "event" FROM "feedback_setting" WHERE "event" = 'updated'`), []);
+
+        await new ShaveAndAHaircut1764700000000().up(runner);
+        await runner.release();
     });
 
     it('adds the draft mark of a product and keeps a product that a recipe uses, and takes both away again', async () => {

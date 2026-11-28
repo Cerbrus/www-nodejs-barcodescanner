@@ -89,7 +89,8 @@ async function checkSoundPresets(feedback: FeedbackService, events: EventsServic
             'tuneDown',
             'fall',
             'siren',
-            'fanfare'
+            'fanfare',
+            'shaveAndAHaircut'
         ]
     );
     assert.deepEqual(starters.find((sound) => sound.id === 'double')?.steps, [

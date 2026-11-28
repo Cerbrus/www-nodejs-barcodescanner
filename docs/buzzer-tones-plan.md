@@ -66,4 +66,6 @@ The owner found the same evening that a buzz could not be heard: as a low tone o
 
 Also learned: the pin was not safe from the agent of the version before, as step 2 says, and adding `BUZZER_PWM_FOLDER` to `.env` restarts the app's container too, since both containers read that file.
 
+Notes in a row need silence between them on this buzzer: two G's with 40 ms between them sounded as one note. Staccato, half of each beat sound and half silence, came out best by ear ("staccato seems to work well for this buzzer"), and the preset "Shave and a haircut" (C7 G6 G6 A6 G6, rest, B6 C7 at 150 beats a minute) is written that way.
+
 Open: the new starter sounds by ear, and the look of the editor on a phone.
