@@ -50,7 +50,7 @@ const NEW_BLOCK: Record<SoundBlock['kind'], SoundBlock> = {
     beep: { kind: 'beep', ms: 100, hz: DEFAULT_NOTE_HZ },
     pause: { kind: 'pause', ms: 100 },
     trill: { kind: 'trill', ms: 300, rate: 20, hz: DEFAULT_NOTE_HZ },
-    buzz: { kind: 'buzz', ms: 300, rate: 400 },
+    buzz: { kind: 'buzz', ms: 300, hz: DEFAULT_NOTE_HZ },
     slide: { kind: 'slide', ms: 200, hz: DEFAULT_NOTE_HZ, toHz: DEFAULT_SLIDE_TO_HZ }
 };
 
@@ -90,6 +90,7 @@ export class SoundEditorComponent {
 
     protected readonly kinds = BLOCK_KINDS;
     protected readonly rates = SOUND_RATES;
+    protected readonly pitched = PITCHED_KINDS;
     protected readonly maxMilliseconds = MAX_SOUND_MILLISECONDS;
     protected readonly durations = DURATIONS;
     protected readonly notes = SOUND_NOTES;

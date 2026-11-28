@@ -31,7 +31,8 @@ export interface SoundNote {
 }
 
 export const MAX_SOUND_MILLISECONDS = 1000;
-export const SOUND_RATES = { trill: { min: 4, max: 40, step: 1 }, buzz: { min: 100, max: 1000, step: 50 } };
+export const SOUND_RATES = { trill: { min: 4, max: 40, step: 1 } };
+export const BUZZ_RATE = 60;
 
 export const SOUND_NOTES: Array<SoundNote> = [
     { name: 'C6', hz: 1047 },
@@ -62,4 +63,4 @@ export const SOUND_NOTES: Array<SoundNote> = [
 
 export const DEFAULT_NOTE_HZ = 2093;
 export const DEFAULT_SLIDE_TO_HZ = 3136;
-export const PITCHED_KINDS: ReadonlyArray<BlockKind> = ['beep', 'trill', 'slide'];
+export const PITCHED_KINDS: ReadonlyArray<BlockKind> = ['beep', 'trill', 'buzz', 'slide'];

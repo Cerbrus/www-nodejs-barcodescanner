@@ -85,7 +85,7 @@ describe('SoundEditorComponent', () => {
         expect(texts(page, 'span.text-xs')).toEqual(['sound.total']);
     });
 
-    it('changes, adds, moves and removes blocks, in steps of duration, with a speed only for trills and buzzes', async () => {
+    it('changes, adds, moves and removes blocks, in steps of duration, with a speed only for trills', async () => {
         await open(DOUBLE, 'Twee tikken');
         await slide(0, 14);
         await chooseKind(2, 'trill');
@@ -102,12 +102,12 @@ describe('SoundEditorComponent', () => {
 
         expect(api.testSoundBlocks).toHaveBeenCalledWith([
             { kind: 'beep', ms: 200, hz: 2093 },
-            { kind: 'buzz', ms: 300, rate: 400 },
+            { kind: 'buzz', ms: 300, hz: 2093 },
             { kind: 'trill', ms: 60, rate: 30, hz: 2093 }
         ]);
     });
 
-    it('gives a beep, a trill and a slide a note, shown with its name and hertz, and a slide an end note', async () => {
+    it('gives a beep, a trill, a buzz and a slide a note, shown with its name and hertz, and a slide an end note', async () => {
         const translate = TestBed.inject(TranslateService);
         translate.setTranslation('en', { sound: { pitch: '{{note}} {{hz}}', pitchTo: 'to {{note}} {{hz}}' } });
         translate.use('en');
@@ -156,8 +156,12 @@ describe('SoundEditorComponent', () => {
         expect(played()).toEqual([[{ kind: 'beep', ms: 60, hz: 3136 }, ...DOUBLE.blocks.slice(1)]]);
 
         await chooseKind(0, 'buzz');
-        expect(played()).toEqual([[{ kind: 'buzz', ms: 60, rate: 400 }, ...DOUBLE.blocks.slice(1)]]);
+        expect(played()).toEqual([[{ kind: 'buzz', ms: 60, hz: 3136 }, ...DOUBLE.blocks.slice(1)]]);
 
+        await chooseKind(0, 'slide');
+        expect(played()).toEqual([[{ kind: 'slide', ms: 60, hz: 3136, toHz: 2093 }, ...DOUBLE.blocks.slice(1)]]);
+
+        await chooseKind(0, 'pause');
         await chooseKind(0, 'slide');
         expect(played()).toEqual([[{ kind: 'slide', ms: 60, hz: 2093, toHz: 3136 }, ...DOUBLE.blocks.slice(1)]]);
 

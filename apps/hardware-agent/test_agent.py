@@ -272,20 +272,22 @@ class BuzzerSounds(unittest.TestCase):
         buzzer.play([agent.off(0.01)])
         self.assertEqual(buzzer.writes, [('enable', 0), ('enable', 0)])
 
-    def test_a_trill_switches_its_tone_on_once_per_beat(self):
+    def test_a_trill_sets_its_tone_once_and_switches_it_on_once_per_beat(self):
         fake_pwm_chip(self)
         buzzer = RecordingBuzzer()
         buzzer.play([{'kind': 'gate', 'hz': 50, 'duty': 50, 'seconds': 0.1, 'tone': 2000}])
-        self.assertEqual(buzzer.values('period'), [500000] * 5)
-        self.assertEqual(buzzer.values('enable').count(1), 5)
+        self.assertEqual(buzzer.values('period'), [500000])
+        self.assertEqual(buzzer.values('enable').count(1), 6)
         self.assertEqual(buzzer.values('enable')[-1], 0)
 
-    def test_a_buzz_is_one_low_tone_at_its_rate_and_duty(self):
+    def test_a_buzz_keeps_its_beat_whatever_a_write_takes(self):
         fake_pwm_chip(self)
         buzzer = RecordingBuzzer()
-        buzzer.play([{'kind': 'gate', 'hz': 500, 'duty': 25, 'seconds': 0.01}])
-        self.assertEqual(buzzer.values('period'), [2000000])
-        self.assertEqual(buzzer.values('duty_cycle'), [0, 500000])
+        started = time.perf_counter()
+        buzzer.play([{'kind': 'gate', 'hz': 60, 'duty': 50, 'seconds': 0.5, 'tone': 2093}])
+        lasted = time.perf_counter() - started
+        self.assertEqual(buzzer.values('enable').count(1), 31)
+        self.assertAlmostEqual(lasted, 0.5, delta=0.08)
 
     def test_a_slide_moves_from_its_first_tone_to_its_last_in_small_steps(self):
         fake_pwm_chip(self)

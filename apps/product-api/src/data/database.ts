@@ -21,6 +21,7 @@ import { RecipeSourceUrl1764200000000 } from './migrations/1764200000000-recipe-
 import { RecipePicture1764300000000 } from './migrations/1764300000000-recipe-picture';
 import { StockedProducts1764400000000 } from './migrations/1764400000000-stocked-products';
 import { SoundPitch1764500000000 } from './migrations/1764500000000-sound-pitch';
+import { BuzzPitch1764600000000 } from './migrations/1764600000000-buzz-pitch';
 import { SnakeNamingStrategy } from './snake-naming.strategy';
 
 export function databaseOptions(databasePath: string): TypeOrmModuleOptions {
@@ -48,7 +49,8 @@ export function databaseOptions(databasePath: string): TypeOrmModuleOptions {
             RecipeSourceUrl1764200000000,
             RecipePicture1764300000000,
             StockedProducts1764400000000,
-            SoundPitch1764500000000
+            SoundPitch1764500000000,
+            BuzzPitch1764600000000
         ],
         migrationsRun: true,
         synchronize: false,

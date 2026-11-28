@@ -106,12 +106,13 @@ async function checkSoundPresets(feedback: FeedbackService, events: EventsServic
     const blocks = [
         { kind: 'beep' as const, ms: 40, rate: 9, hz: 1760, toHz: 2093 },
         { kind: 'pause' as const, ms: 50 },
-        { kind: 'buzz' as const, ms: 200, rate: 300 }
+        { kind: 'buzz' as const, ms: 200, rate: 300, hz: 1568 }
     ];
     const created = (await feedback.createSound(' Fanfare ', blocks)).sounds.at(-1);
     assert.equal(created?.name, 'Fanfare');
     assert.deepEqual(created?.blocks[0], { kind: 'beep', ms: 40, hz: 1760 });
-    assert.deepEqual(created?.steps.at(-1), { kind: 'gate', hz: 300, duty: 50, seconds: 0.2 });
+    assert.deepEqual(created?.blocks.at(-1), { kind: 'buzz', ms: 200, hz: 1568 });
+    assert.deepEqual(created?.steps.at(-1), { kind: 'gate', hz: 60, duty: 50, seconds: 0.2, tone: 1568 });
 
     const emitted: Array<string> = [];
     const watch = events.stream().subscribe((event) => emitted.push(String(event.type)));
@@ -146,6 +147,10 @@ async function checkSoundPresets(feedback: FeedbackService, events: EventsServic
     await assert.rejects(feedback.createSound('Krom', [{ kind: 'beep', ms: 15, hz: 2093 }]), /10 ms steps/);
     await assert.rejects(feedback.createSound('  ', [{ kind: 'beep', ms: 10, hz: 2093 }]), /name/);
     await assert.rejects(feedback.createSound('Toonloos', [{ kind: 'beep', ms: 100 }]), /needs a note from C6 to B7/);
+    await assert.rejects(
+        feedback.createSound('Brom', [{ kind: 'buzz', ms: 100, rate: 400 }]),
+        /needs a note from C6 to B7/
+    );
     await assert.rejects(
         feedback.createSound('Vals', [{ kind: 'trill', ms: 100, rate: 8, hz: 2000 }]),
         /needs a note from C6 to B7/

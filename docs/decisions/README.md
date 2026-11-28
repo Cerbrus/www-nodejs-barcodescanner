@@ -9,7 +9,7 @@ One record per decision, in the MADR layout. Read this page first; open a record
 - Each record has: status, date, who decided, context, the options weighed, the decision, the consequences. "Not recorded" means the old text did not say.
 - Records marked "found afterwards" are choices that were made but never written down; their date and the person who decided are not known. Their source is named in the context.
 - To change a decision: add the new record, mark the old one, add a row here, then change the affected documents.
-- Number the next record 0136 or higher: the highest number plus one.
+- Number the next record 0137 or higher: the highest number plus one.
 
 ## Product
 
@@ -64,6 +64,7 @@ One record per decision, in the MADR layout. Read this page first; open a record
 | [0021](0021-agent-holds-offline-scans.md)             | The agent holds a scan made while the app is unreachable                            | accepted           | 2026-11-13 |
 | [0106](0106-agent-posts-barcodes-and-recipe-codes.md) | The hardware agent rebuilds the typed text and posts only barcodes and recipe codes | accepted           | 2026-11-23 |
 | [0135](0135-passive-buzzer-on-pwm-with-pitch.md)      | The buzzer is a passive one on the Pi's PWM, and sounds carry a pitch               | accepted           | 2026-11-28 |
+| [0136](0136-buzz-is-a-chopped-note.md)                | A buzz is a note chopped 60 times a second                                          | accepted           | 2026-11-28 |
 
 ## Notifications
 

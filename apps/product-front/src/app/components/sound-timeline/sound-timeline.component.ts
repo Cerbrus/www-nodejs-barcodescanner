@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-import { DEFAULT_NOTE_HZ, MAX_SOUND_MILLISECONDS, SoundBlock } from '@barcodescanner/shared';
+import { BUZZ_RATE, DEFAULT_NOTE_HZ, MAX_SOUND_MILLISECONDS, SoundBlock } from '@barcodescanner/shared';
 
 interface Wave {
     kind: SoundBlock['kind'];
@@ -48,8 +48,9 @@ function trill(start: number, ms: number, rate: number, density: Density, hz: nu
     }).flat();
 }
 
-function sawtooth(start: number, ms: number, rate: number, density: Density): Array<string> {
-    const teeth = Math.max(1, Math.round(Math.min((rate * ms) / 1000, ms / density.tooth)));
+function sawtooth(start: number, ms: number, density: Density, hz: number): Array<string> {
+    const wanted = ((BUZZ_RATE * ms) / 1000) * (hz / DEFAULT_NOTE_HZ) ** PITCH_SPREAD;
+    const teeth = Math.max(1, Math.round(Math.min(wanted, ms / density.tooth)));
     const width = ms / teeth;
 
     return Array.from({ length: teeth }, (_, tooth) => {
@@ -70,7 +71,7 @@ function pointsOf(block: SoundBlock, start: number, density: Density): Array<str
         return trill(start, ms, rate ?? 1, density, hz);
     }
     if (kind === 'buzz') {
-        return sawtooth(start, ms, rate ?? 1, density);
+        return sawtooth(start, ms, density, hz);
     }
 
     return [point(start, MIDDLE), point(start + ms, MIDDLE)];

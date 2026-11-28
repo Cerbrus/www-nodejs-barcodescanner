@@ -30,7 +30,7 @@ describe('SoundTimelineComponent', () => {
             { kind: 'beep', ms: 100, hz: 2093 },
             { kind: 'pause', ms: 300 },
             { kind: 'trill', ms: 200, rate: 20, hz: 2093 },
-            { kind: 'buzz', ms: 100, rate: 400 },
+            { kind: 'buzz', ms: 100, hz: 2093 },
             { kind: 'slide', ms: 200, hz: 2093, toHz: 3136 }
         ]);
 
@@ -49,13 +49,13 @@ describe('SoundTimelineComponent', () => {
             { kind: 'beep', ms: 50, hz: 2093 },
             { kind: 'pause', ms: 50 },
             { kind: 'trill', ms: 100, rate: 20, hz: 2093 },
-            { kind: 'buzz', ms: 40, rate: 100 }
+            { kind: 'buzz', ms: 50, hz: 2093 }
         ]).map((wave) => points(wave.d));
 
         expect(new Set(beep.map(([, y]) => y)).size).toBeGreaterThan(3);
         expect(pause.map(([, y]) => y)).toEqual([20, 20]);
         expect(trill.filter(([, y]) => y === 20).length).toBeGreaterThan(4);
-        expect(buzz.map(([, y]) => y)).toEqual([36, 4, 36, 4, 36, 4, 36, 4]);
+        expect(buzz.map(([, y]) => y)).toEqual([36, 4, 36, 4, 36, 4]);
     });
 
     it('draws fewer waves in a small timeline, so the shapes stay visible', () => {

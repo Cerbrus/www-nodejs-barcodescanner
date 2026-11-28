@@ -22,6 +22,7 @@ import { RecipeSourceUrl1764200000000 } from '../data/migrations/1764200000000-r
 import { RecipePicture1764300000000 } from '../data/migrations/1764300000000-recipe-picture';
 import { StockedProducts1764400000000 } from '../data/migrations/1764400000000-stocked-products';
 import { SoundPitch1764500000000 } from '../data/migrations/1764500000000-sound-pitch';
+import { BuzzPitch1764600000000 } from '../data/migrations/1764600000000-buzz-pitch';
 
 const folder = mkdtempSync(join(tmpdir(), 'barcodescanner-migrations-'));
 
@@ -162,6 +163,30 @@ describe('migrations', () => {
             { kind: 'pause', ms: 70 },
             { kind: 'beep', ms: 60, hz: 2093 }
         ]);
+    });
+
+    it('gives every buzz a note in place of its rate, and takes the note away again', async () => {
+        const buzz = async (): Promise<unknown> =>
+            JSON.parse(
+                (
+                    (await database.query(`SELECT "blocks" FROM "sound" WHERE "id" = 'rough500'`)) as Array<{
+                        blocks: string;
+                    }>
+                )[0].blocks
+            );
+        const runner = database.createQueryRunner();
+        await new BuzzPitch1764600000000().up(runner);
+
+        assert.deepEqual(await buzz(), [{ kind: 'buzz', ms: 600, hz: 2093 }]);
+
+        await new BuzzPitch1764600000000().down(runner);
+
+        assert.deepEqual(await buzz(), [{ kind: 'buzz', ms: 600, rate: 500 }]);
+
+        await new BuzzPitch1764600000000().up(runner);
+        await runner.release();
+
+        assert.deepEqual(await buzz(), [{ kind: 'buzz', ms: 600, hz: 2093 }]);
     });
 
     it('adds the draft mark of a product and keeps a product that a recipe uses, and takes both away again', async () => {

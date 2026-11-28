@@ -1,5 +1,6 @@
 import {
     BLOCK_KINDS,
+    BUZZ_RATE,
     MAX_SOUND_MILLISECONDS,
     PITCHED_KINDS,
     SOUND_NOTES,
@@ -54,8 +55,8 @@ function blockProblem(block: SoundBlock, index: number): string | undefined {
     if (!Number.isInteger(block.ms) || block.ms < MIN_BLOCK_MILLISECONDS || block.ms % MIN_BLOCK_MILLISECONDS) {
         return `${at} must last a whole number of ${MIN_BLOCK_MILLISECONDS} ms steps`;
     }
-    if (block.kind === 'trill' || block.kind === 'buzz') {
-        const { min, max } = SOUND_RATES[block.kind];
+    if (block.kind === 'trill') {
+        const { min, max } = SOUND_RATES.trill;
         if (!Number.isInteger(block.rate) || (block.rate ?? 0) < min || (block.rate ?? 0) > max) {
             return `${at} needs a rate from ${min} to ${max} a second`;
         }
@@ -100,7 +101,7 @@ export function toSteps(blocks: Array<SoundBlock>): Array<SoundStep> {
             return { kind: 'gate', hz: rate, duty: GATE_DUTY, seconds, tone: hz };
         }
 
-        return { kind: 'gate', hz: rate, duty: GATE_DUTY, seconds };
+        return { kind: 'gate', hz: BUZZ_RATE, duty: GATE_DUTY, seconds, tone: hz };
     });
 }
 
@@ -116,6 +117,6 @@ export function cleanBlocks(blocks: Array<SoundBlock>): Array<SoundBlock> {
             return { kind, ms, hz, toHz };
         }
 
-        return kind === 'buzz' ? { kind, ms, rate } : { kind, ms };
+        return kind === 'buzz' ? { kind, ms, hz } : { kind, ms };
     });
 }

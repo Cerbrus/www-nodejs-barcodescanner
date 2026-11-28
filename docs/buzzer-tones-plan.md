@@ -58,4 +58,12 @@ What that changes in the proposal:
 4. Release, then `BUZZER_PWM_FOLDER` and `FEEDBACK_OUTPUT=buzzer` on the server's Pi, and the pin handed back to the PWM.
 5. The starter sounds, by ear, on the sounds page. They were written without a buzzer to hear them on: the spare Pi was put away before they existed.
 
-Not tested: the agent's own PWM code on a real buzzer. The spare Pi ran a test script with the same writes, and the container was proven with a shell.
+Released 2026-11-28 19:16 as 1.2.111; the buzzer on the server's Pi has played since 19:17, with the pin handed back to the PWM.
+
+## After the release
+
+The owner found the same evening that a buzz could not be heard: as a low tone of 100 to 1000 Hz it lies far below what this buzzer can do. Tried by ear on the scanner, a buzz turned out to be a note switched on and off 50 to 80 times a second, and the owner wanted its note to choose, not its rate ([0136](decisions/0136-buzz-is-a-chopped-note.md)). A buzz now has a note and a fixed rate of 60 a second.
+
+Also learned: the pin was not safe from the agent of the version before, as step 2 says, and adding `BUZZER_PWM_FOLDER` to `.env` restarts the app's container too, since both containers read that file.
+
+Open: the new starter sounds by ear, and the look of the editor on a phone.

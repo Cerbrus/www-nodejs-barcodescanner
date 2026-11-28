@@ -46,7 +46,6 @@ PWM_READY_SECONDS = 5
 FEEDBACK_QUEUE_SIZE = 4
 TONE_HZ = 2093
 TONE_DUTY = 50
-TRILL_BELOW_HZ = 100
 SLIDE_STEP_SECONDS = 0.01
 NANOSECONDS = 1_000_000_000
 EVENT_STREAM_TIMEOUT_SECONDS = 60
@@ -70,7 +69,7 @@ DEFAULT_SIGNALS = {
     'incremented': [on(BLIP), off(GAP), on(BLIP)],
     'needs_name': [on(0.45)],
     'recipe': [{'kind': 'gate', 'hz': 8, 'duty': 50, 'seconds': 0.9, 'tone': TONE_HZ}],
-    'recipe_partial': [{'kind': 'gate', 'hz': 500, 'duty': 50, 'seconds': 0.6}],
+    'recipe_partial': [{'kind': 'gate', 'hz': 60, 'duty': 50, 'seconds': 0.6, 'tone': TONE_HZ}],
     'ignored': [],
     'held': [on(0.3), off(BLIP), on(BLIP)],
     'error': [on(0.08), off(GAP), on(0.08), off(GAP), on(0.08)],
@@ -178,12 +177,12 @@ class PwmBuzzer:
     def silence(self):
         self.put('enable', 0)
 
-    def tone(self, hz, duty=TONE_DUTY):
+    def tone(self, hz):
         period = round(NANOSECONDS / hz)
         self.put('enable', 0)
         self.put('duty_cycle', 0)
         self.put('period', period)
-        self.put('duty_cycle', round(period * duty / 100))
+        self.put('duty_cycle', round(period * TONE_DUTY / 100))
         self.put('enable', 1)
 
     def play(self, steps):
@@ -202,19 +201,24 @@ class PwmBuzzer:
         finally:
             self.silence()
 
-    def sound(self, hz, seconds, duty=TONE_DUTY):
-        self.tone(hz, duty)
+    def sound(self, hz, seconds):
+        self.tone(hz)
         time.sleep(seconds)
         self.silence()
 
     def gate(self, hz, duty, seconds, tone):
-        if hz >= TRILL_BELOW_HZ:
-            self.sound(hz, seconds, duty)
-            return
-        period = 1 / hz
-        for _ in range(max(1, round(seconds * hz))):
-            self.sound(tone, period * duty / 100)
-            time.sleep(period * (100 - duty) / 100)
+        self.tone(tone)
+        self.silence()
+        start = time.perf_counter()
+        for beat in range(max(1, round(seconds * hz))):
+            self.put('enable', 1)
+            self.wait_until(start + (beat + duty / 100) / hz)
+            self.put('enable', 0)
+            self.wait_until(start + (beat + 1) / hz)
+
+    @staticmethod
+    def wait_until(moment):
+        time.sleep(max(0, moment - time.perf_counter()))
 
     def slide(self, start, end, seconds):
         parts = max(1, round(seconds / SLIDE_STEP_SECONDS))

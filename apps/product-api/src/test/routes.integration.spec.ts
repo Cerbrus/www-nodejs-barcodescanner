@@ -738,7 +738,7 @@ describe('data routes over HTTP', () => {
 
         const made = await call<{ sounds: Array<{ id: string; name?: string }> }>('POST', '/feedback/sounds', asUser, {
             name: 'Toeter',
-            blocks: [{ kind: 'buzz', ms: 300, rate: 400 }]
+            blocks: [{ kind: 'buzz', ms: 300, hz: 2093 }]
         });
         const id = made.body.sounds.find((preset) => preset.name === 'Toeter')?.id as string;
         assert.equal(made.status, 201);

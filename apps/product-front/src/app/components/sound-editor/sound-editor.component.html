@@ -76,7 +76,7 @@
                     />
                     <span class="text-sm">{{ 'sound.duration' | translate: { ms: block.ms } }}</span>
                 </label>
-                @if (block.kind === 'beep' || block.kind === 'trill' || block.kind === 'slide') {
+                @if (pitched.includes(block.kind)) {
                     @let note = notes[noteStep(block.hz)];
                     <label class="slider pitch">
                         <input
@@ -110,14 +110,14 @@
                         }}</span>
                     </label>
                 }
-                @if (block.kind === 'trill' || block.kind === 'buzz') {
+                @if (block.kind === 'trill') {
                     <label class="slider">
                         <input
                             #rateField
                             type="range"
-                            [min]="rates[block.kind].min"
-                            [max]="rates[block.kind].max"
-                            [step]="rates[block.kind].step"
+                            [min]="rates.trill.min"
+                            [max]="rates.trill.max"
+                            [step]="rates.trill.step"
                             [value]="block.rate"
                             [attr.aria-label]="'sound.rateLabel' | translate"
                             (input)="change(index, 'rate', rateField.value)"
