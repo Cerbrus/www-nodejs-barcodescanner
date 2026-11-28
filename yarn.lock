@@ -8773,6 +8773,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"abcjs@npm:6.7.2":
+  version: 6.7.2
+  resolution: "abcjs@npm:6.7.2"
+  checksum: 10c0/32dff035d19e1006d5ace20a4ea62de435245427e487217a7f3f6972c840c843eb0f75f70a02b49d991e78593753ce07073924030c8bd85bc7a39000284b2c7a
+  languageName: node
+  linkType: hard
+
 "accepts@npm:^2.0.0":
   version: 2.0.0
   resolution: "accepts@npm:2.0.0"
@@ -9418,6 +9425,7 @@ __metadata:
     "@vitest/coverage-v8": "npm:^5.1.1"
     "@zxing/browser": "npm:~0.2.1"
     "@zxing/library": "npm:~0.23.0"
+    abcjs: "npm:6.7.2"
     angular-eslint: "npm:^22.8.0"
     better-sqlite3: "npm:^12.11.1"
     class-transformer: "npm:~0.5.1"

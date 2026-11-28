@@ -36,3 +36,17 @@ A plain refactoring over about 40 files. The expected verdict is "implemented", 
 Told on 2026-11-28, as an idea for later. Not looked into yet.
 
 When scanning in the shop to tick off products, the list stays in view: the camera picture shrinks as far as it needs to, and the shopping list fills the space below it, so the owner sees what is still to get while scanning.
+
+## 4. Highlight the note that plays
+
+Told on 2026-11-28, as an idea for later, once sounds were shown as sheet music ([0139](decisions/0139-sounds-shown-as-sheet-music.md)).
+
+While a sound plays on the device ("this device" on the sounds page), the note that sounds lights up on its staff.
+
+### Found
+
+- abcjs gives every drawn note a class with its place in the line (`abcjs-n0`, `abcjs-n1`, …), in the order of the ABC text, so a note can be found and coloured with a class of its own.
+- `SoundPlayerService` schedules every block on the Web Audio clock, so it knows when each block starts and ends; a `requestAnimationFrame` loop that reads `AudioContext.currentTime` can follow along.
+- The work is the mapping from blocks to drawn notes: `sound-notation.ts` merges a beep and its pause into one note, splits a long length into tied notes (several symbols for one block), and draws a slide as two notes. It would have to return, per block, which drawn notes belong to it.
+- Only on the device. For the scanner the app cannot know when the buzzer starts: the sound goes through the API and the agent with an unknown delay.
+- About a medium change: the mapping in the converter with its tests, a signal of the playing block in the player, and the staff that sets and clears the class.

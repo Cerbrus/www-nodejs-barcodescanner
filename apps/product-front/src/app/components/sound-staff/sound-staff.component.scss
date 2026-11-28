@@ -1,0 +1,33 @@
+app-sound-staff {
+    display: block;
+    overflow: hidden;
+    pointer-events: none;
+
+    .drawing {
+        display: block;
+        height: 100%;
+    }
+
+    svg {
+        display: block;
+        overflow: visible;
+    }
+
+    .abcjs-staff > path {
+        fill: var(--text-muted);
+    }
+}
+
+app-sound-staff[data-size='compact'] {
+    height: 32px;
+
+    svg {
+        width: auto;
+        height: 100%;
+    }
+}
+
+app-sound-staff:not([data-size='compact']) svg {
+    width: 100%;
+    height: auto;
+}

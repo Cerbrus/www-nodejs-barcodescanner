@@ -27,7 +27,8 @@
                     "apps/product-front/src/assets"
                 ],
                 "styles": ["apps/product-front/src/styles.css"],
-                "scripts": []
+                "scripts": [],
+                "allowedCommonJsDependencies": ["abcjs"]
             },
             "configurations": {
                 "production": {

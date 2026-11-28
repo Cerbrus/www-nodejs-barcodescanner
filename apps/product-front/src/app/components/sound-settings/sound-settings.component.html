@@ -17,7 +17,7 @@
                         }
                     </span>
                     @if (soundOf(row.soundId); as sound) {
-                        <app-sound-timeline [compact]="true" [blocks]="sound.blocks" />
+                        <app-sound-staff [blocks]="sound.blocks" />
                     }
                     <i class="material-symbols-outlined muted">chevron_right</i>
                 </button>
@@ -56,14 +56,15 @@
             }
         </div>
         @for (sound of shownSounds(); track sound.id) {
-            <div class="row preset">
+            <div class="row preset" [class.tune]="sound.tune">
                 <span class="min-w-0 grow truncate font-semibold">
                     {{ sound.name ?? ('sound.name.' + sound.id | translate) }}
                 </span>
                 @if (sound.tune) {
                     <i class="material-symbols-outlined muted tune-mark" aria-hidden="true">music_note</i>
+                } @else {
+                    <app-sound-staff [blocks]="sound.blocks" />
                 }
-                <app-sound-timeline [compact]="true" [blocks]="sound.blocks" />
                 <button
                     type="button"
                     class="icon"
@@ -80,6 +81,9 @@
                 >
                     <i class="material-symbols-outlined">edit</i>
                 </button>
+                @if (sound.tune) {
+                    <app-sound-staff class="below" size="full" [blocks]="sound.blocks" />
+                }
             </div>
         }
     </div>
@@ -126,19 +130,25 @@
                 <button
                     type="button"
                     class="row option"
+                    [class.tune]="sound.tune"
                     [class.chosen]="chosenFor(event) === sound.id"
                     (click)="choose(event, sound.id)"
                 >
                     <span class="min-w-0 grow truncate font-semibold">
                         {{ sound.name ?? ('sound.name.' + sound.id | translate) }}
                     </span>
-                    <app-sound-timeline [compact]="true" [blocks]="sound.blocks" />
+                    @if (!sound.tune) {
+                        <app-sound-staff [blocks]="sound.blocks" />
+                    }
                     <i
                         class="material-symbols-outlined check"
                         aria-hidden="true"
                         [class.invisible]="chosenFor(event) !== sound.id"
                         >check</i
                     >
+                    @if (sound.tune) {
+                        <app-sound-staff class="below" size="full" [blocks]="sound.blocks" />
+                    }
                 </button>
             }
         }

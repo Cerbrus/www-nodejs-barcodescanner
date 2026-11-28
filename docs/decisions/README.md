@@ -9,7 +9,7 @@ One record per decision, in the MADR layout. Read this page first; open a record
 - Each record has: status, date, who decided, context, the options weighed, the decision, the consequences. "Not recorded" means the old text did not say.
 - Records marked "found afterwards" are choices that were made but never written down; their date and the person who decided are not known. Their source is named in the context.
 - To change a decision: add the new record, mark the old one, add a row here, then change the affected documents.
-- Number the next record 0139 or higher: the highest number plus one.
+- Number the next record 0140 or higher: the highest number plus one.
 
 ## Product
 
@@ -67,6 +67,7 @@ One record per decision, in the MADR layout. Read this page first; open a record
 | [0136](0136-buzz-is-a-chopped-note.md)                | A buzz is a note chopped 60 times a second                                          | accepted           | 2026-11-28 |
 | [0137](0137-sounds-up-to-ten-seconds.md)              | A sound lasts at most 10 seconds                                                    | accepted           | 2026-11-28 |
 | [0138](0138-random-tune-at-start.md)                  | The scanner plays a random tune when it starts                                      | accepted           | 2026-11-28 |
+| [0139](0139-sounds-shown-as-sheet-music.md)           | Sounds are shown as sheet music                                                     | accepted           | 2026-11-28 |
 
 ## Notifications
 

@@ -8,7 +8,12 @@ import { click, texts, type } from '../../../testing/fakes';
 import { TranslateTesting } from '../../../testing/translate';
 import { FeedbackSettings } from '../../models';
 import { ApiService } from '../../services/api.service';
+import { soundNotation } from '../../sound-notation';
 import { SoundEditorComponent, SoundSaved } from './sound-editor.component';
+
+const abc = vi.hoisted(() => ({ renderAbc: vi.fn() }));
+
+vi.mock('abcjs', () => ({ default: abc }));
 
 const DOUBLE: Sound = {
     id: 'double',
@@ -87,6 +92,22 @@ describe('SoundEditorComponent', () => {
         ).toEqual(['beep', 'pause', 'beep']);
         expect(page.querySelectorAll('input[type=range]').length).toBe(5);
         expect(texts(page, 'span.text-xs')).toEqual(['sound.total']);
+    });
+
+    it('shows the sound as a large staff that follows the blocks', async () => {
+        await open(DOUBLE, 'Twee tikken');
+        const staff = page.querySelector<HTMLElement>('app-sound-staff');
+        await vi.waitFor(() => expect(abc.renderAbc.mock.lastCall?.[1]).toBe(soundNotation(DOUBLE.blocks)));
+
+        click(page, 'button.add', 3);
+        await settle();
+
+        expect(staff?.dataset['size']).toBe('editor');
+        await vi.waitFor(() =>
+            expect(abc.renderAbc.mock.lastCall?.[1]).toBe(
+                soundNotation([...DOUBLE.blocks, { kind: 'buzz', ms: 300, hz: 2093 }])
+            )
+        );
     });
 
     it('changes, adds, moves and removes blocks, in steps of duration, with a speed only for trills', async () => {

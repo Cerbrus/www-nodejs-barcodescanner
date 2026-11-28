@@ -9,7 +9,7 @@ import { ApiService } from '../../services/api.service';
 import { SoundPlayerService } from '../../services/sound-player.service';
 import { SheetComponent } from '../sheet/sheet.component';
 import { SoundEditorComponent, SoundSaved } from '../sound-editor/sound-editor.component';
-import { SoundTimelineComponent } from '../sound-timeline/sound-timeline.component';
+import { SoundStaffComponent } from '../sound-staff/sound-staff.component';
 
 type SoundTab = 'noises' | 'tunes';
 
@@ -22,7 +22,7 @@ interface Editing {
 @Component({
     selector: 'app-sound-settings',
     standalone: true,
-    imports: [TranslatePipe, SheetComponent, SoundEditorComponent, SoundTimelineComponent],
+    imports: [TranslatePipe, SheetComponent, SoundEditorComponent, SoundStaffComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './sound-settings.component.html',
     styleUrl: './sound-settings.component.scss'

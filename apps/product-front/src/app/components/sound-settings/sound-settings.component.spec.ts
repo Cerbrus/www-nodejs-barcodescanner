@@ -10,6 +10,8 @@ import { ApiService } from '../../services/api.service';
 import { SoundPlayerService } from '../../services/sound-player.service';
 import { SoundSettingsComponent } from './sound-settings.component';
 
+vi.mock('abcjs', () => ({ default: { renderAbc: vi.fn() } }));
+
 const beep: Array<SoundBlock> = [{ kind: 'beep', ms: 80, hz: 2093 }];
 const SETTINGS: FeedbackSettings = {
     events: [
@@ -48,6 +50,9 @@ describe('SoundSettingsComponent', () => {
         fixture.detectChanges();
     };
 
+    const sizes = (selector: string): Array<string | undefined> =>
+        Array.from(page.querySelectorAll<HTMLElement>(selector), (staff) => staff.dataset['size']);
+
     const openTab = async (index: number): Promise<void> => {
         click(page, '.tabs [role="tab"]', index);
         await settle();
@@ -69,14 +74,14 @@ describe('SoundSettingsComponent', () => {
         await settle();
     });
 
-    it('shows each event with its sound and a timeline, and the sounds in a noises and a tunes tab', async () => {
+    it('shows each event with its sound and a small staff, and the sounds in a noises and a tunes tab', async () => {
         expect(texts(page, '.row.event .text-xs')).toEqual([
             'sound.event.added',
             'sound.event.ignored',
             'sound.event.started'
         ]);
         expect(texts(page, '.row.event .font-semibold')).toEqual(['sound.name.beep', 'sound.none', 'sound.random']);
-        expect(page.querySelectorAll('.row.event app-sound-timeline').length).toBe(1);
+        expect(sizes('.row.event app-sound-staff')).toEqual(['compact']);
         expect(texts(page, '.tabs [role="tab"]')).toEqual(['sound.noises (1)', 'sound.tunes (1)']);
         expect(page.querySelector('.tabs [aria-selected="true"]')?.textContent?.trim()).toBe('sound.noises (1)');
         expect(texts(page, '.row.preset .font-semibold')).toEqual(['sound.name.beep']);
@@ -84,6 +89,29 @@ describe('SoundSettingsComponent', () => {
         await openTab(1);
         expect(texts(page, '.row.preset .font-semibold')).toEqual(['Fanfare']);
         expect(page.querySelector('.tabs [aria-selected="true"]')?.textContent?.trim()).toBe('sound.tunes (1)');
+    });
+
+    it('shows a noise with a small staff in its row, and a tune with a full-width staff below its name and buttons', async () => {
+        expect(sizes('.row.preset app-sound-staff')).toEqual(['compact']);
+        expect(page.querySelector('.row.preset app-sound-staff')?.nextElementSibling?.matches('button')).toBe(true);
+
+        await openTab(1);
+        const row = page.querySelector('.row.preset.tune');
+
+        expect(sizes('.row.preset app-sound-staff')).toEqual(['full']);
+        expect(row?.lastElementChild?.matches('app-sound-staff.below')).toBe(true);
+        expect(row?.querySelectorAll(':scope > button').length).toBe(2);
+    });
+
+    it('shows the noises in the popup with a small staff and the tunes with a full-width staff below the name', async () => {
+        click(page, '.row.event button.pick', 0);
+        await settle();
+        const options = Array.from(page.querySelectorAll('app-sheet .row.option'));
+
+        expect(sizes('app-sheet .row.option app-sound-staff')).toEqual(['compact', 'full']);
+        expect(options[2].querySelector('app-sound-staff')?.nextElementSibling?.matches('.check')).toBe(true);
+        expect(options[3].classList).toContain('tune');
+        expect(options[3].lastElementChild?.matches('app-sound-staff.below')).toBe(true);
     });
 
     it('marks the sounds that are a tune in the list', async () => {
@@ -154,7 +182,7 @@ describe('SoundSettingsComponent', () => {
         expect(api.setFeedbackSound).toHaveBeenCalledWith('added', 'random');
         expect(api.testSound).not.toHaveBeenCalled();
         expect(texts(page, '.row.event .font-semibold')[0]).toBe('sound.random');
-        expect(page.querySelectorAll('.row.event app-sound-timeline').length).toBe(0);
+        expect(page.querySelectorAll('.row.event app-sound-staff').length).toBe(0);
     });
 
     it('lists the sounds in the popup first and the tunes after them, each under its heading', async () => {

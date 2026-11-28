@@ -10,8 +10,15 @@
 .row:last-of-type {
     border-bottom: 0;
 }
-.row app-sound-timeline {
-    flex: 0 0 6rem;
+.row app-sound-staff {
+    flex: 0 0 7rem;
+}
+.row.tune {
+    flex-wrap: wrap;
+    row-gap: 2px;
+}
+.row app-sound-staff.below {
+    flex: 1 0 100%;
 }
 .pick {
     display: flex;

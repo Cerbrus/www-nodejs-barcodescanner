@@ -31,7 +31,7 @@
             {{ 'sound.total' | translate: { ms: total(), max: maxMilliseconds } }}
         </span>
     </div>
-    <app-sound-timeline class="mt-1" [blocks]="blocks()" />
+    <app-sound-staff class="mt-1" size="editor" [blocks]="blocks()" />
 
     <div class="mt-1">
         @for (block of blocks(); track $index; let index = $index, first = $first, last = $last) {
