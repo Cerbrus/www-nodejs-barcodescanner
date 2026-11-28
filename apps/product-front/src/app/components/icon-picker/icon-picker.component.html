@@ -1,4 +1,4 @@
-<app-sheet (closed)="closed.emit()">
+<app-sheet [top]="true" (closed)="closed.emit()">
     <div class="flex items-start gap-2">
         <h2 class="page-title min-w-0 grow">{{ 'icons.title' | translate }}</h2>
         <button type="button" class="btn" [attr.aria-label]="'common.close' | translate" (click)="closed.emit()">

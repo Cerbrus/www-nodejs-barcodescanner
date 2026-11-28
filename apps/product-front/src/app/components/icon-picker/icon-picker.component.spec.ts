@@ -32,6 +32,10 @@ describe('IconPickerComponent', () => {
         await fixture.whenStable();
     });
 
+    it('sits at the top of the screen so the keyboard does not cover the icons', () => {
+        expect(page.querySelector('dialog')?.classList.contains('top')).toBe(true);
+    });
+
     it('opens as a dialog and lists "none" first, then every icon with a readable name', () => {
         expect(page.querySelector('dialog')?.hasAttribute('open')).toBe(true);
         expect(texts(page, '.icon span')).toEqual(['icons.none', 'milk', 'milk carton', 'bread']);

@@ -411,6 +411,15 @@ app-recipe-print {
         &::backdrop {
             background: rgb(0 0 0 / 55%);
         }
+
+        &.top {
+            margin: 0 auto auto;
+
+            .sheet {
+                padding: calc(16px + env(safe-area-inset-top)) 16px 16px;
+                border-radius: 0 0 calc(18px * var(--corner)) calc(18px * var(--corner));
+            }
+        }
     }
 
     .sheet {

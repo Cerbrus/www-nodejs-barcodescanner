@@ -5,6 +5,7 @@ import {
     ElementRef,
     afterNextRender,
     inject,
+    input,
     output,
     viewChild
 } from '@angular/core';
@@ -16,6 +17,8 @@ import {
     templateUrl: './sheet.component.html'
 })
 export class SheetComponent {
+    public readonly top = input(false);
+
     public readonly closed = output<void>();
 
     private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
