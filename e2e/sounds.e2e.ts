@@ -44,3 +44,17 @@ test('make a sound from blocks, rename it and choose it for an event', async ({ 
     await expect(editor.locator('button.danger')).toBeDisabled();
     await expect(editor.locator('button.danger')).toHaveAttribute('title', 'In gebruik');
 });
+
+test('light up the note that sounds while a tune plays on this device', async ({ page }) => {
+    await page.goto('/#/sounds');
+    await page.getByRole('button', { name: 'Afspelen op dit apparaat' }).click();
+    await page.locator('.tabs [role="tab"]', { hasText: 'Deuntjes' }).click();
+
+    const tune = page.locator('.row.preset.tune').first();
+    await expect(tune.locator('app-sound-staff .abcjs-note').first()).toBeAttached();
+    await expect(tune.locator('.sounding')).toHaveCount(0);
+    await tune.getByRole('button', { name: 'Afspelen', exact: true }).click();
+
+    await expect(tune.locator('app-sound-staff .abcjs-note.sounding').first()).toBeAttached();
+    await expect(tune.locator('.sounding')).toHaveCount(0, { timeout: 15_000 });
+});

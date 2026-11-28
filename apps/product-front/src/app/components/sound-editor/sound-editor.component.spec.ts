@@ -97,7 +97,7 @@ describe('SoundEditorComponent', () => {
     it('shows the sound as a large staff that follows the blocks', async () => {
         await open(DOUBLE, 'Twee tikken');
         const staff = page.querySelector<HTMLElement>('app-sound-staff');
-        await vi.waitFor(() => expect(abc.renderAbc.mock.lastCall?.[1]).toBe(soundNotation(DOUBLE.blocks)));
+        await vi.waitFor(() => expect(abc.renderAbc.mock.lastCall?.[1]).toBe(soundNotation(DOUBLE.blocks).abc));
 
         click(page, 'button.add', 3);
         await settle();
@@ -105,7 +105,7 @@ describe('SoundEditorComponent', () => {
         expect(staff?.dataset['size']).toBe('editor');
         await vi.waitFor(() =>
             expect(abc.renderAbc.mock.lastCall?.[1]).toBe(
-                soundNotation([...DOUBLE.blocks, { kind: 'buzz', ms: 300, hz: 2093 }])
+                soundNotation([...DOUBLE.blocks, { kind: 'buzz', ms: 300, hz: 2093 }]).abc
             )
         );
     });

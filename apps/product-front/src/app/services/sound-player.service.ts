@@ -23,15 +23,25 @@ interface Scheduled {
     gain: GainNode;
 }
 
+export interface PlayingBlock {
+    blocks: Array<SoundBlock>;
+    index: number;
+}
+
+const samePlayingBlock = (one?: PlayingBlock, other?: PlayingBlock): boolean =>
+    one?.blocks === other?.blocks && one?.index === other?.index;
+
 @Injectable({ providedIn: 'root' })
 export class SoundPlayerService {
     public readonly target = signal<PlayTarget>(this.storedTarget());
     public readonly volume = signal(this.storedVolume());
+    public readonly playing = signal<PlayingBlock | undefined>(undefined, { equal: samePlayingBlock });
 
     private readonly api = inject(ApiService);
     private readonly createContext = inject(AUDIO_CONTEXT);
     private context?: AudioContext;
-    private playing?: OscillatorNode;
+    private oscillator?: OscillatorNode;
+    private frame?: number;
 
     public useTarget(target: PlayTarget): void {
         this.target.set(target);
@@ -62,18 +72,38 @@ export class SoundPlayerService {
     private playHere(blocks: Array<SoundBlock>): void {
         this.context ??= this.createContext();
         void this.context.resume();
-        this.playing?.stop();
+        this.oscillator?.stop();
 
         const { oscillator, gain } = this.prepare(this.context);
+        const starts: Array<number> = [];
         let at = this.context.currentTime;
         for (const block of blocks) {
+            starts.push(at);
             this.schedule({ oscillator, gain }, block, at);
             at += block.ms / 1000;
         }
         gain.gain.setValueAtTime(0, at);
         oscillator.start();
         oscillator.stop(at);
-        this.playing = oscillator;
+        this.oscillator = oscillator;
+        this.follow(this.context, blocks, starts, at);
+    }
+
+    private follow(context: AudioContext, blocks: Array<SoundBlock>, starts: Array<number>, end: number): void {
+        if (this.frame !== undefined) {
+            cancelAnimationFrame(this.frame);
+        }
+        const step = (): void => {
+            const now = context.currentTime;
+            if (now >= end) {
+                this.frame = undefined;
+                this.playing.set(undefined);
+                return;
+            }
+            this.playing.set({ blocks, index: starts.filter((start) => start <= now).length - 1 });
+            this.frame = requestAnimationFrame(step);
+        };
+        step();
     }
 
     private prepare(context: AudioContext): Scheduled {

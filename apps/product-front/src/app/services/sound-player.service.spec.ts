@@ -133,6 +133,34 @@ describe('SoundPlayerService', () => {
         expect(player().volume()).toBe(25);
     });
 
+    it('follows on this device which block is playing, frame by frame, and lets go at the end', () => {
+        const blocks: Array<SoundBlock> = [
+            { kind: 'beep', ms: 100, hz: 1568 },
+            { kind: 'pause', ms: 50 },
+            { kind: 'beep', ms: 200, hz: 2093 }
+        ];
+        const clock = audio.context as { currentTime: number };
+        const at = (seconds: number): number | undefined => {
+            clock.currentTime = seconds;
+            vi.advanceTimersToNextFrame();
+
+            return player().playing()?.index;
+        };
+        vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame'] });
+        player().useTarget('device');
+        player().playBlocks(blocks);
+
+        expect(player().playing()).toEqual({ blocks, index: 0 });
+        expect([at(0.12), at(0.2), at(0.34), at(0.36)]).toEqual([1, 2, 2, undefined]);
+        vi.useRealTimers();
+    });
+
+    it('follows nothing when the sound plays on the scanner', () => {
+        player().playSound(SOUND);
+
+        expect(player().playing()).toBeUndefined();
+    });
+
     it('stops a sound that is still playing when the next one starts', () => {
         player().useTarget('device');
         player().playSound(SOUND);

@@ -16,6 +16,10 @@ app-sound-staff {
     .abcjs-staff > path {
         fill: var(--text-muted);
     }
+
+    .sounding {
+        color: var(--accent);
+    }
 }
 
 app-sound-staff[data-size='compact'] {

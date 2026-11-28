@@ -4,7 +4,7 @@ import { soundNotation } from './sound-notation';
 
 const beep = (hz: number, ms: number): SoundBlock => ({ kind: 'beep', ms, hz });
 const pause = (ms: number): SoundBlock => ({ kind: 'pause', ms });
-const notes = (blocks: Array<SoundBlock>): string => soundNotation(blocks).split('\n').at(-1) ?? '';
+const notes = (blocks: Array<SoundBlock>): string => soundNotation(blocks).abc.split('\n').at(-1) ?? '';
 
 const C6 = 1047;
 const B6 = 1976;
@@ -17,7 +17,7 @@ const B7 = 3951;
 
 describe('the sheet music of a sound', () => {
     it('writes a line without title, bars or time signature, in 32nds, on a treble staff', () => {
-        expect(soundNotation([beep(C7, 100)])).toBe('X:1\nM:none\nL:1/32\nK:C\nc2');
+        expect(soundNotation([beep(C7, 100)]).abc).toBe('X:1\nM:none\nL:1/32\nK:C\nc2');
     });
 
     it('writes a beep with a pause of about its own length as one note, rounding 10 ms away', () => {
@@ -104,5 +104,20 @@ describe('the sheet music of a sound', () => {
 
     it('starts with a rest when a sound starts with a pause', () => {
         expect(notes([pause(100), beep(C7, 100)])).toBe('z2 c2');
+    });
+
+    it('tells which drawn notes and rests belong to each sounding block, in the order they are drawn', () => {
+        const blocks: Array<SoundBlock> = [
+            pause(100),
+            beep(C7, 100),
+            pause(100),
+            { kind: 'buzz', ms: 0, hz: C7 },
+            { kind: 'buzz', ms: 1000, hz: C7 },
+            pause(300),
+            { kind: 'slide', ms: 200, hz: C7, toHz: G7 }
+        ];
+
+        expect(notes(blocks)).toBe('z2 c4 !style=x!c16-!style=x!c4 z6 !glissando(!c3 !glissando)!g');
+        expect(soundNotation(blocks).notesOfBlock).toEqual([[], [1], [], [], [2, 3], [], [5, 6]]);
     });
 });

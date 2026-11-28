@@ -1,7 +1,9 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SoundBlock } from '@barcodescanner/shared';
 
+import { PlayingBlock, SoundPlayerService } from '../../services/sound-player.service';
 import { soundNotation } from '../../sound-notation';
 import { SoundStaffComponent, StaffSize } from './sound-staff.component';
 
@@ -24,6 +26,7 @@ interface Render {
 
 describe('SoundStaffComponent', () => {
     let fixture: ComponentFixture<SoundStaffComponent>;
+    let playing: ReturnType<typeof signal<PlayingBlock | undefined>>;
 
     const renders = (): Array<Render> =>
         abc.renderAbc.mock.calls.map(([target, notation, options]) => ({ target, notation, options }));
@@ -50,6 +53,8 @@ describe('SoundStaffComponent', () => {
 
     beforeEach(() => {
         abc.renderAbc.mockReset();
+        playing = signal<PlayingBlock | undefined>(undefined);
+        TestBed.configureTestingModule({ providers: [{ provide: SoundPlayerService, useValue: { playing } }] });
         fixture = TestBed.createComponent(SoundStaffComponent);
     });
 
@@ -58,7 +63,7 @@ describe('SoundStaffComponent', () => {
         const drawing = (fixture.nativeElement as HTMLElement).querySelector('.drawing');
 
         expect(render.target).toBe(drawing);
-        expect(render.notation).toBe(soundNotation(BEEP));
+        expect(render.notation).toBe(soundNotation(BEEP).abc);
         expect(drawing?.getAttribute('aria-hidden')).toBe('true');
         expect(render.options).toEqual(
             expect.objectContaining({ responsive: 'resize', foregroundColor: 'currentColor', add_classes: true })
@@ -69,7 +74,7 @@ describe('SoundStaffComponent', () => {
         await draw(BEEP);
         const render = await draw(TUNE, undefined, 2);
 
-        expect(render.notation).toBe(soundNotation(TUNE));
+        expect(render.notation).toBe(soundNotation(TUNE).abc);
     });
 
     it('packs a compact staff tight, and fits a full and an editor staff to the width, the editor larger', async () => {
@@ -118,5 +123,25 @@ describe('SoundStaffComponent', () => {
         expect(render.target.getAttribute('style')).toBeNull();
         expect(svg?.getAttribute('style')).toBeNull();
         expect(svg?.getAttribute('viewBox')).toBe('0 20 120 68');
+    });
+
+    it('lights the notes of the block that plays, and only on a staff of the sound that plays', async () => {
+        abc.renderAbc.mockImplementation((target: HTMLElement) => {
+            target.innerHTML = `<svg>${[0, 1, 2].map((note) => `<g class="abcjs-note abcjs-n${note}"></g>`).join('')}</svg>`;
+        });
+        const render = await draw(TUNE);
+        const lit = async (now?: PlayingBlock): Promise<Array<string>> => {
+            playing.set(now);
+            fixture.detectChanges();
+            await fixture.whenStable();
+
+            return Array.from(render.target.querySelectorAll('.sounding'), (note) => note.getAttribute('class') ?? '');
+        };
+
+        expect(await lit({ blocks: TUNE, index: 0 })).toEqual(['abcjs-note abcjs-n0 sounding']);
+        expect(await lit({ blocks: TUNE, index: 1 })).toEqual([]);
+        expect(await lit({ blocks: TUNE, index: 2 })).toEqual(['abcjs-note abcjs-n1 sounding']);
+        expect(await lit({ blocks: [...TUNE], index: 2 })).toEqual([]);
+        expect(await lit(undefined)).toEqual([]);
     });
 });

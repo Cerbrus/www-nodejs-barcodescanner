@@ -5,6 +5,7 @@ import {
     ViewEncapsulation,
     afterRenderEffect,
     computed,
+    inject,
     input,
     viewChild
 } from '@angular/core';
@@ -12,6 +13,7 @@ import type { AbcVisualParams, renderAbc } from 'abcjs';
 
 import { SoundBlock } from '@barcodescanner/shared';
 
+import { SoundPlayerService } from '../../services/sound-player.service';
 import { soundNotation } from '../../sound-notation';
 
 export type StaffSize = 'compact' | 'full' | 'editor';
@@ -75,6 +77,13 @@ function widthToFill(drawing: HTMLElement): number | undefined {
     return width < slot ? slot : undefined;
 }
 
+function markSounding(drawing: HTMLElement, notes: Array<number>): void {
+    drawing.querySelectorAll('.sounding').forEach((note) => note.classList.remove('sounding'));
+    for (const note of notes) {
+        drawing.querySelectorAll(`.abcjs-note.abcjs-n${note}`).forEach((drawn) => drawn.classList.add('sounding'));
+    }
+}
+
 interface Abcjs {
     renderAbc: typeof renderAbc;
     default?: { renderAbc: typeof renderAbc };
@@ -93,25 +102,33 @@ export class SoundStaffComponent {
     public readonly blocks = input.required<Array<SoundBlock>>();
     public readonly size = input<StaffSize>('compact');
 
+    private readonly player = inject(SoundPlayerService);
     private readonly notation = computed(() => soundNotation(this.blocks()));
     private readonly drawing = viewChild.required<ElementRef<HTMLElement>>('drawing');
+    private readonly sounding = computed(() => {
+        const playing = this.player.playing();
+
+        return playing?.blocks === this.blocks() ? (this.notation().notesOfBlock[playing.index] ?? []) : [];
+    });
 
     constructor() {
         afterRenderEffect(() => {
             const drawing = this.drawing().nativeElement;
-            const notation = this.notation();
+            const { abc } = this.notation();
             const look = LOOKS[this.size()];
             void import('abcjs').then((abcjs: Abcjs) => {
                 const { renderAbc } = abcjs.default ?? abcjs;
                 const options = renderOptions(look, drawing.clientWidth);
-                renderAbc(drawing, notation, options);
+                renderAbc(drawing, abc, options);
                 cropToStaff(drawing, look);
                 const fill = look.zoom ? undefined : widthToFill(drawing);
                 if (fill) {
-                    renderAbc(drawing, notation, { ...options, staffwidth: fill });
+                    renderAbc(drawing, abc, { ...options, staffwidth: fill });
                     cropToStaff(drawing, look);
                 }
+                markSounding(drawing, this.sounding());
             });
         });
+        afterRenderEffect(() => markSounding(this.drawing().nativeElement, this.sounding()));
     }
 }
