@@ -7,6 +7,7 @@ import { click, texts } from '../../../testing/fakes';
 import { TranslateTesting } from '../../../testing/translate';
 import { FeedbackSettings } from '../../models';
 import { ApiService } from '../../services/api.service';
+import { SoundPlayerService } from '../../services/sound-player.service';
 import { SoundSettingsComponent } from './sound-settings.component';
 
 const beep: Array<SoundBlock> = [{ kind: 'beep', ms: 80, hz: 2093 }];
@@ -54,6 +55,7 @@ describe('SoundSettingsComponent', () => {
 
     beforeEach(async () => {
         vi.clearAllMocks();
+        localStorage.removeItem('soundTarget');
         api.getFeedbackSettings.mockReturnValue(of(SETTINGS));
         api.setFeedbackSound.mockImplementation((event: string, soundId: string) =>
             of({ ...SETTINGS, events: SETTINGS.events.map((row) => (row.event === event ? { ...row, soundId } : row)) })
@@ -188,6 +190,27 @@ describe('SoundSettingsComponent', () => {
         expect(cards[1].querySelector('button.toggle')).not.toBeNull();
         expect(cards[0].nextElementSibling?.matches('button.new')).toBe(true);
         expect(page.textContent).not.toContain('sound.intro');
+    });
+
+    it('has a toggle at the top to play on the scanner or on this device, and plays where it points', async () => {
+        const toggle = Array.from(page.querySelectorAll('.play-target .segment')) as Array<HTMLButtonElement>;
+        expect(page.firstElementChild?.matches('.play-target')).toBe(true);
+        expect(toggle.map((button) => button.getAttribute('aria-label'))).toEqual([
+            'sound.playOn.scanner',
+            'sound.playOn.device'
+        ]);
+        expect(toggle.map((button) => button.getAttribute('aria-pressed'))).toEqual(['true', 'false']);
+
+        const player = TestBed.inject(SoundPlayerService);
+        const playHere = vi.spyOn(player, 'playSound').mockImplementation(() => undefined);
+        toggle[1].click();
+        await settle();
+        click(page, '.row.event button[aria-label="sound.play"]', 0);
+
+        expect(player.target()).toBe('device');
+        expect(toggle.map((button) => button.getAttribute('aria-pressed'))).toEqual(['false', 'true']);
+        expect(playHere).toHaveBeenCalledWith(SETTINGS.sounds[0]);
+        player.useTarget('scanner');
     });
 
     it('marks "random tune" as the choice of an event set to it', async () => {

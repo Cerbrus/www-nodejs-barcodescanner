@@ -6,6 +6,7 @@ import { NO_SOUND, RANDOM_TUNE, Sound } from '@barcodescanner/shared';
 
 import { FeedbackSettings } from '../../models';
 import { ApiService } from '../../services/api.service';
+import { PLAY_TARGETS, SoundPlayerService } from '../../services/sound-player.service';
 import { SheetComponent } from '../sheet/sheet.component';
 import { SoundEditorComponent, SoundSaved } from '../sound-editor/sound-editor.component';
 import { SoundTimelineComponent } from '../sound-timeline/sound-timeline.component';
@@ -25,6 +26,8 @@ interface Editing {
     styleUrl: './sound-settings.component.scss'
 })
 export class SoundSettingsComponent {
+    protected readonly playTargets = PLAY_TARGETS;
+    protected readonly targetIcons = { scanner: 'barcode_scanner', device: 'smartphone' };
     protected readonly noSound = NO_SOUND;
     protected readonly randomTune = RANDOM_TUNE;
     protected readonly settings = signal<FeedbackSettings | undefined>(undefined);
@@ -41,6 +44,7 @@ export class SoundSettingsComponent {
         ].filter((group) => group.sounds.length);
     });
 
+    protected readonly player = inject(SoundPlayerService);
     private readonly api = inject(ApiService);
 
     constructor() {
@@ -95,6 +99,9 @@ export class SoundSettingsComponent {
     }
 
     protected play(soundId: string): void {
-        this.api.testSound(soundId).subscribe();
+        const sound = this.soundOf(soundId);
+        if (sound) {
+            this.player.playSound(sound);
+        }
     }
 }

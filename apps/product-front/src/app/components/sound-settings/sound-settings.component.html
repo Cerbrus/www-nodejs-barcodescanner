@@ -1,3 +1,19 @@
+<div class="segments wide play-target mb-3">
+    @for (target of playTargets; track target) {
+        <button
+            type="button"
+            class="segment"
+            [class.chosen]="player.target() === target"
+            [attr.aria-pressed]="player.target() === target"
+            [attr.aria-label]="'sound.playOn.' + target | translate"
+            [attr.title]="'sound.playOn.' + target | translate"
+            (click)="player.useTarget(target)"
+        >
+            <i class="material-symbols-outlined">{{ targetIcons[target] }}</i>
+        </button>
+    }
+</div>
+
 @if (settings(); as settings) {
     <div class="card text-sm">
         <h3 class="field-label">{{ 'sound.events' | translate }}</h3>

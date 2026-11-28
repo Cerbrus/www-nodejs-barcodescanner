@@ -387,6 +387,10 @@
             "pinkPanther": "Pink Panther",
             "indianaJones": "Indiana Jones"
         },
+        "playOn": {
+            "scanner": "Play on the scanner",
+            "device": "Play on this device"
+        },
         "tunes": "Tunes",
         "presets": "Sounds",
         "new": "New sound",

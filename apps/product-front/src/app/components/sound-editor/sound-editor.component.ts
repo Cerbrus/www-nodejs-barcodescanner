@@ -30,6 +30,7 @@ import {
 
 import { FeedbackSettings } from '../../models';
 import { ApiService } from '../../services/api.service';
+import { SoundPlayerService } from '../../services/sound-player.service';
 import { SheetComponent } from '../sheet/sheet.component';
 import { SoundTimelineComponent } from '../sound-timeline/sound-timeline.component';
 
@@ -118,6 +119,7 @@ export class SoundEditorComponent {
     protected readonly canSave = computed(() => !this.problem() && this.name().trim());
 
     private readonly api = inject(ApiService);
+    private readonly player = inject(SoundPlayerService);
     private readonly translate = inject(TranslateService);
     private readonly injector = inject(Injector);
     private readonly nameField = viewChild.required<ElementRef<HTMLInputElement>>('nameField');
@@ -177,7 +179,7 @@ export class SoundEditorComponent {
     }
 
     protected play(): void {
-        this.api.testSoundBlocks(this.blocks()).subscribe();
+        this.player.playBlocks(this.blocks());
     }
 
     protected save(asNew: boolean): void {
