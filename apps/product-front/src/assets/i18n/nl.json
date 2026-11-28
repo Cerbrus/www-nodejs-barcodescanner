@@ -375,7 +375,7 @@
         "pitch": "{note} · {hz} Hz",
         "pitchTo": "→ {note} · {hz} Hz",
         "total": "{ms} van {max} ms",
-        "tooLong": "Te lang: een geluid duurt hooguit 1 seconde.",
+        "tooLong": "Te lang: een geluid duurt hooguit 10 seconden.",
         "needsSound": "Voeg minstens één blok toe dat geluid maakt.",
         "sameNotes": "Een glijtoon heeft twee verschillende noten nodig.",
         "save": "Opslaan",

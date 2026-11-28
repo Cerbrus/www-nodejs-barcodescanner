@@ -375,7 +375,7 @@
         "pitch": "{note} · {hz} Hz",
         "pitchTo": "→ {note} · {hz} Hz",
         "total": "{ms} of {max} ms",
-        "tooLong": "Too long: a sound lasts at most 1 second.",
+        "tooLong": "Too long: a sound lasts at most 10 seconds.",
         "needsSound": "Add at least one block that makes sound.",
         "sameNotes": "A slide needs two different notes.",
         "save": "Save",

@@ -30,7 +30,7 @@ export interface SoundNote {
     hz: number;
 }
 
-export const MAX_SOUND_MILLISECONDS = 1000;
+export const MAX_SOUND_MILLISECONDS = 10000;
 export const SOUND_RATES = { trill: { min: 4, max: 40, step: 1 } };
 export const BUZZ_RATE = 60;
 

@@ -133,7 +133,10 @@ async function checkSoundPresets(feedback: FeedbackService, events: EventsServic
 
     await assert.rejects(feedback.deleteSound(created?.id as string), /used for needs_name/);
     await assert.rejects(feedback.deleteSound('chirpTwice'), /used for incremented/);
-    await assert.rejects(feedback.createSound('Te lang', [{ kind: 'beep', ms: 1010, hz: 2093 }]), /at most 1000 ms/);
+    await assert.rejects(feedback.createSound('Te lang', [{ kind: 'beep', ms: 10010, hz: 2093 }]), /at most 10000 ms/);
+    const long = (await feedback.createSound('Lang', [{ kind: 'beep', ms: 10000, hz: 2093 }])).sounds.at(-1);
+    assert.equal(long?.steps[0].seconds, 10);
+    await feedback.deleteSound(long?.id as string);
     const many = Array.from({ length: 50 }, (_, index) => ({
         kind: index % 2 ? ('pause' as const) : ('beep' as const),
         ms: 20,

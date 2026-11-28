@@ -25,6 +25,24 @@ describe('SoundTimelineComponent', () => {
     const cycles = (wave: Array<[number, number]>): number =>
         wave.filter(([, y], index) => index && y < 20 !== wave[index - 1][1] < 20).length / 2;
 
+    it('draws a short sound on a one second scale and a longer one on its own length', () => {
+        const viewBox = (blocks: Array<SoundBlock>): string | null => {
+            const fixture = TestBed.createComponent(SoundTimelineComponent);
+            fixture.componentRef.setInput('blocks', blocks);
+            fixture.detectChanges();
+
+            return (fixture.nativeElement as HTMLElement).querySelector('svg')?.getAttribute('viewBox') ?? null;
+        };
+
+        expect(viewBox([{ kind: 'beep', ms: 300, hz: 2093 }])).toBe('0 0 1000 40');
+        expect(
+            viewBox([
+                { kind: 'beep', ms: 3000, hz: 2093 },
+                { kind: 'pause', ms: 500 }
+            ])
+        ).toBe('0 0 3500 40');
+    });
+
     it('draws each block as its own wave, one after the other on a one second scale', () => {
         const waves = draw([
             { kind: 'beep', ms: 100, hz: 2093 },

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-import { BUZZ_RATE, DEFAULT_NOTE_HZ, MAX_SOUND_MILLISECONDS, SoundBlock } from '@barcodescanner/shared';
+import { BUZZ_RATE, DEFAULT_NOTE_HZ, SoundBlock } from '@barcodescanner/shared';
 
 interface Wave {
     kind: SoundBlock['kind'];
@@ -11,6 +11,7 @@ const MIDDLE = 20;
 const AMPLITUDE = 16;
 const SAMPLES_PER_CYCLE = 8;
 const PITCH_SPREAD = 0.75;
+const SHORTEST_SCALE = 1000;
 
 interface Density {
     sine: number;
@@ -100,5 +101,10 @@ export class SoundTimelineComponent {
     public readonly compact = input(false);
 
     protected readonly waves = computed(() => waves(this.blocks(), this.compact() ? COMPACT : DETAILED));
-    protected readonly scale = MAX_SOUND_MILLISECONDS;
+    protected readonly scale = computed(() =>
+        Math.max(
+            SHORTEST_SCALE,
+            this.blocks().reduce((total, block) => total + block.ms, 0)
+        )
+    );
 }
