@@ -1,4 +1,5 @@
 import {
+    EventSound,
     IssueProgress,
     ListState,
     ProductSuggestion,
@@ -9,8 +10,7 @@ import {
     RemarkTarget,
     ScanResult,
     ScanSource,
-    Sound,
-    SoundStep
+    Sound
 } from '@barcodescanner/shared';
 
 export type LogLevel = 'debug' | 'info' | 'warning' | 'error';
@@ -165,7 +165,7 @@ export interface PushResult {
 }
 
 export interface FeedbackSettings {
-    events: Array<{ event: string; soundId: string; steps: Array<SoundStep> }>;
+    events: Array<EventSound>;
     sounds: Array<Sound>;
 }
 

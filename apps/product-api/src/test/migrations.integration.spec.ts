@@ -24,6 +24,7 @@ import { StockedProducts1764400000000 } from '../data/migrations/1764400000000-s
 import { SoundPitch1764500000000 } from '../data/migrations/1764500000000-sound-pitch';
 import { BuzzPitch1764600000000 } from '../data/migrations/1764600000000-buzz-pitch';
 import { ShaveAndAHaircut1764700000000 } from '../data/migrations/1764700000000-shave-and-a-haircut';
+import { Tunes1764800000000 } from '../data/migrations/1764800000000-tunes';
 
 const folder = mkdtempSync(join(tmpdir(), 'barcodescanner-migrations-'));
 
@@ -223,6 +224,69 @@ describe('migrations', () => {
 
         await new ShaveAndAHaircut1764700000000().up(runner);
         await runner.release();
+    });
+
+    it('adds the tunes, marks them and shave and a haircut as tune, and takes them and the mark away again', async () => {
+        const tunes = async (): Promise<Array<string>> =>
+            (
+                (await database.query(`SELECT "id" FROM "sound" WHERE "tune" = 1 ORDER BY "created_at"`)) as Array<{
+                    id: string;
+                }>
+            ).map(({ id }) => id);
+        const columns = async (): Promise<Array<string>> =>
+            ((await database.query('PRAGMA table_info("sound")')) as Array<{ name: string }>).map(({ name }) => name);
+        const runner = database.createQueryRunner();
+        await new Tunes1764800000000().up(runner);
+
+        assert.deepEqual(await tunes(), [
+            'shaveAndAHaircut',
+            'charge',
+            'westminster',
+            'sadTrombone',
+            'morseSos',
+            'morseR',
+            'furElise',
+            'odeToJoy',
+            'happyBirthday',
+            'granVals',
+            'imperialMarch',
+            'beethovenFive',
+            'funeralMarch',
+            'mountainKing',
+            'korobeiniki',
+            'williamTell',
+            'nachtmusik',
+            'entertainer',
+            'turkishMarch',
+            'jingleBells',
+            'reveille',
+            'taps',
+            'closeEncounters',
+            'jaws',
+            'missionImpossible',
+            'pinkPanther',
+            'indianaJones',
+            'wilhelmus',
+            'langZalZeLeven',
+            'canCan'
+        ]);
+
+        await database.query(
+            `INSERT INTO "feedback_setting" ("event", "sound_id") VALUES ('started', 'random'), ('added', 'charge')`
+        );
+        await new Tunes1764800000000().down(runner);
+
+        assert.ok(!(await columns()).includes('tune'));
+        assert.deepEqual(await database.query(`SELECT "id" FROM "sound" WHERE "id" = 'charge'`), []);
+        assert.deepEqual(
+            await database.query(`SELECT "event" FROM "feedback_setting" WHERE "event" IN ('started', 'added')`),
+            []
+        );
+
+        await new Tunes1764800000000().up(runner);
+        await runner.release();
+
+        assert.equal((await tunes()).length, 30);
     });
 
     it('adds the draft mark of a product and keeps a product that a recipe uses, and takes both away again', async () => {

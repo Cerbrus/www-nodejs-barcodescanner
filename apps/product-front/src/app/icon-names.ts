@@ -55,6 +55,7 @@ export const ICON_NAMES = [
     'merge_type',
     'more_horiz',
     'more_vert',
+    'music_note',
     'new_releases',
     'no_photography',
     'notifications_active',

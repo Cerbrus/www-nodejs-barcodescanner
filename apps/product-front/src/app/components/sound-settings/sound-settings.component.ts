@@ -1,16 +1,14 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, of, tap } from 'rxjs';
 
-import { Sound } from '@barcodescanner/shared';
+import { NO_SOUND, RANDOM_TUNE, Sound } from '@barcodescanner/shared';
 
 import { FeedbackSettings } from '../../models';
 import { ApiService } from '../../services/api.service';
 import { SheetComponent } from '../sheet/sheet.component';
 import { SoundEditorComponent, SoundSaved } from '../sound-editor/sound-editor.component';
 import { SoundTimelineComponent } from '../sound-timeline/sound-timeline.component';
-
-const NO_SOUND = 'none';
 
 interface Editing {
     sound?: Sound;
@@ -28,11 +26,20 @@ interface Editing {
 })
 export class SoundSettingsComponent {
     protected readonly noSound = NO_SOUND;
+    protected readonly randomTune = RANDOM_TUNE;
     protected readonly settings = signal<FeedbackSettings | undefined>(undefined);
     protected readonly failed = signal(false);
     protected readonly picking = signal<string | undefined>(undefined);
     protected readonly editing = signal<Editing | undefined>(undefined);
     protected readonly showSounds = signal(false);
+    protected readonly groups = computed(() => {
+        const sounds = this.settings()?.sounds ?? [];
+
+        return [
+            { label: 'sound.presets', sounds: sounds.filter((sound) => !sound.tune) },
+            { label: 'sound.tunes', sounds: sounds.filter((sound) => sound.tune) }
+        ].filter((group) => group.sounds.length);
+    });
 
     private readonly api = inject(ApiService);
 
@@ -67,7 +74,7 @@ export class SoundSettingsComponent {
             .setFeedbackSound(event, soundId)
             .pipe(
                 tap((settings) => this.settings.set(settings)),
-                tap(() => soundId !== NO_SOUND && this.play(soundId))
+                tap(() => this.soundOf(soundId) && this.play(soundId))
             )
             .subscribe();
     }

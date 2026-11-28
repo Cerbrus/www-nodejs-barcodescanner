@@ -90,17 +90,22 @@ describe('ApiService', () => {
                 { blocks: [{ kind: 'beep', ms: 50, hz: 2093 }] }
             ],
             [
-                () => api.createSound('Toeter', [{ kind: 'beep', ms: 50, hz: 2093 }]),
+                () => api.createSound('Toeter', [{ kind: 'beep', ms: 50, hz: 2093 }], true),
                 'POST',
                 '/feedback/sounds',
-                { name: 'Toeter', blocks: [{ kind: 'beep', ms: 50, hz: 2093 }] }
+                { name: 'Toeter', blocks: [{ kind: 'beep', ms: 50, hz: 2093 }], tune: true }
             ],
             [
                 () =>
-                    api.changeSound('s1', undefined, [
-                        { kind: 'pause', ms: 50 },
-                        { kind: 'beep', ms: 50, hz: 2093 }
-                    ]),
+                    api.changeSound(
+                        's1',
+                        undefined,
+                        [
+                            { kind: 'pause', ms: 50 },
+                            { kind: 'beep', ms: 50, hz: 2093 }
+                        ],
+                        false
+                    ),
                 'PUT',
                 '/feedback/sounds/s1',
                 {
@@ -108,7 +113,8 @@ describe('ApiService', () => {
                     blocks: [
                         { kind: 'pause', ms: 50 },
                         { kind: 'beep', ms: 50, hz: 2093 }
-                    ]
+                    ],
+                    tune: false
                 }
             ],
             [() => api.deleteSound('s1'), 'DELETE', '/feedback/sounds/s1'],

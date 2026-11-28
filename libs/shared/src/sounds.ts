@@ -21,9 +21,20 @@ export interface SoundStep {
 export interface Sound {
     id: string;
     name?: string;
+    tune: boolean;
     blocks: Array<SoundBlock>;
     steps: Array<SoundStep>;
 }
+
+export interface EventSound {
+    event: string;
+    soundId: string;
+    steps: Array<SoundStep>;
+    tunes?: Array<Array<SoundStep>>;
+}
+
+export const NO_SOUND = 'none';
+export const RANDOM_TUNE = 'random';
 
 export interface SoundNote {
     name: string;

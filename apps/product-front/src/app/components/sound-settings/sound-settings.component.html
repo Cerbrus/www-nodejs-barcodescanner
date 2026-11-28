@@ -1,7 +1,5 @@
-<div class="card text-sm">
-    <p class="muted">{{ 'sound.intro' | translate }}</p>
-
-    @if (settings(); as settings) {
+@if (settings(); as settings) {
+    <div class="card text-sm">
         <h3 class="field-label">{{ 'sound.events' | translate }}</h3>
         @for (row of settings.events; track row.event) {
             <div class="row event">
@@ -12,6 +10,8 @@
                             <span class="block truncate font-semibold">
                                 {{ sound.name ?? ('sound.name.' + sound.id | translate) }}
                             </span>
+                        } @else if (row.soundId === randomTune) {
+                            <span class="block font-semibold">{{ 'sound.random' | translate }}</span>
                         } @else {
                             <span class="muted block font-semibold">{{ 'sound.none' | translate }}</span>
                         }
@@ -24,8 +24,8 @@
                 <button
                     type="button"
                     class="icon"
-                    [class.invisible]="row.soundId === noSound"
-                    [disabled]="row.soundId === noSound"
+                    [class.invisible]="!soundOf(row.soundId)"
+                    [disabled]="!soundOf(row.soundId)"
                     [attr.aria-label]="'sound.play' | translate"
                     (click)="play(row.soundId)"
                 >
@@ -33,7 +33,14 @@
                 </button>
             </div>
         }
+    </div>
 
+    <button type="button" class="btn new my-3 w-full" (click)="startNew()">
+        <i class="material-symbols-outlined">add</i>
+        {{ 'sound.new' | translate }}
+    </button>
+
+    <div class="card text-sm">
         <button
             type="button"
             class="toggle field-label flex w-full items-center"
@@ -48,6 +55,9 @@
                 <span class="min-w-0 grow truncate font-semibold">
                     {{ sound.name ?? ('sound.name.' + sound.id | translate) }}
                 </span>
+                @if (sound.tune) {
+                    <i class="material-symbols-outlined muted tune-mark" aria-hidden="true">music_note</i>
+                }
                 <app-sound-timeline [compact]="true" [blocks]="sound.blocks" />
                 <button
                     type="button"
@@ -67,14 +77,12 @@
                 </button>
             </div>
         }
-        <button type="button" class="btn new mt-3 w-full" (click)="startNew()">
-            <i class="material-symbols-outlined">add</i>
-            {{ 'sound.new' | translate }}
-        </button>
-    } @else {
-        <p class="mt-2">{{ (failed() ? 'sound.unavailable' : 'common.loading') | translate }}</p>
-    }
-</div>
+    </div>
+} @else {
+    <div class="card text-sm">
+        <p>{{ (failed() ? 'sound.unavailable' : 'common.loading') | translate }}</p>
+    </div>
+}
 
 @if (picking(); as event) {
     <app-sheet (closed)="picking.set(undefined)">
@@ -93,24 +101,41 @@
                 >check</i
             >
         </button>
-        @for (sound of settings()?.sounds ?? []; track sound.id) {
-            <button
-                type="button"
-                class="row option"
-                [class.chosen]="chosenFor(event) === sound.id"
-                (click)="choose(event, sound.id)"
+        <button
+            type="button"
+            class="row option"
+            [class.chosen]="chosenFor(event) === randomTune"
+            (click)="choose(event, randomTune)"
+        >
+            <span class="grow font-semibold">{{ 'sound.random' | translate }}</span>
+            <i
+                class="material-symbols-outlined check"
+                aria-hidden="true"
+                [class.invisible]="chosenFor(event) !== randomTune"
+                >check</i
             >
-                <span class="min-w-0 grow truncate font-semibold">
-                    {{ sound.name ?? ('sound.name.' + sound.id | translate) }}
-                </span>
-                <app-sound-timeline [compact]="true" [blocks]="sound.blocks" />
-                <i
-                    class="material-symbols-outlined check"
-                    aria-hidden="true"
-                    [class.invisible]="chosenFor(event) !== sound.id"
-                    >check</i
+        </button>
+        @for (group of groups(); track group.label) {
+            <h3 class="field-label group">{{ group.label | translate }}</h3>
+            @for (sound of group.sounds; track sound.id) {
+                <button
+                    type="button"
+                    class="row option"
+                    [class.chosen]="chosenFor(event) === sound.id"
+                    (click)="choose(event, sound.id)"
                 >
-            </button>
+                    <span class="min-w-0 grow truncate font-semibold">
+                        {{ sound.name ?? ('sound.name.' + sound.id | translate) }}
+                    </span>
+                    <app-sound-timeline [compact]="true" [blocks]="sound.blocks" />
+                    <i
+                        class="material-symbols-outlined check"
+                        aria-hidden="true"
+                        [class.invisible]="chosenFor(event) !== sound.id"
+                        >check</i
+                    >
+                </button>
+            }
         }
         <button type="button" class="btn new mt-3 w-full" (click)="startNew(event)">
             <i class="material-symbols-outlined">add</i>

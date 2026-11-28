@@ -283,12 +283,17 @@ export class ApiService {
         return this.http.post<void>(`${this.baseUrl}/feedback/test-blocks`, { blocks });
     }
 
-    public createSound(name: string, blocks: Array<SoundBlock>): Observable<FeedbackSettings> {
-        return this.http.post<FeedbackSettings>(`${this.baseUrl}/feedback/sounds`, { name, blocks });
+    public createSound(name: string, blocks: Array<SoundBlock>, tune: boolean): Observable<FeedbackSettings> {
+        return this.http.post<FeedbackSettings>(`${this.baseUrl}/feedback/sounds`, { name, blocks, tune });
     }
 
-    public changeSound(id: string, name: string | undefined, blocks: Array<SoundBlock>): Observable<FeedbackSettings> {
-        return this.http.put<FeedbackSettings>(`${this.baseUrl}/feedback/sounds/${id}`, { name, blocks });
+    public changeSound(
+        id: string,
+        name: string | undefined,
+        blocks: Array<SoundBlock>,
+        tune: boolean
+    ): Observable<FeedbackSettings> {
+        return this.http.put<FeedbackSettings>(`${this.baseUrl}/feedback/sounds/${id}`, { name, blocks, tune });
     }
 
     public deleteSound(id: string): Observable<FeedbackSettings> {

@@ -44,13 +44,13 @@ export class FeedbackController {
     @OwnerOnly()
     @Post('sounds')
     public createSound(@Body() sound: SoundDto): Promise<FeedbackSettings> {
-        return this.feedback.createSound(sound.name ?? '', sound.blocks);
+        return this.feedback.createSound(sound.name ?? '', sound.blocks, sound.tune);
     }
 
     @OwnerOnly()
     @Put('sounds/:id')
     public changeSound(@Param('id') id: string, @Body() sound: SoundDto): Promise<FeedbackSettings> {
-        return this.feedback.changeSound(id, sound.name, sound.blocks);
+        return this.feedback.changeSound(id, sound.name, sound.blocks, sound.tune);
     }
 
     @OwnerOnly()

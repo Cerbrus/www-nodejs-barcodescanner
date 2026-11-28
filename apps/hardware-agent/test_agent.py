@@ -353,6 +353,43 @@ class FeedbackSettings(unittest.TestCase):
         self.assertEqual(feedback.signals.get_nowait(), ('added', [agent.on(0.02)]))
         self.assertTrue(feedback.signals.empty())
 
+    def test_an_event_set_to_random_plays_one_of_the_tunes_each_time(self):
+        tunes = [[agent.on(0.01, 1047)], [agent.on(0.01, 2093)], [agent.on(0.01, 3951)]]
+        self.api.answers['/api/v1/feedback/settings'] = (200, {'events': [
+            {'event': 'started', 'soundId': 'random', 'steps': [], 'tunes': tunes},
+        ]})
+        feedback = agent.Feedback()
+        feedback.output = object()
+        feedback.load_settings()
+        played = set()
+        for _ in range(60):
+            feedback.signal('started')
+            played.add(feedback.signals.get_nowait()[1][0]['tone'])
+        self.assertEqual(played, {1047, 2093, 3951})
+
+    def test_random_without_tunes_stays_silent(self):
+        self.api.answers['/api/v1/feedback/settings'] = (200, {'events': [
+            {'event': 'started', 'soundId': 'random', 'steps': [], 'tunes': []},
+        ]})
+        feedback = agent.Feedback()
+        feedback.output = object()
+        feedback.load_settings()
+        feedback.signal('started')
+        self.assertTrue(feedback.signals.empty())
+
+    def test_the_start_is_announced_once_per_run_of_the_agent(self):
+        self.api.answers['/api/v1/feedback/settings'] = (200, {'events': [
+            {'event': 'started', 'soundId': 'random', 'steps': [], 'tunes': [[agent.on(0.01)]]},
+        ]})
+        feedback = agent.Feedback()
+        feedback.output = object()
+        feedback.load_settings()
+        feedback.announce_start()
+        feedback.load_settings()
+        feedback.announce_start()
+        self.assertEqual(feedback.signals.get_nowait(), ('started', [agent.on(0.01)]))
+        self.assertTrue(feedback.signals.empty())
+
     def test_a_full_queue_drops_the_signal_instead_of_blocking(self):
         feedback = agent.Feedback()
         feedback.output = object()

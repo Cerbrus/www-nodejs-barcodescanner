@@ -12,6 +12,7 @@ import { SoundEditorComponent, SoundSaved } from './sound-editor.component';
 
 const DOUBLE: Sound = {
     id: 'double',
+    tune: false,
     blocks: [
         { kind: 'beep', ms: 60, hz: 2093 },
         { kind: 'pause', ms: 70 },
@@ -19,7 +20,10 @@ const DOUBLE: Sound = {
     ],
     steps: []
 };
-const SETTINGS: FeedbackSettings = { events: [], sounds: [{ id: 'made1234', name: 'Nieuw', blocks: [], steps: [] }] };
+const SETTINGS: FeedbackSettings = {
+    events: [],
+    sounds: [{ id: 'made1234', name: 'Nieuw', tune: false, blocks: [], steps: [] }]
+};
 
 describe('SoundEditorComponent', () => {
     let fixture: ComponentFixture<SoundEditorComponent>;
@@ -170,7 +174,10 @@ describe('SoundEditorComponent', () => {
     });
 
     it('refuses a slide that starts and ends on the same note, and takes a slide alone as a sound', async () => {
-        await open({ id: 'glide', blocks: [{ kind: 'slide', ms: 200, hz: 2093, toHz: 3136 }], steps: [] }, 'Glijder');
+        await open(
+            { id: 'glide', tune: false, blocks: [{ kind: 'slide', ms: 200, hz: 2093, toHz: 3136 }], steps: [] },
+            'Glijder'
+        );
         expect(page.querySelector('p.problem')).toBeNull();
         expect(button('button.save').disabled).toBe(false);
 
@@ -221,8 +228,8 @@ describe('SoundEditorComponent', () => {
         await settle();
 
         expect(api.changeSound.mock.calls).toEqual([
-            ['double', undefined, DOUBLE.blocks],
-            ['double', 'Dubbel', DOUBLE.blocks]
+            ['double', undefined, DOUBLE.blocks, false],
+            ['double', 'Dubbel', DOUBLE.blocks, false]
         ]);
         expect(saved[0]).toEqual({ settings: SETTINGS, soundId: undefined, copy: false });
     });
@@ -232,7 +239,7 @@ describe('SoundEditorComponent', () => {
         click(page, 'button.save-new');
         await settle();
 
-        expect(api.createSound).toHaveBeenCalledWith('Twee tikken sound.copySuffix', DOUBLE.blocks);
+        expect(api.createSound).toHaveBeenCalledWith('Twee tikken sound.copySuffix', DOUBLE.blocks, false);
         expect([saved[0].soundId, saved[0].copy]).toEqual(['made1234', true]);
     });
 
@@ -241,7 +248,43 @@ describe('SoundEditorComponent', () => {
         click(page, 'button.save-new');
         await settle();
 
-        expect(api.createSound).toHaveBeenCalledWith(`${'x'.repeat(23)} sound.copySuffix`, DOUBLE.blocks);
+        expect(api.createSound).toHaveBeenCalledWith(`${'x'.repeat(23)} sound.copySuffix`, DOUBLE.blocks, false);
+    });
+
+    it('starts the tune toggle from the sound, and sends its state on save and on copy', async () => {
+        await open({ ...DOUBLE, tune: true }, 'Twee tikken');
+        const tune = button('button.tune');
+        expect([tune.getAttribute('aria-label'), tune.getAttribute('aria-pressed')]).toEqual(['sound.tune', 'true']);
+
+        click(page, 'button.save');
+        await settle();
+        click(page, 'button.tune');
+        await settle();
+        expect(tune.getAttribute('aria-pressed')).toBe('false');
+        click(page, 'button.save');
+        await settle();
+        click(page, 'button.tune');
+        await settle();
+        click(page, 'button.save-new');
+        await settle();
+
+        expect(api.changeSound.mock.calls).toEqual([
+            ['double', undefined, DOUBLE.blocks, true],
+            ['double', undefined, DOUBLE.blocks, false]
+        ]);
+        expect(api.createSound).toHaveBeenCalledWith('Twee tikken sound.copySuffix', DOUBLE.blocks, true);
+    });
+
+    it('makes a new sound that is no tune unless the toggle is pressed', async () => {
+        await open();
+        expect(button('button.tune').getAttribute('aria-pressed')).toBe('false');
+        type(page, '#sound-name', 'Toeter');
+        click(page, 'button.tune');
+        await settle();
+        click(page, 'button.save');
+        await settle();
+
+        expect(api.createSound).toHaveBeenCalledWith('Toeter', [{ kind: 'beep', ms: 100, hz: 2093 }], true);
     });
 
     it('puts the cursor in the name, with the whole name selected, when asked to', async () => {

@@ -96,6 +96,7 @@ export class SoundEditorComponent {
     protected readonly notes = SOUND_NOTES;
     protected readonly maxNameLength = MAX_NAME_LENGTH;
     protected readonly name = linkedSignal(() => this.shownName());
+    protected readonly tune = linkedSignal(() => this.sound()?.tune ?? false);
     protected readonly blocks = linkedSignal<Array<SoundBlock>>(() => this.sound()?.blocks ?? [NEW_BLOCK.beep]);
     protected readonly busy = signal(false);
     protected readonly confirmingDelete = signal(false);
@@ -183,14 +184,14 @@ export class SoundEditorComponent {
         const sound = this.sound();
         const name = this.name().trim();
         if (!sound) {
-            this.finish(this.api.createSound(name, this.blocks()), true);
+            this.finish(this.api.createSound(name, this.blocks(), this.tune()), true);
         } else if (asNew) {
             const suffix = this.translate.instant('sound.copySuffix') as string;
             const copyName = `${name.slice(0, MAX_NAME_LENGTH - suffix.length - 1)} ${suffix}`;
-            this.finish(this.api.createSound(copyName, this.blocks()), true, true);
+            this.finish(this.api.createSound(copyName, this.blocks(), this.tune()), true, true);
         } else {
             const keepName = !sound.name && name === this.shownName();
-            this.finish(this.api.changeSound(sound.id, keepName ? undefined : name, this.blocks()), false);
+            this.finish(this.api.changeSound(sound.id, keepName ? undefined : name, this.blocks(), this.tune()), false);
         }
     }
 

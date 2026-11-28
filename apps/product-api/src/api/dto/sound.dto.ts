@@ -1,5 +1,15 @@
 import { Type } from 'class-transformer';
-import { ArrayMaxSize, IsArray, IsIn, IsInt, IsOptional, IsString, MaxLength, ValidateNested } from 'class-validator';
+import {
+    ArrayMaxSize,
+    IsArray,
+    IsBoolean,
+    IsIn,
+    IsInt,
+    IsOptional,
+    IsString,
+    MaxLength,
+    ValidateNested
+} from 'class-validator';
 
 import { BLOCK_KINDS, BlockKind } from '@barcodescanner/shared';
 
@@ -38,4 +48,8 @@ export class SoundDto extends SoundBlocksDto {
     @IsString()
     @MaxLength(MAX_NAME_LENGTH)
     public name?: string;
+
+    @IsOptional()
+    @IsBoolean()
+    public tune?: boolean;
 }

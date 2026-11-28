@@ -66,6 +66,29 @@ async function checkFeedbackSettings(feedback: FeedbackService): Promise<void> {
     await assert.rejects(feedback.setSound('added', 'does-not-exist'));
 }
 
+async function checkRandomTunes(feedback: FeedbackService): Promise<void> {
+    const started = (await feedback.getSettings()).events.find(({ event }) => event === 'started');
+    const tuneCount = (await feedback.getSettings()).sounds.filter(({ tune }) => tune).length;
+    assert.equal(started?.soundId, 'random');
+    assert.deepEqual(started?.steps, []);
+    assert.equal(started?.tunes?.length, tuneCount);
+    assert.equal(tuneCount, 30);
+
+    await feedback.setSound('added', 'random');
+    const added = (await feedback.getSettings()).events.find(({ event }) => event === 'added');
+    assert.equal(added?.soundId, 'random');
+    assert.equal(added?.tunes?.length, 30);
+    assert.equal((await feedback.getSettings()).events.find(({ event }) => event === 'needs_name')?.tunes, undefined);
+
+    const made = (await feedback.createSound('Eigen deuntje', [{ kind: 'beep', ms: 100, hz: 2093 }], true)).sounds.at(
+        -1
+    );
+    assert.equal(made?.tune, true);
+    assert.equal((await feedback.getSettings()).events.find(({ event }) => event === 'started')?.tunes?.length, 31);
+    await feedback.deleteSound(made?.id as string);
+    await feedback.setSound('added', 'chirp');
+}
+
 async function checkSoundPresets(feedback: FeedbackService, events: EventsService): Promise<void> {
     const starters = (await feedback.getSettings()).sounds;
     assert.deepEqual(
@@ -90,7 +113,36 @@ async function checkSoundPresets(feedback: FeedbackService, events: EventsServic
             'fall',
             'siren',
             'fanfare',
-            'shaveAndAHaircut'
+            'shaveAndAHaircut',
+            'charge',
+            'westminster',
+            'sadTrombone',
+            'morseSos',
+            'morseR',
+            'furElise',
+            'odeToJoy',
+            'happyBirthday',
+            'granVals',
+            'imperialMarch',
+            'beethovenFive',
+            'funeralMarch',
+            'mountainKing',
+            'korobeiniki',
+            'williamTell',
+            'nachtmusik',
+            'entertainer',
+            'turkishMarch',
+            'jingleBells',
+            'reveille',
+            'taps',
+            'closeEncounters',
+            'jaws',
+            'missionImpossible',
+            'pinkPanther',
+            'indianaJones',
+            'wilhelmus',
+            'langZalZeLeven',
+            'canCan'
         ]
     );
     assert.deepEqual(starters.find((sound) => sound.id === 'double')?.steps, [
@@ -111,6 +163,7 @@ async function checkSoundPresets(feedback: FeedbackService, events: EventsServic
     ];
     const created = (await feedback.createSound(' Fanfare ', blocks)).sounds.at(-1);
     assert.equal(created?.name, 'Fanfare');
+    assert.equal(created?.tune, false);
     assert.deepEqual(created?.blocks[0], { kind: 'beep', ms: 40, hz: 1760 });
     assert.deepEqual(created?.blocks.at(-1), { kind: 'buzz', ms: 200, hz: 1568 });
     assert.deepEqual(created?.steps.at(-1), { kind: 'gate', hz: 60, duty: 50, seconds: 0.2, tone: 1568 });
@@ -133,6 +186,9 @@ async function checkSoundPresets(feedback: FeedbackService, events: EventsServic
     assert.deepEqual(emitted, ['feedback_settings', 'feedback_settings', 'feedback']);
 
     await assert.rejects(feedback.deleteSound(created?.id as string), /used for needs_name/);
+    await feedback.changeSound(created?.id as string, undefined, [{ kind: 'beep', ms: 100, hz: 2093 }], true);
+    await feedback.changeSound(created?.id as string, 'Fanfare', [{ kind: 'beep', ms: 100, hz: 2093 }]);
+    assert.equal((await feedback.getSettings()).sounds.at(-1)?.tune, true);
     await assert.rejects(feedback.deleteSound('chirpTwice'), /used for incremented/);
     await assert.rejects(feedback.createSound('Te lang', [{ kind: 'beep', ms: 10010, hz: 2093 }]), /at most 10000 ms/);
     const long = (await feedback.createSound('Lang', [{ kind: 'beep', ms: 10000, hz: 2093 }])).sounds.at(-1);
@@ -315,6 +371,9 @@ describe('scan flow against a real database', () => {
 
     it('keeps sounds as presets made of blocks, within limits, and keeps one in use', () =>
         checkSoundPresets(app.get(FeedbackService), app.get(EventsService)));
+
+    it('plays a random tune when the scanner starts, and offers random for any event, among the sounds marked as tune', () =>
+        checkRandomTunes(app.get(FeedbackService)));
 
     it('announces a newer version once at the scanner, with the chosen sound, not after a restart, a rollback or a first install', async () => {
         const path = join(folder, 'announced-version');

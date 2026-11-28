@@ -13,7 +13,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
-import { Sound, SoundBlock, SoundStep } from '@barcodescanner/shared';
+import { EventSound, NO_SOUND, RANDOM_TUNE, Sound, SoundBlock } from '@barcodescanner/shared';
 
 import { AppConfig } from '../../config/app.config';
 import { FeedbackSettingEntity, SoundEntity } from '../../data/entities';
@@ -23,7 +23,6 @@ import {
     FEEDBACK_EVENTS,
     FeedbackEvent,
     MAX_NAME_LENGTH,
-    NO_SOUND,
     cleanBlocks,
     soundProblem,
     toSteps
@@ -31,12 +30,12 @@ import {
 import { EventsService } from './events.service';
 
 export interface FeedbackSettings {
-    events: Array<{ event: FeedbackEvent; soundId: string; steps: Array<SoundStep> }>;
+    events: Array<EventSound & { event: FeedbackEvent }>;
     sounds: Array<Sound>;
 }
 
-function toSound({ id, name, blocks }: SoundEntity): Sound {
-    return { id, ...(name ? { name } : {}), blocks, steps: toSteps(blocks) };
+function toSound({ id, name, tune, blocks }: SoundEntity): Sound {
+    return { id, ...(name ? { name } : {}), tune, blocks, steps: toSteps(blocks) };
 }
 
 function checked(blocks: Array<SoundBlock>): Array<SoundBlock> {
@@ -108,9 +107,13 @@ export class FeedbackService implements OnApplicationBootstrap {
     public async getSettings(): Promise<FeedbackSettings> {
         const stored = new Map((await this.settings.find()).map((setting) => [setting.event, setting.soundId]));
         const sounds = (await this.sounds.find({ order: { createdAt: 'ASC', id: 'ASC' } })).map(toSound);
+        const tunes = sounds.filter(({ tune }) => tune).map(({ steps }) => steps);
 
         return {
             events: FEEDBACK_EVENTS.map((event) => {
+                if ((stored.get(event) ?? DEFAULT_SOUND_IDS[event]) === RANDOM_TUNE) {
+                    return { event, soundId: RANDOM_TUNE, steps: [], tunes };
+                }
                 const soundOf = (of?: FeedbackEvent): Sound | undefined =>
                     of && sounds.find(({ id }) => id === (stored.get(of) ?? DEFAULT_SOUND_IDS[of]));
                 const sound = soundOf(event) ?? (stored.has(event) ? undefined : soundOf(FALLBACK_EVENTS[event]));
@@ -122,7 +125,7 @@ export class FeedbackService implements OnApplicationBootstrap {
     }
 
     public async setSound(event: FeedbackEvent, soundId: string): Promise<FeedbackSettings> {
-        if (soundId !== NO_SOUND) {
+        if (soundId !== NO_SOUND && soundId !== RANDOM_TUNE) {
             await this.findSound(soundId);
         }
 
@@ -133,9 +136,9 @@ export class FeedbackService implements OnApplicationBootstrap {
         return this.getSettings();
     }
 
-    public async createSound(name: string, blocks: Array<SoundBlock>): Promise<FeedbackSettings> {
+    public async createSound(name: string, blocks: Array<SoundBlock>, tune = false): Promise<FeedbackSettings> {
         const id = randomUUID().slice(0, 8);
-        await this.sounds.insert({ id, name: cleanName(name), blocks: checked(blocks), createdAt: new Date() });
+        await this.sounds.insert({ id, name: cleanName(name), tune, blocks: checked(blocks), createdAt: new Date() });
         this.logger.log(`sound "${id}" created`);
 
         return this.getSettings();
@@ -144,11 +147,13 @@ export class FeedbackService implements OnApplicationBootstrap {
     public async changeSound(
         id: string,
         name: string | undefined,
-        blocks: Array<SoundBlock>
+        blocks: Array<SoundBlock>,
+        tune?: boolean
     ): Promise<FeedbackSettings> {
         await this.findSound(id);
         await this.sounds.update(id, {
             ...(name === undefined ? {} : { name: cleanName(name) }),
+            ...(tune === undefined ? {} : { tune }),
             blocks: checked(blocks)
         });
         this.logger.log(`sound "${id}" changed`);

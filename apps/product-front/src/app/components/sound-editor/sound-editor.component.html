@@ -2,15 +2,28 @@
     <h2 class="page-title">{{ (sound() ? 'sound.editTitle' : 'sound.newTitle') | translate }}</h2>
 
     <label class="field-label" for="sound-name">{{ 'sound.nameLabel' | translate }}</label>
-    <input
-        #nameField
-        id="sound-name"
-        class="field"
-        type="text"
-        [attr.maxlength]="maxNameLength"
-        [value]="name()"
-        (input)="name.set(nameField.value)"
-    />
+    <div class="flex items-center gap-2">
+        <input
+            #nameField
+            id="sound-name"
+            class="field min-w-0 grow"
+            type="text"
+            [attr.maxlength]="maxNameLength"
+            [value]="name()"
+            (input)="name.set(nameField.value)"
+        />
+        <button
+            type="button"
+            class="btn tune shrink-0"
+            [class.primary]="tune()"
+            [attr.aria-label]="'sound.tune' | translate"
+            [attr.aria-pressed]="tune()"
+            [title]="'sound.tune' | translate"
+            (click)="tune.set(!tune())"
+        >
+            <i class="material-symbols-outlined">music_note</i>
+        </button>
+    </div>
 
     <div class="mt-3 flex items-center justify-between gap-2">
         <span class="field-label m-0">{{ 'sound.blocks' | translate }}</span>

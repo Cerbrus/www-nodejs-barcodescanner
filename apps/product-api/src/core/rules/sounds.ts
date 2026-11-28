@@ -2,7 +2,9 @@ import {
     BLOCK_KINDS,
     BUZZ_RATE,
     MAX_SOUND_MILLISECONDS,
+    NO_SOUND,
     PITCHED_KINDS,
+    RANDOM_TUNE,
     SOUND_NOTES,
     SOUND_RATES,
     SoundBlock,
@@ -18,11 +20,11 @@ export const FEEDBACK_EVENTS = [
     'ignored',
     'held',
     'error',
-    'updated'
+    'updated',
+    'started'
 ] as const;
 export type FeedbackEvent = (typeof FEEDBACK_EVENTS)[number];
 
-export const NO_SOUND = 'none';
 export const MIN_BLOCK_MILLISECONDS = 10;
 export const MAX_BLOCKS = MAX_SOUND_MILLISECONDS / MIN_BLOCK_MILLISECONDS;
 export const MAX_NAME_LENGTH = 40;
@@ -37,7 +39,8 @@ export const DEFAULT_SOUND_IDS: Record<FeedbackEvent, string> = {
     ignored: NO_SOUND,
     held: 'fall',
     error: 'siren',
-    updated: 'fanfare'
+    updated: 'fanfare',
+    started: RANDOM_TUNE
 };
 
 export const FALLBACK_EVENTS: Partial<Record<FeedbackEvent, FeedbackEvent>> = {

@@ -23,6 +23,7 @@ import { StockedProducts1764400000000 } from './migrations/1764400000000-stocked
 import { SoundPitch1764500000000 } from './migrations/1764500000000-sound-pitch';
 import { BuzzPitch1764600000000 } from './migrations/1764600000000-buzz-pitch';
 import { ShaveAndAHaircut1764700000000 } from './migrations/1764700000000-shave-and-a-haircut';
+import { Tunes1764800000000 } from './migrations/1764800000000-tunes';
 import { SnakeNamingStrategy } from './snake-naming.strategy';
 
 export function databaseOptions(databasePath: string): TypeOrmModuleOptions {
@@ -52,7 +53,8 @@ export function databaseOptions(databasePath: string): TypeOrmModuleOptions {
             StockedProducts1764400000000,
             SoundPitch1764500000000,
             BuzzPitch1764600000000,
-            ShaveAndAHaircut1764700000000
+            ShaveAndAHaircut1764700000000,
+            Tunes1764800000000
         ],
         migrationsRun: true,
         synchronize: false,

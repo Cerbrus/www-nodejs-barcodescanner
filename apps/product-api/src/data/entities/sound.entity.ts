@@ -10,6 +10,9 @@ export class SoundEntity {
     @Column({ type: 'text', nullable: true })
     public name?: string | null;
 
+    @Column({ type: 'boolean', default: false })
+    public tune: boolean;
+
     @Column({ type: 'simple-json' })
     public blocks: Array<SoundBlock>;
 

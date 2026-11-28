@@ -68,4 +68,6 @@ Also learned: the pin was not safe from the agent of the version before, as step
 
 Notes in a row need silence between them on this buzzer: two G's with 40 ms between them sounded as one note. Staccato, half of each beat sound and half silence, came out best by ear ("staccato seems to work well for this buzzer"), and the preset "Shave and a haircut" (C7 G6 G6 A6 G6, rest, B6 C7 at 150 beats a minute) is written that way.
 
+Low notes are unclear on this buzzer too. Of nine tunes tried by ear ([0138](decisions/0138-random-tune-at-start.md)), the four with notes from C♯6 to G6 and notes of 60 to 80 ms sounded unclear; played higher, with the lowest notes near C7 and notes of at least 80 ms, all four were clear. The tunes that sat at C7 and above were clear at once.
+
 Open: the new starter sounds by ear, and the look of the editor on a phone.
