@@ -72,19 +72,19 @@ async function checkRandomTunes(feedback: FeedbackService): Promise<void> {
     assert.equal(started?.soundId, 'random');
     assert.deepEqual(started?.steps, []);
     assert.equal(started?.tunes?.length, tuneCount);
-    assert.equal(tuneCount, 30);
+    assert.equal(tuneCount, 29);
 
     await feedback.setSound('added', 'random');
     const added = (await feedback.getSettings()).events.find(({ event }) => event === 'added');
     assert.equal(added?.soundId, 'random');
-    assert.equal(added?.tunes?.length, 30);
+    assert.equal(added?.tunes?.length, 29);
     assert.equal((await feedback.getSettings()).events.find(({ event }) => event === 'needs_name')?.tunes, undefined);
 
     const made = (await feedback.createSound('Eigen deuntje', [{ kind: 'beep', ms: 100, hz: 2093 }], true)).sounds.at(
         -1
     );
     assert.equal(made?.tune, true);
-    assert.equal((await feedback.getSettings()).events.find(({ event }) => event === 'started')?.tunes?.length, 31);
+    assert.equal((await feedback.getSettings()).events.find(({ event }) => event === 'started')?.tunes?.length, 30);
     await feedback.deleteSound(made?.id as string);
     await feedback.setSound('added', 'chirp');
 }
@@ -135,7 +135,6 @@ async function checkSoundPresets(feedback: FeedbackService, events: EventsServic
             'jingleBells',
             'reveille',
             'taps',
-            'closeEncounters',
             'jaws',
             'missionImpossible',
             'pinkPanther',

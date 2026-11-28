@@ -27,6 +27,7 @@ import { ShaveAndAHaircut1764700000000 } from '../data/migrations/1764700000000-
 import { Tunes1764800000000 } from '../data/migrations/1764800000000-tunes';
 import { ShaveHigher1764900000000 } from '../data/migrations/1764900000000-shave-higher';
 import { TurkishMarch1765000000000 } from '../data/migrations/1765000000000-turkish-march';
+import { TuneReview1765100000000 } from '../data/migrations/1765100000000-tune-review';
 
 const folder = mkdtempSync(join(tmpdir(), 'barcodescanner-migrations-'));
 
@@ -318,6 +319,40 @@ describe('migrations', () => {
         await new TurkishMarch1765000000000().down(runner);
         assert.equal(await length(), 100);
         await runner.release();
+    });
+
+    it('rewrites the reviewed tunes unless the owner changed them, drops close encounters, and takes both back', async () => {
+        const length = async (id: string): Promise<number | undefined> => {
+            const rows = (await database.query(`SELECT "blocks" FROM "sound" WHERE "id" = ?`, [id])) as Array<{
+                blocks: string;
+            }>;
+
+            return rows.length
+                ? (JSON.parse(rows[0].blocks) as Array<{ ms: number }>).reduce((total, block) => total + block.ms, 0)
+                : undefined;
+        };
+        const runner = database.createQueryRunner();
+        await database.query(
+            `INSERT INTO "feedback_setting" ("event", "sound_id") VALUES ('updated', 'closeEncounters')`
+        );
+        await database.query(
+            `UPDATE "sound" SET "blocks" = '[{"kind":"beep","ms":100,"hz":2093}]' WHERE "id" = 'pinkPanther'`
+        );
+        await new TuneReview1765100000000().up(runner);
+
+        assert.equal(await length('taps'), 9500);
+        assert.equal(await length('reveille'), 8320);
+        assert.equal(await length('pinkPanther'), 100);
+        assert.equal(await length('closeEncounters'), undefined);
+        assert.deepEqual(await database.query(`SELECT "event" FROM "feedback_setting" WHERE "event" = 'updated'`), []);
+
+        await new TuneReview1765100000000().down(runner);
+        assert.equal(await length('taps'), 3520);
+        assert.equal(await length('closeEncounters'), 2380);
+
+        await new TuneReview1765100000000().up(runner);
+        await runner.release();
+        assert.equal(await length('closeEncounters'), undefined);
     });
 
     it('moves shave and a haircut up to E, unless the owner changed it, and back to C', async () => {
