@@ -72,4 +72,4 @@ Low notes are unclear on this buzzer too. Of nine tunes tried by ear ([0138](dec
 
 "Shave and a haircut" had the same problem in daily use: in C its middle notes (G6, A6) were barely heard. It moved up to E, lowest note B6, the same evening. The Turkish March was wrong from bar 3 on, written from memory; it was rewritten from the score on Wikipedia, with its whole first section of eight bars, the four-note runs connected and the grace notes played on the beat. On 2026-11-29 the owner reviewed the other tunes by ear; what changed is in [0138](decisions/0138-random-tune-at-start.md), and Close Encounters was dropped. A buzz at the end of a melody did not fit; a slow trill does.
 
-Open: the new starter sounds by ear, and the look of the editor on a phone.
+The new starter sounds by ear and the look of the editor on a phone were checked by the owner on 2026-11-29.
