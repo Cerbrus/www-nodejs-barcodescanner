@@ -28,6 +28,13 @@ export interface PlayPosition {
     ms: number;
 }
 
+const playThroughMuteSwitch = (): void => {
+    const session = (navigator as Partial<Record<'audioSession', { type: string }>>).audioSession;
+    if (session) {
+        session.type = 'playback';
+    }
+};
+
 const heardAt = (context: AudioContext): number =>
     context.currentTime - ((context as Partial<Pick<AudioContext, 'outputLatency'>>).outputLatency ?? 0);
 
@@ -70,6 +77,7 @@ export class SoundPlayerService {
     }
 
     private playHere(blocks: Array<SoundBlock>): void {
+        playThroughMuteSwitch();
         this.context ??= this.createContext();
         void this.context.resume();
         this.oscillator?.stop();

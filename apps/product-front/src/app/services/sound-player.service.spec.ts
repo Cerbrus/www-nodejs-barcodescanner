@@ -171,6 +171,21 @@ describe('SoundPlayerService', () => {
         });
     });
 
+    it('marks the audio as playback where the browser knows audio sessions, so a mute switch leaves it on', () => {
+        const session = { type: 'auto' };
+        Object.defineProperty(navigator, 'audioSession', { value: session, configurable: true });
+        try {
+            player().playSound(SOUND);
+            expect(session.type).toBe('auto');
+
+            player().useTarget('device');
+            player().playSound(SOUND);
+            expect(session.type).toBe('playback');
+        } finally {
+            Reflect.deleteProperty(navigator, 'audioSession');
+        }
+    });
+
     it('follows nothing when the sound plays on the scanner', () => {
         player().playSound(SOUND);
 
