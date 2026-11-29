@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { BrowserMultiFormatReader, IScannerControls } from '@zxing/browser';
+import { IScannerControls } from '@zxing/browser';
 import { BarcodeFormat, DecodeHintType } from '@zxing/library';
 import { catchError, of, switchMap, tap } from 'rxjs';
 
@@ -24,6 +24,7 @@ import { ScanOutcome } from '../../models';
 import { ApiService } from '../../services/api.service';
 import { ShoppingStore } from '../../services/shopping.store';
 import { ToastService } from '../../services/toast.service';
+import { TurningReader } from './turning-reader';
 
 const SAME_CODE_PAUSE_MILLISECONDS = 3000;
 const SCAN_INTERVAL_MILLISECONDS = 150;
@@ -130,7 +131,7 @@ export class ScanPage {
         }
 
         const hints = new Map<DecodeHintType, unknown>([[DecodeHintType.POSSIBLE_FORMATS, FORMATS]]);
-        const reader = new BrowserMultiFormatReader(hints, { delayBetweenScanAttempts: SCAN_INTERVAL_MILLISECONDS });
+        const reader = new TurningReader(hints, { delayBetweenScanAttempts: SCAN_INTERVAL_MILLISECONDS });
 
         this.state.set('starting');
 

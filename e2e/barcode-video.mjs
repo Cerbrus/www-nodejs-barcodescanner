@@ -64,6 +64,22 @@ export function writeBarcodeVideo(path, code) {
     writeVideo(path, luminance);
 }
 
+export function writeVerticalBarcodeVideo(path, code) {
+    const bars = modules(code);
+    const start = Math.round((HEIGHT - bars.length * MODULE_PIXELS) / 2);
+    const length = BAR_BOTTOM - BAR_TOP;
+    const left = Math.round((WIDTH - length) / 2);
+    const luminance = Buffer.alloc(WIDTH * HEIGHT, WHITE);
+
+    for (let y = start; y < start + bars.length * MODULE_PIXELS; y++) {
+        if (bars[Math.floor((y - start) / MODULE_PIXELS)] === '1') {
+            luminance.fill(BLACK, y * WIDTH + left, y * WIDTH + left + length);
+        }
+    }
+
+    writeVideo(path, luminance);
+}
+
 export function writeQrVideo(path, text) {
     const code = qrcode(0, 'M');
     code.addData(text, 'Byte');
