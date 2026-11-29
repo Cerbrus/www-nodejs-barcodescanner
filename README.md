@@ -52,7 +52,7 @@ yarn product-api:test                 # scan rules and session signing
 yarn product-api:test:integration     # services against a temporary SQLite file; login guard, data routes and the whole app over HTTP
 yarn product-front:test               # the web app's logic and components, without a browser
 yarn shared:test                      # the shared library: the recipe code and its ingredients
-yarn e2e                              # the built app in headless Chrome: scan, name, check off, offline, camera, recipe code
+yarn e2e                              # the built app in headless Chrome: scan, name, check off, offline, camera, recipe code, draft products
 yarn hardware-agent:test              # the hardware agent with a fake scanner, buzzer and API
 ```
 

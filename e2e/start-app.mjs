@@ -3,6 +3,8 @@ import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } fro
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { serveGemini } from './gemini-stand-in.mjs';
+
 const API_BUNDLE = 'dist/apps/product/main.js';
 const WEB_APP = 'dist/apps/product-front/browser';
 
@@ -24,6 +26,7 @@ writeFileSync(
     JSON.stringify(readdirSync(site).filter((file) => /\.(js|css)$/.test(file) && file !== 'sw.js'))
 );
 
+const geminiUrl = await serveGemini();
 const server = spawn(process.execPath, [API_BUNDLE], {
     stdio: 'inherit',
     env: {
@@ -33,7 +36,9 @@ const server = spawn(process.execPath, [API_BUNDLE], {
         DATABASE_PATH: join(folder, 'app.db'),
         CONNECTORS: 'none',
         GOOGLE_CLIENT_ID: '',
-        CSP_MODE: 'report'
+        CSP_MODE: 'report',
+        GEMINI_API_KEY: 'e2e',
+        GEMINI_API_URL: geminiUrl
     }
 });
 

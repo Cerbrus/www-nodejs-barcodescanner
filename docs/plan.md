@@ -11,7 +11,7 @@ In daily-use shape and running on the Pi:
 - Installable on the phone, Dutch and English, light and dark, push notifications for unknown handheld scans, shopping without a connection.
 - Login with Google for an allowlist, with one owner account for the system parts. A buzzer at the scanner, with sounds built from blocks and one for a new version.
 - Feedback from inside the app; the owner sends it to GitHub, where an agent implements it in a pull request; the owner's approval lands it through the release train, several at once as one version. A "What's new" page built from the releases.
-- Tests: API rules and routes, the web app, 16 browser tests, the hardware agent, Prettier; all run before any image is published. Rollback by image tag was tested on 2026-11-15 and again on 2026-11-16, after the updater that skipped rollbacks was repaired.
+- Tests: API rules and routes, the web app, 27 browser tests, the hardware agent, Prettier; all run before any image is published. Rollback by image tag was tested on 2026-11-15 and again on 2026-11-16, after the updater that skipped rollbacks was repaired.
 - Packages: Node 26, Nx 24, Angular 22, TypeScript 6, NestJS 12, TypeORM 1, Tailwind 4, ngx-translate 18, ESLint 10. A content security policy in report-only mode.
 
 ## What comes next
@@ -135,3 +135,4 @@ Every entry carries the date and time it was reached, local time. The plans, rep
 | Restore on a second machine: the newest backup loaded on a desktop matched every live row count and its 20 recipe pictures                                                                                                                                                                    | 2026-11-29 19:20 |                               |
 | A content security policy report from a real browser: a blocked request in Chrome on the live site reached the system log through the reverse proxy within a second                                                                                                                           | 2026-11-29 19:22 |                               |
 | "Never tested" gone through with the owner: barcode search, themes, icon buttons, desktop push, the remark stages, recipe codes on the phone and the handheld, the release train, changes requested and the faster train all seen working                                                     | 2026-11-29 19:25 |                               |
+| A browser test reaches draft products, with a stand-in for Gemini                                                                                                                                                                                                                             | 2026-11-29 19:31 |                               |
