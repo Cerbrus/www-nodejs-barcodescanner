@@ -164,6 +164,9 @@ describe('ShellComponent', () => {
     it('announces a recipe from the handheld scanner by its name, and says so when a product was unknown', () => {
         open();
         events.emit('scan', { source: 'handheld', result: 'recipe', title: 'Pannenkoeken', added: 3, unknown: [] });
+        fixture.detectChanges();
+        expect(texts(page, '.toast.ok .grow')).toEqual(['recipe.added']);
+
         events.emit('scan', {
             source: 'handheld',
             result: 'recipe_partial',
@@ -173,8 +176,8 @@ describe('ShellComponent', () => {
         });
         fixture.detectChanges();
 
-        expect(texts(page, '.toast.ok .grow')).toEqual(['recipe.added']);
-        expect(texts(page, '.toast.attention .grow')).toEqual(['recipe.addedPartly']);
+        expect(texts(page, '.toast .grow')).toEqual(['recipe.addedPartly']);
+        expect(page.querySelector('.toast.attention')).not.toBeNull();
     });
 
     it('announces an unknown handheld scan with a way to the inbox', () => {
@@ -344,16 +347,20 @@ describe('ShellComponent', () => {
         expect(page.querySelector('main')?.classList.contains('refreshing')).toBe(false);
     });
 
-    it('shows at most three messages and lets each go after five seconds', () => {
+    it('shows one message at a time, a new one in place of the last, and lets it go after five seconds', () => {
         open();
         const toasts = TestBed.inject(ToastService);
-        for (const text of ['a', 'b', 'c', 'd']) {
-            toasts.show({ kind: 'ok', text });
-        }
+        toasts.show({ kind: 'ok', text: 'a' });
+        vi.advanceTimersByTime(3000);
+        toasts.show({ kind: 'ok', text: 'b' });
         fixture.detectChanges();
-        expect(texts(page, '.toast .grow')).toEqual(['b', 'c', 'd']);
+        expect(texts(page, '.toast .grow')).toEqual(['b']);
 
-        vi.advanceTimersByTime(5000);
+        vi.advanceTimersByTime(2000);
+        fixture.detectChanges();
+        expect(texts(page, '.toast .grow')).toEqual(['b']);
+
+        vi.advanceTimersByTime(3000);
         fixture.detectChanges();
 
         expect(page.querySelector('.toast')).toBeNull();

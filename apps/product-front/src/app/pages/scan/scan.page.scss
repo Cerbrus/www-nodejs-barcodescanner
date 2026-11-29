@@ -83,8 +83,7 @@
 }
 
 .list {
-    flex: 0 1 auto;
-    max-height: 60%;
+    flex: 0 0 60%;
     padding: 0 12px 20px;
     overflow-y: auto;
     overscroll-behavior: contain;

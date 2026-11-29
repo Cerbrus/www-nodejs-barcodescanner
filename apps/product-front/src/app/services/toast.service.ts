@@ -26,7 +26,7 @@ export class ToastService {
     public show(toast: Omit<Toast, 'id'>): void {
         const id = this.nextId++;
         this.shown = [...this.shown, toast.text].slice(-REMEMBERED);
-        this.toasts.update((toasts) => [...toasts.slice(-2), { ...toast, id }]);
+        this.toasts.set([{ ...toast, id }]);
         setTimeout(() => this.dismiss(id), VISIBLE_MILLISECONDS);
     }
 

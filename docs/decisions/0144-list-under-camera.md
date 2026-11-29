@@ -1,6 +1,6 @@
 # 0144. The list shows under the camera while collecting
 
-- Status: accepted
+- Status: superseded by [0145](0145-fixed-list-one-message.md)
 - Date: 2026-11-29
 - Decided by: the owner (an idea told on 2026-11-28; build asked for on 2026-11-29)
 

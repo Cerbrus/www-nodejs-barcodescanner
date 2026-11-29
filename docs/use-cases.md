@@ -32,7 +32,7 @@ A code that is not a product barcode, such as a QR code with a web address, adds
 ### UC-3 Scan with the phone camera
 
 1. The user opens the scan page on the phone. The camera stays open; a code can also be typed: the field for it is folded away at the bottom, and a small handle in the middle above it slides it open and folds it away again (no motion when the device asks for reduced motion).
-2. A known barcode is added at once (same rules as UC-1), with a toast and an undo button. The barcode may be held level or upright.
+2. A known barcode is added at once (same rules as UC-1), with a toast and an undo button. One toast shows at a time: the next one takes its place. The barcode may be held level or upright.
 3. An unknown barcode pauses the camera and opens the naming prompt (UC-5). After naming, the item is added, unless the cart in the prompt is off, and scanning resumes.
 
 ### UC-23 Collect products while shopping
@@ -40,7 +40,7 @@ A code that is not a product barcode, such as a QR code with a web address, adds
 1. In the shop the user turns on the toggle on the scan page. It stays on while the app is open and is off when the app starts.
 2. A scan with the phone of a product that is _to buy_ moves it to _recent_, whatever its quantity. A toast offers undo. A product that is not on the list, or is already recent, is left alone and the toast says so; nothing is added.
 3. An unknown barcode opens the naming prompt as usual. It offers the products on the list to pick from, or the search to pick or create another product. The product picked is collected if it is on the list; a product that is not on the list stays off it, and only the barcode learns its product.
-4. While the toggle is on, the products to buy show below the camera, grouped by section. The list takes the room it needs, at most 60% of the page, and scrolls past that; the camera picture shrinks to the rest. A tap on a product checks it off with an undo, as on the list page. Turning the toggle off takes the list away.
+4. While the toggle is on, the products to buy show below the camera, grouped by section. The list takes 60% of the page however many products it holds, and scrolls past that; the camera picture keeps the rest ([0145](decisions/0145-fixed-list-one-message.md)). A tap on a product checks it off with an undo, as on the list page. Turning the toggle off takes the list away.
 5. The handheld scanner does not follow the toggle: it always adds.
 
 A barcode scanned with the toggle on but named later, from the inbox, is still collected, not added.
