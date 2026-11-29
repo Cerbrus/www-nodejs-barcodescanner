@@ -12,13 +12,13 @@ export interface NamingChoices {
 export const NAMING_SCHEMA = {
     type: 'object',
     properties: {
-        productId: { type: 'integer' },
         newName: { type: 'string' },
+        productId: { type: 'integer' },
         note: { type: 'string' },
         sectionId: { type: 'string' },
         icon: { type: 'string' }
     },
-    required: ['productId', 'newName', 'note', 'sectionId', 'icon']
+    required: ['newName', 'productId', 'note', 'sectionId', 'icon']
 };
 
 const table = (rows: Array<Array<number | string | undefined>>): string =>
@@ -34,11 +34,11 @@ ${table(shops.map(({ title, brand, category }) => [title, brand, category]))}
 </shops>
 
 YOUR ANSWER
-- productId: the id of the product from PRODUCTS that a shopper would put on the list for this item. Products have generic names without brand or amount: "AH Halfvolle melk 1,5 L" is "Melk", "Page Toiletpapier 3-laags" is "Toiletpapier". Pick the most specific product that fits: "Jonge kaas" when that exists, otherwise "Kaas". A product that is merely similar or related does not fit. 0 when no product fits, or when the shops say nothing.
-- newName: when productId is 0: the generic Dutch name a shopper would write on a list for this item, as if PRODUCTS did not exist. No brand, no amount, starting with a capital, as short as the products in PRODUCTS. "" when productId is not 0, or when the shops say nothing.
-- note: the variant that tells this item apart from others of the same product, starting with a capital: "Halfvol", "Volkoren", "Crunchy". No brand, no amount, and no words that are already in the product's name. "" when there is none.
+- newName: first, from the shops alone, as if PRODUCTS did not exist: the generic Dutch name a shopper would write on a list for this item. No brand, no amount, no variant, starting with a capital: "AH Halfvolle melk 1,5 L" is "Melk", "Page Toiletpapier 3-laags" is "Toiletpapier", "AH Krentenbollen" is "Krentenbollen". "" when the shops say nothing.
+- productId: then the id of the product from PRODUCTS whose name means the same as newName: the same word in another spelling, singular or plural, or a synonym, as "Ui" for "Uien" or "Toiletpapier" for "Toiletrol". A product with a broader or another name does not fit, even when newName is a kind of it: "Krentenbollen" are not "Brood", "Snoeptomaten" are not "Tomaten", "Spruiten" are not "Kool". 0 when no product means the same.
+- note: the variant that tells this item apart from others of the same product, starting with a capital: a taste, a type or a kind, such as "Halfvol", "Volkoren", "Crunchy". No brand, no amount, no words that are already in the product's name, no words that only praise or describe the product ("Vers", "Extra romig", "Ambachtelijk") and nothing the name already means. "" when there is none, which is the case for most items.
 - sectionId: when productId is 0: the id from SECTIONS where a supermarket keeps newName. "" otherwise.
-- icon: when productId is 0: the name from ICONS that pictures newName best, or "" when none does. "" otherwise.
+- icon: when productId is 0: the name from ICONS that pictures newName most precisely, "carrots" rather than "vegetables" for wortels, or "" when none does. "" otherwise.
 
 PRODUCTS (id, name, section)
 ${table(products.map(({ id, name, sectionId }) => [id, name, sectionId]))}

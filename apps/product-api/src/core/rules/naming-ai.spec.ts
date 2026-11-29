@@ -44,7 +44,7 @@ describe('naming by the AI service', () => {
         assert.match(prompt, /SECTIONS \(id, name\)\nzuivel\tZuivel\nhuishouden\tHuishouden\n/);
         assert.match(prompt, /ICONS\nmilk, toilet-paper$/);
         assert.doesNotMatch(prompt, /example\.com/);
-        assert.deepEqual(NAMING_SCHEMA.required, ['productId', 'newName', 'note', 'sectionId', 'icon']);
+        assert.deepEqual(NAMING_SCHEMA.required, ['newName', 'productId', 'note', 'sectionId', 'icon']);
     });
 
     it('takes an existing product with its variant, whatever name it gives besides', () => {
