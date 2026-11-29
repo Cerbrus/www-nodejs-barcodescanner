@@ -42,6 +42,7 @@ export interface SoundNote {
 }
 
 export const MAX_SOUND_MILLISECONDS = 10000;
+export const MAX_SOUND_NAME_LENGTH = 40;
 export const SOUND_RATES = { trill: { min: 4, max: 40, step: 1 } };
 export const BUZZ_RATE = 60;
 

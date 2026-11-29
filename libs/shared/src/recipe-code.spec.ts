@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { isRecipeCode, readRecipeCode, writeRecipeCode } from './recipe-code';
+import { RECIPE_CODE_PATTERN, isRecipeCode, readRecipeCode, writeRecipeCode } from './recipe-code';
 import { DEFAULT_RECIPE_CATEGORY, RECIPE_CATEGORIES, cleanIngredients, recipeCategoryOf } from './recipes';
 
 const PRINTABLE_ASCII = /^[\x20-\x7e]*$/;
@@ -79,6 +79,20 @@ describe('the recipe code', () => {
         assert.equal(isRecipeCode('R1;Pasta;45'), true);
         assert.equal(isRecipeCode('8710400335481'), false);
         assert.equal(isRecipeCode('R2;Pasta;45'), false);
+    });
+
+    it('fits the pattern the API checks a scanned code against', () => {
+        const code = writeRecipeCode({
+            name: 'Crème brûlée 🍮',
+            ingredients: [{ catalogItemId: 1, quantity: 3, note: 'één; twee' }]
+        });
+
+        assert.match(code, RECIPE_CODE_PATTERN);
+        assert.match(`R1;${'a'.repeat(2000)}`, RECIPE_CODE_PATTERN);
+        assert.doesNotMatch(`R1;${'a'.repeat(2001)}`, RECIPE_CODE_PATTERN);
+        assert.doesNotMatch('R1;Pasta\n;45', RECIPE_CODE_PATTERN);
+        assert.doesNotMatch('8710400335481', RECIPE_CODE_PATTERN);
+        assert.doesNotMatch('r1;Pasta;45', RECIPE_CODE_PATTERN);
     });
 });
 

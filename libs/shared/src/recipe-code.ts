@@ -4,6 +4,8 @@ const MARKER = 'R1';
 const SEPARATOR = ';';
 const INGREDIENT = /^([1-9]\d{0,8})(?:\*([1-9]\d{0,2}))?(?::(.*))?$/s;
 
+export const RECIPE_CODE_PATTERN = /^R\d;[\x20-\x7e]{0,2000}$/;
+
 function escapeText(text: string): string {
     return text
         .replace(/[\uD800-\uDFFF]/gu, '')

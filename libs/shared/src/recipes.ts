@@ -1,3 +1,5 @@
+import { cleanNote } from './list';
+
 export interface RecipeIngredient {
     catalogItemId: number;
     quantity: number;
@@ -49,7 +51,7 @@ const TEXT_JOINT = '; ';
 export function cleanIngredients(ingredients: Array<RecipeIngredient>): Array<RecipeIngredient> {
     const merged = new Map<string, RecipeIngredient>();
     for (const { catalogItemId, quantity, note, text } of ingredients) {
-        const variant = { catalogItemId, note: note.trim() };
+        const variant = { catalogItemId, note: cleanNote(note) };
         const key = `${variant.catalogItemId}:${variant.note}`;
         const earlier = merged.get(key);
         const texts = [earlier?.text, text?.trim()]

@@ -1,6 +1,8 @@
 export const REMARK_KINDS = ['wish', 'bug', 'note'] as const;
 export type RemarkKind = (typeof REMARK_KINDS)[number];
 
+export const MAX_REMARK_TEXT_LENGTH = 2000;
+
 export interface RemarkTarget {
     component?: string;
     label?: string;
