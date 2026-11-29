@@ -66,6 +66,11 @@ export class NamingPromptComponent {
         () => this.suggestions().find((suggestion) => suggestion.sectionId)?.sectionId
     );
 
+    protected readonly newItemProposal = computed(() => {
+        const proposal = this.barcode()?.proposal;
+        return proposal && !proposal.catalogItemId && proposal.name === this.newName() ? proposal : undefined;
+    });
+
     private readonly api = inject(ApiService);
     private readonly events = inject(EventsService);
 

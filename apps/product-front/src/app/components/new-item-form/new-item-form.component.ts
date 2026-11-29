@@ -113,7 +113,8 @@ const SECTION_KEYWORDS: Record<string, Array<string>> = {
 export class NewItemFormComponent {
     public readonly initialName = input.required<string>();
     public readonly hint = input('');
-    public readonly shopSectionId = input<string>();
+    public readonly preferredSectionId = input<string>();
+    public readonly initialIcon = input<string>();
     public readonly submitLabel = input.required<string>();
     public readonly submitIcon = input<IconName>('add');
 
@@ -123,7 +124,7 @@ export class NewItemFormComponent {
     protected readonly store = inject(ShoppingStore);
     protected readonly name = linkedSignal(() => this.initialName());
     protected readonly sectionId = linkedSignal(() => this.guessedSectionId() ?? this.store.sections()[0]?.id ?? '');
-    protected readonly icon = signal('');
+    protected readonly icon = linkedSignal(() => this.initialIcon() ?? '');
     protected readonly emoji = signal('');
     protected readonly pickingIcon = signal(false);
     protected readonly busy = signal(false);
@@ -135,9 +136,9 @@ export class NewItemFormComponent {
     }));
 
     private readonly guessedSectionId = computed(() => {
-        const shopSectionId = this.shopSectionId();
-        if (shopSectionId && this.store.sections().some((section) => section.id === shopSectionId)) {
-            return shopSectionId;
+        const preferredSectionId = this.preferredSectionId();
+        if (preferredSectionId && this.store.sections().some((section) => section.id === preferredSectionId)) {
+            return preferredSectionId;
         }
 
         const text = `${this.hint()} ${this.initialName()}`.toLowerCase();

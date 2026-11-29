@@ -27,6 +27,7 @@ import { Tunes1764800000000 } from './migrations/1764800000000-tunes';
 import { ShaveHigher1764900000000 } from './migrations/1764900000000-shave-higher';
 import { TurkishMarch1765000000000 } from './migrations/1765000000000-turkish-march';
 import { TuneReview1765100000000 } from './migrations/1765100000000-tune-review';
+import { BarcodeProposal1765200000000 } from './migrations/1765200000000-barcode-proposal';
 import { SnakeNamingStrategy } from './snake-naming.strategy';
 
 export function databaseOptions(databasePath: string): TypeOrmModuleOptions {
@@ -60,7 +61,8 @@ export function databaseOptions(databasePath: string): TypeOrmModuleOptions {
             Tunes1764800000000,
             ShaveHigher1764900000000,
             TurkishMarch1765000000000,
-            TuneReview1765100000000
+            TuneReview1765100000000,
+            BarcodeProposal1765200000000
         ],
         migrationsRun: true,
         synchronize: false,

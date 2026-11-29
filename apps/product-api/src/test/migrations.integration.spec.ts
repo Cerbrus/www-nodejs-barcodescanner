@@ -28,6 +28,7 @@ import { Tunes1764800000000 } from '../data/migrations/1764800000000-tunes';
 import { ShaveHigher1764900000000 } from '../data/migrations/1764900000000-shave-higher';
 import { TurkishMarch1765000000000 } from '../data/migrations/1765000000000-turkish-march';
 import { TuneReview1765100000000 } from '../data/migrations/1765100000000-tune-review';
+import { BarcodeProposal1765200000000 } from '../data/migrations/1765200000000-barcode-proposal';
 
 const folder = mkdtempSync(join(tmpdir(), 'barcodescanner-migrations-'));
 
@@ -469,6 +470,24 @@ describe('migrations', () => {
         await runner.release();
 
         assert.deepEqual(await database.query('SELECT DISTINCT "stocked" FROM "catalog_item"'), [{ stocked: 0 }]);
+    });
+
+    it('keeps no proposal with a barcode, and takes the column away again', async () => {
+        const columns = async (): Promise<Array<string>> =>
+            ((await database.query('PRAGMA table_info("barcode")')) as Array<{ name: string }>).map(({ name }) => name);
+        await database.query(`INSERT INTO "barcode" ("code", "scan_count") VALUES ('8712345678906', 1)`);
+        const runner = database.createQueryRunner();
+        await new BarcodeProposal1765200000000().down(runner);
+
+        assert.ok(!(await columns()).includes('proposal'));
+
+        await new BarcodeProposal1765200000000().up(runner);
+        await runner.release();
+
+        assert.deepEqual(await database.query('SELECT "code", "proposal" FROM "barcode"'), [
+            { code: '8712345678906', proposal: null }
+        ]);
+        await database.query('DELETE FROM "barcode"');
     });
 
     it('gives every recipe an empty picture and picture source, and takes both columns away again', async () => {

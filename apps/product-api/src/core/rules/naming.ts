@@ -1,3 +1,5 @@
+import { NameProposal } from '@barcodescanner/shared';
+
 export interface NamedProduct {
     id: number;
     name: string;
@@ -6,12 +8,6 @@ export interface NamedProduct {
 export interface ShopTitle {
     title: string;
     brand?: string;
-}
-
-export interface NameProposal {
-    catalogItemId?: number;
-    name: string;
-    note: string;
 }
 
 interface Match {

@@ -20,6 +20,7 @@ import { CatalogService } from './catalog.service';
 import { ConnectorService } from './connector.service';
 import { EventsService } from './events.service';
 import { ListService, cleanNote } from './list.service';
+import { NamingService } from './naming.service';
 import { PushService } from './push.service';
 import { RecipeService } from './recipe.service';
 
@@ -75,7 +76,8 @@ export class ScanService {
         private readonly connectors: ConnectorService,
         private readonly events: EventsService,
         private readonly push: PushService,
-        private readonly recipes: RecipeService
+        private readonly recipes: RecipeService,
+        private readonly naming: NamingService
     ) {}
 
     public async register(
@@ -225,9 +227,12 @@ export class ScanService {
 
     public async repeatLookup(code: string): Promise<BarcodeEntity> {
         const barcode = await this.barcodes.get(code);
-        await this.fetchSuggestions(code, barcode.suggestions);
+        const suggestions = await this.fetchSuggestions(code, barcode.suggestions);
+        if (!barcode.catalogItemId) {
+            await this.naming.askModel(code, suggestions ?? []);
+        }
 
-        return this.barcodes.get(code);
+        return this.naming.getWithProposal(code);
     }
 
     public async lastScanAt(source: ScanSource): Promise<Date | undefined> {
@@ -419,8 +424,23 @@ export class ScanService {
 
     private async followUpUnknown(code: string, source: ScanSource, known?: Array<ProductSuggestion>): Promise<void> {
         const suggestions = known ?? (await this.fetchSuggestions(code));
+        if (!known) {
+            await this.naming.askModel(code, suggestions ?? []);
+        }
         if (source === 'handheld') {
-            await this.push.notifyUnknownBarcode(code, suggestions?.[0]?.title);
+            await this.push.notifyUnknownBarcode(code, (await this.proposedName(code)) ?? suggestions?.[0]?.title);
+        }
+    }
+
+    private async proposedName(code: string): Promise<string | undefined> {
+        try {
+            const { proposal } = await this.naming.getWithProposal(code);
+
+            return proposal && (proposal.note ? `${proposal.name}, ${proposal.note}` : proposal.name);
+        } catch (error) {
+            this.logger.warn(`Proposing a name for ${code} failed: ${error}`);
+
+            return undefined;
         }
     }
 

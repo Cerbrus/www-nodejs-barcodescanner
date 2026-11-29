@@ -23,19 +23,30 @@ export const IMPORTED_RECIPE = {
     ]
 };
 
+export const PROPOSED_PRODUCT = {
+    productId: 0,
+    newName: 'Kokoswater',
+    note: 'Ongezoet',
+    sectionId: 'dranken',
+    icon: 'water'
+};
+
+const answerTo = (body) =>
+    JSON.parse(body).response_format?.schema?.properties?.productId ? PROPOSED_PRODUCT : IMPORTED_RECIPE;
+
 export async function serveGemini() {
     const server = createServer((request, response) => {
-        request.resume();
+        const chunks = [];
+        request.on('data', (chunk) => chunks.push(chunk));
         request.on('end', () => {
             if (request.method !== 'POST' || request.url !== '/interactions') {
                 response.writeHead(404).end();
                 return;
             }
+            const answer = answerTo(Buffer.concat(chunks).toString());
             response.writeHead(200, { 'Content-Type': 'application/json' }).end(
                 JSON.stringify({
-                    steps: [
-                        { type: 'model_output', content: [{ type: 'text', text: JSON.stringify(IMPORTED_RECIPE) }] }
-                    ]
+                    steps: [{ type: 'model_output', content: [{ type: 'text', text: JSON.stringify(answer) }] }]
                 })
             );
         });

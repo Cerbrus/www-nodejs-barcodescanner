@@ -1,5 +1,6 @@
 export * from './barcode-candidates';
 export * from './list';
+export * from './name-proposal';
 export * from './product-suggestion';
 export * from './recipe-code';
 export * from './recipes';

@@ -27,6 +27,7 @@ import { AppConfig } from '../config/app.config';
 import { AppConfigModule } from '../config/config.module';
 import { ProductConnector } from '../core/connectors/connector.model';
 import { CoreModule } from '../core/core.module';
+import { NAMING_SCHEMA } from '../core/rules/naming-ai';
 import { DEBOUNCE_MILLISECONDS } from '../core/rules/scan-rules';
 import { BarcodeService } from '../core/services/barcode.service';
 import { CatalogService } from '../core/services/catalog.service';
@@ -36,6 +37,7 @@ import { FeedbackService } from '../core/services/feedback.service';
 import { Answer, GeminiService, Question } from '../core/services/gemini.service';
 import { ListService } from '../core/services/list.service';
 import { NamingService } from '../core/services/naming.service';
+import { PushService } from '../core/services/push.service';
 import { RecipeImportService } from '../core/services/recipe-import.service';
 import { RecipePageService } from '../core/services/recipe-page.service';
 import { RecipePictureService } from '../core/services/recipe-picture.service';
@@ -468,6 +470,71 @@ describe('scan flow against a real database', () => {
 
         connectors.connectors = [];
         await scans.discardBarcode('8712345678906');
+    });
+
+    it('names an unknown barcode as the AI service proposes, keeps that with the barcode, and falls back to the rules', async () => {
+        const code = '8712345678951';
+        const connectors = app.get(ConnectorService) as unknown as { connectors: Array<ProductConnector> };
+        const shop = { connectorId: 'ah', title: 'AH Halfvolle melk 1,5 L', brand: 'AH', category: 'Zuivel, eieren' };
+        connectors.connectors = [{ id: 'ah', lookup: (): Promise<ProductSuggestion> => Promise.resolve(shop) }];
+        const gemini = app.get(GeminiService);
+        const push = app.get(PushService);
+        const naming = app.get(NamingService);
+        const [ask, notify] = [gemini.ask, push.notifyUnknownBarcode];
+        const asked: Array<Question> = [];
+        const pushed: Array<[string, string | undefined]> = [];
+        let answer: unknown = { productId: milkId, newName: '', note: 'Halfvol', sectionId: '', icon: '' };
+        Object.defineProperty(gemini, 'enabled', { value: true, configurable: true });
+        gemini.ask = (question: Question): Promise<Answer> => {
+            asked.push(question);
+
+            return answer instanceof Error
+                ? Promise.reject(answer)
+                : Promise.resolve({ value: answer, linkRead: false });
+        };
+        push.notifyUnknownBarcode = (scanned: string, title?: string): Promise<void> => {
+            pushed.push([scanned, title]);
+
+            return Promise.resolve();
+        };
+        const draft = await catalog.createItem({ name: 'Conceptmelk', sectionId: 'zuivel', draft: true });
+
+        await scans.register(code, 'handheld');
+        await wait(100);
+        assert.deepEqual([asked.length, asked[0].schema, asked[0].readLinks], [1, NAMING_SCHEMA, false]);
+        assert.match(asked[0].input, /<shops>\nAH Halfvolle melk 1,5 L\tAH\tZuivel, eieren\n<\/shops>/);
+        assert.ok(asked[0].input.includes(`\n${milkId}\tMelk\tzuivel\n`));
+        assert.ok(!asked[0].input.includes('Conceptmelk'));
+        const proposed = { catalogItemId: milkId, name: 'Melk', note: 'Halfvol' };
+        assert.deepEqual((await barcodes.get(code)).proposal, proposed);
+        assert.deepEqual((await naming.getWithProposal(code)).proposal, proposed);
+        assert.deepEqual(pushed, [[code, 'Melk, Halfvol']]);
+
+        answer = { productId: 0, newName: 'karnemelkdrank', note: '', sectionId: 'zuivel', icon: 'milk' };
+        assert.deepEqual((await scans.repeatLookup(code)).proposal, {
+            name: 'Karnemelkdrank',
+            note: '',
+            sectionId: 'zuivel',
+            icon: 'milk'
+        });
+
+        const byRules = { catalogItemId: milkId, name: 'Melk', note: 'Halfvolle' };
+        answer = { productId: draft.id, newName: '', note: 'Halfvol', sectionId: '', icon: '' };
+        assert.deepEqual((await scans.repeatLookup(code)).proposal, byRules);
+        assert.equal((await barcodes.get(code)).proposal, null);
+
+        answer = new Error('timeout');
+        assert.deepEqual((await scans.repeatLookup(code)).proposal, byRules);
+
+        Reflect.deleteProperty(gemini, 'enabled');
+        await scans.repeatLookup(code);
+        assert.equal(asked.length, 4);
+
+        Object.assign(gemini, { ask });
+        Object.assign(push, { notifyUnknownBarcode: notify });
+        connectors.connectors = [];
+        await scans.discardBarcode(code);
+        await catalog.deleteItem(draft.id);
     });
 
     it('scans a barcode that carries a variant onto the entry with that note, and undoes it there', async () => {

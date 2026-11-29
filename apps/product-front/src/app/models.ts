@@ -2,6 +2,7 @@ import {
     EventSound,
     IssueProgress,
     ListState,
+    NameProposal,
     ProductSuggestion,
     RecipeCategory,
     RecipeIngredient,
@@ -35,12 +36,6 @@ export interface CatalogItem {
     recipeCount?: number;
     section?: Section;
     barcodes?: Array<Barcode>;
-}
-
-export interface NameProposal {
-    catalogItemId?: number;
-    name: string;
-    note: string;
 }
 
 export interface Barcode {

@@ -15,11 +15,11 @@ describe('NewItemFormComponent', () => {
     const created: Array<string> = [];
     let cancelled = 0;
 
-    const open = async (name: string, hint = '', shopSectionId?: string): Promise<void> => {
+    const open = async (name: string, hint = '', preferredSectionId?: string): Promise<void> => {
         fixture = TestBed.createComponent(NewItemFormComponent);
         fixture.componentRef.setInput('initialName', name);
         fixture.componentRef.setInput('hint', hint);
-        fixture.componentRef.setInput('shopSectionId', shopSectionId);
+        fixture.componentRef.setInput('preferredSectionId', preferredSectionId);
         fixture.componentRef.setInput('submitLabel', 'Aanmaken');
         fixture.componentInstance.created.subscribe((made) => created.push(made.name));
         fixture.componentInstance.cancelled.subscribe(() => cancelled++);
@@ -58,13 +58,13 @@ describe('NewItemFormComponent', () => {
         expect(section()).toBe('dranken');
     });
 
-    it('prefers the section that came from the shop category over the guess', async () => {
+    it('prefers the given section over the guess', async () => {
         await open('Volle melk', 'Frisdrank', 'dranken');
 
         expect(section()).toBe('dranken');
     });
 
-    it('guesses when the shop section does not exist here', async () => {
+    it('guesses when the given section does not exist here', async () => {
         await open('Volle melk', '', 'verdwenen');
 
         expect(section()).toBe('zuivel');
@@ -103,6 +103,18 @@ describe('NewItemFormComponent', () => {
 
         expect(page.querySelector('app-icon-picker')).toBeNull();
         expect(store.createItem).toHaveBeenCalledWith(expect.objectContaining({ icon: 'milk' }));
+    });
+
+    it('starts with a given icon', async () => {
+        fixture = TestBed.createComponent(NewItemFormComponent);
+        fixture.componentRef.setInput('initialName', 'Frisdrank');
+        fixture.componentRef.setInput('initialIcon', 'soda');
+        fixture.componentRef.setInput('submitLabel', 'Aanmaken');
+        page = fixture.nativeElement as HTMLElement;
+        fixture.detectChanges();
+        submit().click();
+
+        expect(store.createItem).toHaveBeenCalledWith(expect.objectContaining({ name: 'Frisdrank', icon: 'soda' }));
     });
 
     it('cannot create without a name, or twice while the first is under way', async () => {

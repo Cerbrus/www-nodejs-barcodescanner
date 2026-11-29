@@ -1,6 +1,6 @@
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryColumn } from 'typeorm';
 
-import { ProductSuggestion } from '@barcodescanner/shared';
+import { NameProposal, ProductSuggestion } from '@barcodescanner/shared';
 
 import { CatalogItemEntity } from './catalog-item.entity';
 
@@ -24,6 +24,9 @@ export class BarcodeEntity {
 
     @Column({ type: 'simple-json', nullable: true })
     public lookupFailed?: Array<string>;
+
+    @Column({ type: 'simple-json', nullable: true })
+    public proposal?: NameProposal | null;
 
     @Column({ type: 'integer', default: 0 })
     public scanCount: number;

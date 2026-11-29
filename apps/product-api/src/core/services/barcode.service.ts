@@ -2,7 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, In, IsNull, Repository } from 'typeorm';
 
-import { ProductSuggestion } from '@barcodescanner/shared';
+import { NameProposal, ProductSuggestion } from '@barcodescanner/shared';
 
 import { BarcodeEntity } from '../../data/entities';
 import { EventsService } from './events.service';
@@ -78,6 +78,11 @@ export class BarcodeService {
     ): Promise<void> {
         await this.barcodes.update({ code }, { suggestions, lookupFailed: failed });
         this.events.emit('barcode', { code, suggestions: suggestions.length, failed: failed.length });
+    }
+
+    public async storeProposal(code: string, proposal?: NameProposal): Promise<void> {
+        await this.barcodes.update({ code }, { proposal: proposal ?? null });
+        this.events.emit('barcode', { code, proposal: proposal?.name ?? null });
     }
 
     private in(manager?: EntityManager): Repository<BarcodeEntity> {

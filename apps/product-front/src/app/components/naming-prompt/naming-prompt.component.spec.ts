@@ -244,6 +244,44 @@ describe('NamingPromptComponent', () => {
         expect(store.mapBarcode).toHaveBeenCalledWith(CODE, 50, '');
     });
 
+    it('gives a new product made from the proposal its section and icon, and one made from the search the shop section', async () => {
+        await open(
+            known({
+                suggestions: [{ ...AH, sectionId: 'zuivel' }],
+                proposal: { name: 'Frisdrank', note: '', sectionId: 'dranken', icon: 'soda' }
+            })
+        );
+        click(page, '.proposal button.primary');
+        await settle();
+
+        expect((page.querySelector('select') as HTMLSelectElement).value).toBe('dranken');
+        click(page, 'app-new-item-form button.primary');
+        expect(store.createItem).toHaveBeenCalledWith(
+            expect.objectContaining({ name: 'Frisdrank', sectionId: 'dranken', icon: 'soda' })
+        );
+
+        store.createItem.mockClear();
+        click(page, 'app-new-item-form button.btn');
+        await settle();
+        await typeName('Cola zero');
+        click(page, 'app-item-autocomplete .option.create');
+        await settle();
+
+        expect((page.querySelector('select') as HTMLSelectElement).value).toBe('zuivel');
+        click(page, 'app-new-item-form button.primary');
+        expect(store.createItem).toHaveBeenCalledWith(
+            expect.objectContaining({ sectionId: 'zuivel', icon: undefined })
+        );
+    });
+
+    it('falls back to the shop section when the proposal brings none', async () => {
+        await open(known({ suggestions: [{ ...AH, sectionId: 'zuivel' }], proposal: { name: 'Lassi', note: '' } }));
+        click(page, '.proposal button.primary');
+        await settle();
+
+        expect((page.querySelector('select') as HTMLSelectElement).value).toBe('zuivel');
+    });
+
     it('shows no proposal when there is none', async () => {
         await open(known());
 
