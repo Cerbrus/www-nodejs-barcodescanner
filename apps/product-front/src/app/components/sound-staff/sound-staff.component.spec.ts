@@ -43,10 +43,10 @@ describe('SoundStaffComponent', () => {
         return renders()[count - 1];
     };
 
-    const drawStaffLines = (target: HTMLElement): void => {
+    const drawStaffLines = (target: HTMLElement, tag = 'path'): void => {
         target.setAttribute('style', 'padding-bottom: 56%');
-        target.innerHTML = `<svg viewBox="0 0 120 90" style="position: absolute"><g class="abcjs-staff">${'<path></path>'.repeat(5)}</g></svg>`;
-        target.querySelectorAll('path').forEach((line, index) => {
+        target.innerHTML = `<svg viewBox="0 0 120 90" style="position: absolute"><g class="abcjs-staff">${`<${tag}></${tag}>`.repeat(5)}</g></svg>`;
+        target.querySelectorAll(tag).forEach((line, index) => {
             Object.assign(line, { getBBox: () => ({ y: 40 + index * 8 }) });
         });
     };
@@ -116,7 +116,17 @@ describe('SoundStaffComponent', () => {
     });
 
     it('cuts the drawing to the staff with room above and below, and drops the sizing the library set', async () => {
-        abc.renderAbc.mockImplementation(drawStaffLines);
+        abc.renderAbc.mockImplementation((target: HTMLElement) => drawStaffLines(target));
+        const render = await draw(BEEP);
+        const svg = render.target.querySelector('svg');
+
+        expect(render.target.getAttribute('style')).toBeNull();
+        expect(svg?.getAttribute('style')).toBeNull();
+        expect(svg?.getAttribute('viewBox')).toBe('0 20 120 68');
+    });
+
+    it('cuts the drawing the same when the library draws the staff lines as lines, as it does in Firefox', async () => {
+        abc.renderAbc.mockImplementation((target: HTMLElement) => drawStaffLines(target, 'line'));
         const render = await draw(BEEP);
         const svg = render.target.querySelector('svg');
 

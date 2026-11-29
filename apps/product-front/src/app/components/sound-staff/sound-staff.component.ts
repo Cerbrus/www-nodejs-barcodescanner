@@ -58,7 +58,7 @@ function renderOptions(look: StaffLook, width: number): AbcVisualParams {
 function cropToStaff(drawing: HTMLElement, look: StaffLook): void {
     drawing.removeAttribute('style');
     const svg = drawing.querySelector('svg');
-    const lines = Array.from(drawing.querySelectorAll<SVGGraphicsElement>('.abcjs-staff > path'));
+    const lines = Array.from(drawing.querySelectorAll<SVGGraphicsElement>('.abcjs-staff > path, .abcjs-staff > line'));
     if (!svg || !lines.length) {
         return;
     }

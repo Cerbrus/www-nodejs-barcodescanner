@@ -17,6 +17,10 @@ app-sound-staff {
         fill: var(--text-muted);
     }
 
+    .abcjs-staff > line {
+        stroke: var(--text-muted);
+    }
+
     .abcjs-note,
     .abcjs-rest,
     .abcjs-beam-elem,
