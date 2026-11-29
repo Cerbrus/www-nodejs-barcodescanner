@@ -1,0 +1,26 @@
+<div class="flow">
+    @for (group of store.toBuyGroups(); track group.section.id) {
+        @for (entry of group.rows; track entry.id; let first = $first) {
+            <div class="flow-cell">
+                @if (first) {
+                    <span class="flow-label" [style.--span]="group.rows.length" [title]="group.section.name">
+                        {{ group.section.emoji }} {{ group.section.name }}
+                    </span>
+                }
+                <app-item-tile
+                    tone="buy"
+                    [pending]="store.pendingIds().has(entry.id)"
+                    [item]="entry.catalogItem"
+                    [quantity]="entry.quantity"
+                    [note]="entry.note"
+                    [showDetails]="showDetails()"
+                    [detailsLabel]="'list.details' | translate"
+                    (selected)="store.checkOff(entry).subscribe()"
+                    (details)="details.emit(entry)"
+                />
+            </div>
+        }
+    } @empty {
+        <p class="empty col-span-full">{{ 'list.empty' | translate }}</p>
+    }
+</div>

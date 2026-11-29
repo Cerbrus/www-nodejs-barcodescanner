@@ -81,20 +81,11 @@ describe('ListPage', () => {
         expect(texts(page, '.empty')).toEqual(['common.loading']);
     });
 
-    it('checks a product off with a tap and can put it back from the message', async () => {
+    it('checks a product off with a tap', async () => {
         await open();
         await tap('buy', 'Melk');
 
-        expect(store.changeEntry).toHaveBeenCalledWith('entry-1-halfvol', { state: 'recent' });
-        expect(toasts()).toEqual(['list.checkedOff']);
-
-        TestBed.inject(ToastService).toasts()[0].action?.();
-
-        expect(store.changeEntry).toHaveBeenLastCalledWith('entry-1-halfvol', {
-            state: 'to_buy',
-            quantity: 2,
-            note: 'halfvol'
-        });
+        expect(store.checkOff).toHaveBeenCalledWith(store.entries()[0]);
     });
 
     it('puts a recent product back on the list with a tap', async () => {
@@ -185,7 +176,7 @@ describe('ListPage', () => {
         click(page, 'app-sheet button[aria-label="list.toRecent"]');
         await settle();
 
-        expect(store.changeEntry).toHaveBeenLastCalledWith('entry-1-halfvol', { state: 'recent' });
+        expect(store.checkOff).toHaveBeenCalledWith(store.entries()[0]);
         expect(page.querySelector('app-sheet')).toBeNull();
     });
 

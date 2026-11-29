@@ -19,8 +19,10 @@ test('the collect toggle of the scanner moves a scanned product from the list to
         (await listOf(request)).find((row) => row.catalogItemId === product.id)?.state;
 
     await page.goto('/#/scan');
+    await expect(page.locator('app-to-buy-flow')).toHaveCount(0);
     await page.locator('button.collect').click();
     await expect(page.locator('button.collect')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.list').locator(tile(page, 'buy', product.name))).toBeVisible();
     await page.locator('button.handle').click();
     await page.locator('form.manual input').fill(MODE_CODE);
     await page.locator('form.manual button[type=submit]').click();
@@ -28,6 +30,7 @@ test('the collect toggle of the scanner moves a scanned product from the list to
     await expect(page.locator('app-naming-prompt .flex-wrap button', { hasText: product.name })).toBeVisible();
     await nameInPrompt(page, product.name);
     expect(await stateOf()).toBe('recent');
+    await expect(page.locator('.list').locator(tile(page, 'buy', product.name))).toHaveCount(0);
 
     await page.locator('nav a[href="#/list"]').click();
     await expect(tile(page, 'recent', product.name)).toBeVisible();

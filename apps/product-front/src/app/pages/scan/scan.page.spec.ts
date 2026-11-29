@@ -169,6 +169,19 @@ describe('ScanPage', () => {
         expect((await open()).querySelector('.collect')?.getAttribute('aria-pressed')).toBe('true');
     });
 
+    it('shows the list under the camera while the toggle is on', async () => {
+        const page = await open();
+        expect(page.querySelector('app-to-buy-flow')).toBeNull();
+
+        (page.querySelector('.collect') as HTMLButtonElement).click();
+        fixture.detectChanges();
+        expect(page.querySelector('.list app-to-buy-flow')).not.toBeNull();
+
+        (page.querySelector('.collect') as HTMLButtonElement).click();
+        fixture.detectChanges();
+        expect(page.querySelector('app-to-buy-flow')).toBeNull();
+    });
+
     it('says so, without undo, when a collected product is not on the list', async () => {
         store.collecting.set(true);
         api.scan.mockImplementation((code: string) => of(outcome(code, 'not_on_list')));

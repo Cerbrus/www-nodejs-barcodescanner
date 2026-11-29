@@ -1,17 +1,16 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { tap } from 'rxjs';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import { ItemTileComponent } from '../../components/item-tile/item-tile.component';
 import { NewItemFormComponent } from '../../components/new-item-form/new-item-form.component';
 import { SheetComponent } from '../../components/sheet/sheet.component';
+import { ToBuyFlowComponent } from '../../components/to-buy-flow/to-buy-flow.component';
 import { FocusOnShowDirective } from '../../directives/focus-on-show.directive';
 import { withNote } from '../../display-name';
 import { CatalogItem, ListEntry } from '../../models';
 import { ShoppingStore } from '../../services/shopping.store';
-import { ToastService } from '../../services/toast.service';
 
 const MAX_SEARCH_RESULTS = 24;
 
@@ -31,6 +30,7 @@ interface SearchResult {
         ItemTileComponent,
         NewItemFormComponent,
         SheetComponent,
+        ToBuyFlowComponent,
         FocusOnShowDirective
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,9 +39,6 @@ interface SearchResult {
 export class ListPage {
     protected readonly store = inject(ShoppingStore);
     protected readonly search = signal('');
-
-    private readonly toasts = inject(ToastService);
-    private readonly translate = inject(TranslateService);
 
     protected readonly openEntryId = signal<string | undefined>(undefined);
 
@@ -79,25 +76,6 @@ export class ListPage {
             });
     });
 
-    protected checkOff(entry: ListEntry): void {
-        this.store
-            .changeEntry(entry.id, { state: 'recent' })
-            .pipe(
-                tap(() =>
-                    this.toasts.show({
-                        kind: 'ok',
-                        text: this.translate.instant('list.checkedOff', {
-                            name: this.nameOf(entry)
-                        }),
-                        actionLabel: this.translate.instant('history.undo'),
-                        actionIcon: 'undo',
-                        action: () => this.putBack(entry)
-                    })
-                )
-            )
-            .subscribe();
-    }
-
     protected nameOf(entry: ListEntry): string {
         return withNote(entry.catalogItem.name, entry.note);
     }
@@ -124,7 +102,7 @@ export class ListPage {
     protected decrease(entry: ListEntry): void {
         if (entry.quantity <= 1) {
             this.closeEntry();
-            this.checkOff(entry);
+            this.store.checkOff(entry).subscribe();
         } else {
             this.changeQuantity(entry, -1);
         }
@@ -143,9 +121,5 @@ export class ListPage {
         if (note !== entry.note) {
             this.store.changeEntry(entry.id, { note }).subscribe();
         }
-    }
-
-    private putBack(entry: ListEntry): void {
-        this.store.changeEntry(entry.id, { state: 'to_buy', quantity: entry.quantity, note: entry.note }).subscribe();
     }
 }

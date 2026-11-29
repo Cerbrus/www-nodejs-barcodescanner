@@ -65,6 +65,7 @@ export interface FakeStore {
     putRecipeOnList: ReturnType<typeof vi.fn>;
     undoLastScan: ReturnType<typeof vi.fn>;
     changeEntry: ReturnType<typeof vi.fn>;
+    checkOff: ReturnType<typeof vi.fn>;
     addItem: ReturnType<typeof vi.fn>;
     removeEntry: ReturnType<typeof vi.fn>;
     mapBarcode: ReturnType<typeof vi.fn>;
@@ -124,6 +125,7 @@ export function fakeStore(items: Array<CatalogItem> = [], entries: Array<ListEnt
         putRecipeOnList: vi.fn(() => of(undefined)),
         undoLastScan: vi.fn(),
         changeEntry: vi.fn(() => of(undefined)),
+        checkOff: vi.fn(() => of(undefined)),
         addItem: vi.fn(() => of(undefined)),
         removeEntry: vi.fn(() => of(undefined)),
         mapBarcode: vi.fn(() => of(undefined)),

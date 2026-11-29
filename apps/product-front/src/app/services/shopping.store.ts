@@ -21,6 +21,7 @@ import {
 
 import { RecipeContent, RecipeIngredient } from '@barcodescanner/shared';
 
+import { withNote } from '../display-name';
 import {
     Barcode,
     CatalogItem,
@@ -199,6 +200,27 @@ export class ShoppingStore {
 
                 return unanswered ? this.keepForLater(id, change) : throwError(() => error);
             })
+        );
+    }
+
+    public checkOff(entry: ListEntry): Observable<void> {
+        return this.changeEntry(entry.id, { state: 'recent' }).pipe(
+            tap(() =>
+                this.toasts.show({
+                    kind: 'ok',
+                    text: this.translate.instant('list.checkedOff', {
+                        name: withNote(entry.catalogItem.name, entry.note)
+                    }),
+                    actionLabel: this.translate.instant('history.undo'),
+                    actionIcon: 'undo',
+                    action: () =>
+                        this.changeEntry(entry.id, {
+                            state: 'to_buy',
+                            quantity: entry.quantity,
+                            note: entry.note
+                        }).subscribe()
+                })
+            )
         );
     }
 

@@ -297,6 +297,25 @@ describe('ShoppingStore', () => {
         );
     });
 
+    it('checks an entry off with a message that puts it back as it was', () => {
+        const store = create();
+        const toasts = TestBed.inject(ToastService);
+        const halfvol = entry(milk, 'to_buy', 2, 'halfvol');
+
+        store.checkOff(halfvol).subscribe();
+
+        expect(api.changeListEntry).toHaveBeenCalledWith(halfvol.id, { state: 'recent' });
+        expect(toasts.toasts().map(({ kind, text }) => [kind, text])).toEqual([['ok', 'list.checkedOff']]);
+
+        toasts.toasts()[0].action?.();
+
+        expect(api.changeListEntry).toHaveBeenLastCalledWith(halfvol.id, {
+            state: 'to_buy',
+            quantity: 2,
+            note: 'halfvol'
+        });
+    });
+
     it('groups by section in the order of the sections and leaves out empty ones', () => {
         const store = create();
 

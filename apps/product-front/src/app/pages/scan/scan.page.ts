@@ -19,6 +19,7 @@ import { RecipeContent, isRecipeCode, readRecipeCode } from '@barcodescanner/sha
 
 import { NamingOutcome, NamingPromptComponent } from '../../components/naming-prompt/naming-prompt.component';
 import { RecipeChoice, RecipeSheetComponent } from '../../components/recipe-sheet/recipe-sheet.component';
+import { ToBuyFlowComponent } from '../../components/to-buy-flow/to-buy-flow.component';
 import { withNote } from '../../display-name';
 import { ScanOutcome } from '../../models';
 import { ApiService } from '../../services/api.service';
@@ -42,7 +43,7 @@ interface ScannedRecipe {
 @Component({
     selector: 'app-scan-page',
     standalone: true,
-    imports: [FormsModule, TranslatePipe, NamingPromptComponent, RecipeSheetComponent],
+    imports: [FormsModule, TranslatePipe, NamingPromptComponent, RecipeSheetComponent, ToBuyFlowComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './scan.page.html',
     styleUrl: './scan.page.scss'

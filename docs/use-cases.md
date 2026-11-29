@@ -40,7 +40,8 @@ A code that is not a product barcode, such as a QR code with a web address, adds
 1. In the shop the user turns on the toggle on the scan page. It stays on while the app is open and is off when the app starts.
 2. A scan with the phone of a product that is _to buy_ moves it to _recent_, whatever its quantity. A toast offers undo. A product that is not on the list, or is already recent, is left alone and the toast says so; nothing is added.
 3. An unknown barcode opens the naming prompt as usual. It offers the products on the list to pick from, or the search to pick or create another product. The product picked is collected if it is on the list; a product that is not on the list stays off it, and only the barcode learns its product.
-4. The handheld scanner does not follow the toggle: it always adds.
+4. While the toggle is on, the products to buy show below the camera, grouped by section. The list takes the room it needs, at most 60% of the page, and scrolls past that; the camera picture shrinks to the rest. A tap on a product checks it off with an undo, as on the list page. Turning the toggle off takes the list away.
+5. The handheld scanner does not follow the toggle: it always adds.
 
 A barcode scanned with the toggle on but named later, from the inbox, is still collected, not added.
 

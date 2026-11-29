@@ -40,6 +40,12 @@
     }
 </div>
 
+@if (collecting()) {
+    <div class="list">
+        <app-to-buy-flow />
+    </div>
+}
+
 <div class="drawer">
     <button
         type="button"
