@@ -11,6 +11,7 @@ import { GeminiService } from './gemini.service';
 
 export interface BarcodeWithProposal extends BarcodeEntity {
     proposal?: NameProposal;
+    proposing: boolean;
 }
 
 const described = ({ catalogItemId, name, note }: NameProposal): string =>
@@ -19,6 +20,7 @@ const described = ({ catalogItemId, name, note }: NameProposal): string =>
 @Injectable()
 export class NamingService {
     private readonly logger = new Logger(NamingService.name);
+    private readonly asking = new Set<string>();
 
     constructor(
         private readonly barcodes: BarcodeService,
@@ -29,7 +31,7 @@ export class NamingService {
     public async getWithProposal(code: string): Promise<BarcodeWithProposal> {
         const barcode = await this.barcodes.get(code);
         if (barcode.catalogItemId) {
-            return { ...barcode, proposal: undefined };
+            return { ...barcode, proposal: undefined, proposing: false };
         }
 
         const products = (await this.catalog.getItems()).filter(({ draft }) => !draft);
@@ -37,7 +39,7 @@ export class NamingService {
             this.storedProposal(barcode.proposal, products) ??
             (barcode.suggestions?.length ? proposeFromShops(barcode.suggestions, products) : undefined);
 
-        return { ...barcode, proposal };
+        return { ...barcode, proposal, proposing: this.asking.has(code) };
     }
 
     public async askModel(code: string, shops: Array<ProductSuggestion>): Promise<NameProposal | undefined> {
@@ -45,7 +47,9 @@ export class NamingService {
             return undefined;
         }
 
+        this.asking.add(code);
         const proposal = await this.modelProposal(code, shops);
+        this.asking.delete(code);
         try {
             await this.barcodes.storeProposal(code, proposal);
         } catch (error) {

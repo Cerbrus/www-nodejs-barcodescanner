@@ -537,6 +537,34 @@ describe('scan flow against a real database', () => {
         await catalog.deleteItem(draft.id);
     });
 
+    it('says the AI service is still being asked about a barcode until its answer is kept', async () => {
+        const code = '8712345678968';
+        const connectors = app.get(ConnectorService) as unknown as { connectors: Array<ProductConnector> };
+        const shop = { connectorId: 'ah', title: 'AH Karnemelk', brand: 'AH', category: 'Zuivel, eieren' };
+        connectors.connectors = [{ id: 'ah', lookup: (): Promise<ProductSuggestion> => Promise.resolve(shop) }];
+        const gemini = app.get(GeminiService);
+        const naming = app.get(NamingService);
+        const ask = gemini.ask;
+        let answer: (value: Answer) => void = () => undefined;
+        Object.defineProperty(gemini, 'enabled', { value: true, configurable: true });
+        gemini.ask = (): Promise<Answer> => new Promise((resolve) => (answer = resolve));
+
+        await scans.register(code, 'phone');
+        await wait(100);
+        const asking = await naming.getWithProposal(code);
+        assert.deepEqual([asking.proposing, asking.proposal?.name], [true, 'Karnemelk']);
+
+        answer({ value: { productId: milkId, newName: '', note: 'Karne', sectionId: '', icon: '' }, linkRead: false });
+        await wait(100);
+        const answered = await naming.getWithProposal(code);
+        assert.deepEqual([answered.proposing, answered.proposal?.name], [false, 'Melk']);
+
+        Reflect.deleteProperty(gemini, 'enabled');
+        Object.assign(gemini, { ask });
+        connectors.connectors = [];
+        await scans.discardBarcode(code);
+    });
+
     it('scans a barcode that carries a variant onto the entry with that note, and undoes it there', async () => {
         const code = '8712345678913';
         assert.equal((await scans.register(code, 'phone')).result, 'needs_name');

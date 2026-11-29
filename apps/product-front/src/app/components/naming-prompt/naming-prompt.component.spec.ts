@@ -301,6 +301,31 @@ describe('NamingPromptComponent', () => {
         expect((page.querySelector('select') as HTMLSelectElement).value).toBe('zuivel');
     });
 
+    it('spins while the AI is asked, with the proposal so far, until its answer comes in', async () => {
+        await open(known({ proposing: true }));
+        const icon = (): HTMLElement => page.querySelector('.proposal i') as HTMLElement;
+
+        expect(page.querySelector('.proposal')?.getAttribute('aria-busy')).toBe('true');
+        expect([icon().textContent?.trim(), icon().classList.contains('spinning')]).toEqual([
+            'progress_activity',
+            true
+        ]);
+        expect(page.querySelector('.proposal button')).toBeNull();
+
+        api.getBarcode.mockReturnValue(of(known({ proposing: true, proposal: { name: 'Melkdrank', note: '' } })));
+        events.emit('barcode', { code: CODE });
+        await settle();
+        expect(texts(page, '.proposal .font-semibold')).toEqual(['Melkdrank']);
+        expect(icon().classList.contains('spinning')).toBe(true);
+
+        api.getBarcode.mockReturnValue(of(known({ proposal: { catalogItemId: 1, name: 'Melk', note: 'Halfvol' } })));
+        events.emit('barcode', { code: CODE });
+        await settle();
+        expect(page.querySelector('.proposal')?.hasAttribute('aria-busy')).toBe(false);
+        expect([icon().textContent?.trim(), icon().classList.contains('spinning')]).toEqual(['lightbulb', false]);
+        expect(texts(page, '.proposal .font-semibold')).toEqual(['Melk']);
+    });
+
     it('shows no proposal when there is none', async () => {
         await open(known());
 

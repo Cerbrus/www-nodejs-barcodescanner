@@ -41,6 +41,7 @@ export interface CatalogItem {
 export interface Barcode {
     code: string;
     proposal?: NameProposal;
+    proposing?: boolean;
     catalogItemId?: number;
     catalogItem?: CatalogItem;
     note?: string;

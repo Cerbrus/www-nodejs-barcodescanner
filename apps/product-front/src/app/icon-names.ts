@@ -65,6 +65,7 @@ export const ICON_NAMES = [
     'outbox',
     'photo_camera',
     'print',
+    'progress_activity',
     'rate_review',
     'refresh',
     'remove',
