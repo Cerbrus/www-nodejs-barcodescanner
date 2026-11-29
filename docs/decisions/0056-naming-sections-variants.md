@@ -1,6 +1,6 @@
 # 0056. Names, sections and variants of scanned products
 
-- Status: accepted
+- Status: superseded by 0142
 - Date: 2026-11-15
 - Decided by: the owner
 
