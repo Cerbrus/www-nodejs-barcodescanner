@@ -100,17 +100,32 @@
     }
 
     <label class="field-label" for="naming-variant">{{ 'naming.variantLabel' | translate }}</label>
-    <input
-        #variantField
-        id="naming-variant"
-        class="field"
-        type="text"
-        maxlength="200"
-        autocomplete="off"
-        [placeholder]="'naming.variantPlaceholder' | translate"
-        [value]="variant()"
-        (input)="typedVariant.set(variantField.value)"
-    />
+    <div class="flex gap-2">
+        <input
+            #variantField
+            id="naming-variant"
+            class="field min-w-0 grow"
+            type="text"
+            maxlength="200"
+            autocomplete="off"
+            [placeholder]="'naming.variantPlaceholder' | translate"
+            [value]="variant()"
+            (input)="typedVariant.set(variantField.value)"
+        />
+        <button
+            type="button"
+            class="btn link-only"
+            [class.primary]="store.linkOnly()"
+            [attr.aria-pressed]="store.linkOnly()"
+            [attr.aria-label]="'naming.linkOnly' | translate"
+            [title]="'naming.linkOnly' | translate"
+            (click)="store.linkOnly.set(!store.linkOnly())"
+        >
+            <i class="material-symbols-outlined">{{
+                store.linkOnly() ? 'remove_shopping_cart' : 'add_shopping_cart'
+            }}</i>
+        </button>
+    </div>
 
     @if (newName(); as name) {
         <div class="card mt-3">

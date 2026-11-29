@@ -125,7 +125,26 @@ describe('NamingPromptComponent', () => {
         click(page, '.flex-wrap button');
         await settle();
 
-        expect(store.mapBarcode).toHaveBeenCalledWith(CODE, 1, 'Volkoren');
+        expect(store.mapBarcode).toHaveBeenCalledWith(CODE, 1, 'Volkoren', true);
+    });
+
+    it('links only, without adding to the list, while the cart is off, and keeps that for the next prompt', async () => {
+        await open(known());
+        const toggle = (): HTMLButtonElement => page.querySelector('button.link-only') as HTMLButtonElement;
+        expect(toggle().getAttribute('aria-pressed')).toBe('false');
+
+        click(page, 'button.link-only');
+        await settle();
+        expect(store.linkOnly()).toBe(true);
+        expect(toggle().getAttribute('aria-pressed')).toBe('true');
+
+        await typeName('karne');
+        click(page, 'app-item-autocomplete .option');
+        expect(store.mapBarcode).toHaveBeenCalledWith(CODE, 2, '', false);
+
+        fixture.destroy();
+        await open(known());
+        expect(toggle().getAttribute('aria-pressed')).toBe('true');
     });
 
     it('offers no list while collecting when nothing is to buy', async () => {
@@ -141,7 +160,7 @@ describe('NamingPromptComponent', () => {
         await typeName('karne');
         click(page, 'app-item-autocomplete .option');
 
-        expect(store.mapBarcode).toHaveBeenCalledWith(CODE, 2, '');
+        expect(store.mapBarcode).toHaveBeenCalledWith(CODE, 2, '', true);
         expect(outcomes).toEqual([{ kind: 'linked', item: item(2, 'Karnemelk') }]);
     });
 
@@ -154,7 +173,7 @@ describe('NamingPromptComponent', () => {
         type(page, '#naming-variant', 'Vol');
         click(page, '.proposal button.primary');
 
-        expect(store.mapBarcode).toHaveBeenCalledWith(CODE, 1, 'Vol');
+        expect(store.mapBarcode).toHaveBeenCalledWith(CODE, 1, 'Vol', true);
         expect(outcomes).toEqual([{ kind: 'linked', item: item(1, 'Melk') }]);
     });
 
@@ -166,7 +185,7 @@ describe('NamingPromptComponent', () => {
 
         click(page, 'app-item-autocomplete .option');
 
-        expect(store.mapBarcode).toHaveBeenCalledWith(CODE, 2, '');
+        expect(store.mapBarcode).toHaveBeenCalledWith(CODE, 2, '', true);
     });
 
     it('shows the proposed variant again when the search is emptied', async () => {
@@ -182,7 +201,7 @@ describe('NamingPromptComponent', () => {
         await typeName('karne');
         click(page, '.proposal button.primary');
 
-        expect(store.mapBarcode).toHaveBeenCalledWith(CODE, 1, 'Halfvolle');
+        expect(store.mapBarcode).toHaveBeenCalledWith(CODE, 1, 'Halfvolle', true);
     });
 
     it('keeps a typed variant for a product picked from the search, also next to a proposal', async () => {
@@ -194,7 +213,7 @@ describe('NamingPromptComponent', () => {
 
         click(page, 'app-item-autocomplete .option');
 
-        expect(store.mapBarcode).toHaveBeenCalledWith(CODE, 2, 'Vol');
+        expect(store.mapBarcode).toHaveBeenCalledWith(CODE, 2, 'Vol', true);
     });
 
     it('keeps a variant that was emptied by hand', async () => {
@@ -202,7 +221,7 @@ describe('NamingPromptComponent', () => {
         type(page, '#naming-variant', '');
         click(page, '.proposal button.primary');
 
-        expect(store.mapBarcode).toHaveBeenCalledWith(CODE, 1, '');
+        expect(store.mapBarcode).toHaveBeenCalledWith(CODE, 1, '', true);
     });
 
     it('does not overwrite a typed variant when the lookup answers later', async () => {
@@ -231,7 +250,7 @@ describe('NamingPromptComponent', () => {
         await settle();
         click(page, 'app-new-item-form button.primary');
 
-        expect(store.mapBarcode).toHaveBeenCalledWith(CODE, 50, 'Rode');
+        expect(store.mapBarcode).toHaveBeenCalledWith(CODE, 50, 'Rode', true);
 
         store.mapBarcode.mockClear();
         click(page, 'app-new-item-form button.btn');
@@ -241,7 +260,7 @@ describe('NamingPromptComponent', () => {
         await settle();
         click(page, 'app-new-item-form button.primary');
 
-        expect(store.mapBarcode).toHaveBeenCalledWith(CODE, 50, '');
+        expect(store.mapBarcode).toHaveBeenCalledWith(CODE, 50, '', true);
     });
 
     it('gives a new product made from the proposal its section and icon, and one made from the search the shop section', async () => {
@@ -295,7 +314,7 @@ describe('NamingPromptComponent', () => {
         await typeName('karne');
         click(page, 'app-item-autocomplete .option');
 
-        expect(store.mapBarcode).toHaveBeenCalledWith(CODE, 2, 'Volkoren');
+        expect(store.mapBarcode).toHaveBeenCalledWith(CODE, 2, 'Volkoren', true);
     });
 
     it('creates a new product from the typed name and links it, with the section guessed from the suggestions', async () => {
@@ -309,7 +328,7 @@ describe('NamingPromptComponent', () => {
 
         click(page, 'app-new-item-form button.primary');
 
-        expect(store.mapBarcode).toHaveBeenCalledWith(CODE, 50, '');
+        expect(store.mapBarcode).toHaveBeenCalledWith(CODE, 50, '', true);
         expect(outcomes[0].kind).toBe('linked');
     });
 

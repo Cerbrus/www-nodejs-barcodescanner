@@ -80,7 +80,8 @@
         "variantPlaceholder": "For example mild or wholemeal",
         "proposal": "Suggestion",
         "link": "Link",
-        "create": "Create"
+        "create": "Create",
+        "linkOnly": "Only link, keep off the list"
     },
     "inbox": {
         "title": "Inbox",

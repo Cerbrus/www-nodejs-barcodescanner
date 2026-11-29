@@ -1,4 +1,4 @@
-import { IsInt, IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsBoolean, IsInt, IsOptional, IsString, MaxLength } from 'class-validator';
 
 export class BarcodeMappingDto {
     @IsInt()
@@ -8,4 +8,8 @@ export class BarcodeMappingDto {
     @IsString()
     @MaxLength(200)
     public note?: string;
+
+    @IsOptional()
+    @IsBoolean()
+    public addToList?: boolean;
 }

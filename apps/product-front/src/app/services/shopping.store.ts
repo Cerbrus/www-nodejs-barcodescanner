@@ -64,6 +64,7 @@ export class ShoppingStore {
     );
 
     public readonly collecting = signal(false);
+    public readonly linkOnly = signal(false);
     public readonly loaded = signal(false);
     public readonly failed = signal(false);
     public readonly settled = signal(false);
@@ -224,8 +225,10 @@ export class ShoppingStore {
         return this.api.removeListEntry(id).pipe(switchMap(() => this.refreshListAndInbox()));
     }
 
-    public mapBarcode(code: string, catalogItemId: number, note = ''): Observable<void> {
-        return this.api.mapBarcode(code, catalogItemId, note).pipe(switchMap(() => this.refreshListAndInbox()));
+    public mapBarcode(code: string, catalogItemId: number, note = '', addToList = true): Observable<void> {
+        return this.api
+            .mapBarcode(code, catalogItemId, note, addToList)
+            .pipe(switchMap(() => this.refreshListAndInbox()));
     }
 
     public saveRecipe(id: number | undefined, input: RecipeInput): Observable<Recipe> {

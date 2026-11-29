@@ -33,7 +33,7 @@ A code that is not a product barcode, such as a QR code with a web address, adds
 
 1. The user opens the scan page on the phone. The camera stays open; a code can also be typed: the field for it is folded away at the bottom, and a small handle in the middle above it slides it open and folds it away again (no motion when the device asks for reduced motion).
 2. A known barcode is added at once (same rules as UC-1), with a toast and an undo button. The barcode may be held level or upright.
-3. An unknown barcode pauses the camera and opens the naming prompt (UC-5). After naming, the item is added and scanning resumes.
+3. An unknown barcode pauses the camera and opens the naming prompt (UC-5). After naming, the item is added, unless the cart in the prompt is off, and scanning resumes.
 
 ### UC-23 Collect products while shopping
 
@@ -56,8 +56,9 @@ A barcode scanned with the toggle on but named later, from the inbox, is still c
 1. The prompt shows the barcode, a proposal, and every connector suggestion (title, brand, category, photo, and the logo of the source it came from). When a source gave no answer, the prompt says which one and offers to try again. Tapping a suggestion copies its title into the search field and marks that suggestion with a coloured border and a check mark.
 2. The proposal comes from Google's Gemini when a key is set ([0142](decisions/0142-ai-names-unknown-barcodes.md)): asked once right after the lookup and again on "try again", it picks an existing product with a variant, or a new name with a section and an icon. A new name that equals a product is that product. When there is no key, the call fails or the answer names no product, the rules propose instead: the proposal names the existing product the shop title mentions, the most specific one first ("AH Geraspte kaas" gives Geraspte kaas), or a more generic one with the rest of the title as variant ("AH Jonge kaas 48+" gives Kaas, variant Jonge), or a new name without brand and amount. One tap links it, with the variant field filled in from the proposal and still editable; for a new name the tap opens the new product form, with Gemini's section and icon when it gave them. Otherwise the user picks an existing catalog item from the search field, which lists matches while typing. The proposal's variant belongs to the proposal: it leaves the variant field as soon as the search field has text, so another product is never linked with it, and the field always shows what will be kept. A variant the user typed, such as "volkoren", stays whatever is picked and is not replaced when the lookup answers later; it is kept with the barcode, whose scans go to the line of the product with that note.
 3. If no item fits, the user chooses "new product" in the same list and fills in the form: name, shop section, icon from a visual picker, emoji. The section comes from the proposal for a new name from Gemini, else from the shop's category when a suggestion has one the app knows, and is otherwise guessed from the suggestions and the name.
-4. "Later" leaves the barcode in the inbox. "Cancel scan" discards the waiting scans and removes the barcode from the inbox.
-5. The mapping is saved. Every later scan of this barcode is automatic.
+4. The cart button beside the variant field decides whether naming adds ([0143](decisions/0143-naming-without-adding.md)). On, the waiting scans go on the list (or are collected, UC-23). Off, the barcode is only linked and its waiting scans are dropped, as "Cancel scan" drops them. The cart keeps its setting from prompt to prompt while the app is open and is on when the app starts, so a stack of new packages is named by turning it off once. A known barcode is added as always.
+5. "Later" leaves the barcode in the inbox. "Cancel scan" discards the waiting scans and removes the barcode from the inbox.
+6. The mapping is saved. Every later scan of this barcode is automatic.
 
 The inbox page lists every waiting barcode and opens the same prompt.
 

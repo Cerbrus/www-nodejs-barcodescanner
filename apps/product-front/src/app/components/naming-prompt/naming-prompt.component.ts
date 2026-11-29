@@ -120,7 +120,7 @@ export class NamingPromptComponent {
     protected choose(item: CatalogItem, variant = this.variant()): void {
         this.busy.set(true);
         this.store
-            .mapBarcode(this.code(), item.id, variant.trim())
+            .mapBarcode(this.code(), item.id, variant.trim(), !this.store.linkOnly())
             .pipe(tap(() => this.closed.emit({ kind: 'linked', item })))
             .subscribe();
     }

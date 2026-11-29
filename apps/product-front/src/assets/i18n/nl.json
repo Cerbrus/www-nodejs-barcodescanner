@@ -80,7 +80,8 @@
         "variantPlaceholder": "Bijvoorbeeld jong of volkoren",
         "proposal": "Voorstel",
         "link": "Koppelen",
-        "create": "Aanmaken"
+        "create": "Aanmaken",
+        "linkOnly": "Alleen koppelen, niet op de lijst"
     },
     "inbox": {
         "title": "Inbox",

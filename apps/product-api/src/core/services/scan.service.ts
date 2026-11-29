@@ -150,7 +150,7 @@ export class ScanService {
         return outcome;
     }
 
-    public async nameBarcode(code: string, catalogItemId: number, note = ''): Promise<BarcodeEntity> {
+    public async nameBarcode(code: string, catalogItemId: number, note = '', addToList = true): Promise<BarcodeEntity> {
         if ((await this.catalog.getItem(catalogItemId)).draft) {
             throw new ConflictException(`Catalog item ${catalogItemId} is a draft and cannot get a barcode`);
         }
@@ -158,10 +158,14 @@ export class ScanService {
         const applied = await this.transactions.run(async (manager) => {
             await this.barcodes.link(code, catalogItemId, variant, manager);
 
-            return this.applyPending(code, catalogItemId, variant, manager);
+            return addToList
+                ? this.applyPending(code, catalogItemId, variant, manager)
+                : this.dropPending(code, manager);
         });
 
-        this.logger.log(`barcode ${code} linked to item ${catalogItemId}, ${applied} waiting scan(s) applied`);
+        this.logger.log(
+            `barcode ${code} linked to item ${catalogItemId}, ${applied} waiting scan(s) ${addToList ? 'applied' : 'dropped'}`
+        );
         this.events.emit('barcode', { code, catalogItemId });
 
         const barcode = await this.barcodes.get(code);
@@ -176,9 +180,7 @@ export class ScanService {
     public async discardBarcode(code: string): Promise<void> {
         const barcode = await this.barcodes.get(code);
         await this.transactions.run(async (manager) => {
-            await manager
-                .getRepository(ScanEntity)
-                .update({ code, result: 'needs_name', undoneAt: IsNull() }, { undoneAt: new Date() });
+            await this.dropPending(code, manager);
             if (!barcode.catalogItemId) {
                 await this.barcodes.remove(code, manager);
             }
@@ -400,6 +402,14 @@ export class ScanService {
         }
 
         return pending.length;
+    }
+
+    private async dropPending(code: string, manager: EntityManager): Promise<number> {
+        const dropped = await manager
+            .getRepository(ScanEntity)
+            .update({ code, result: 'needs_name', undoneAt: IsNull() }, { undoneAt: new Date() });
+
+        return dropped.affected ?? 0;
     }
 
     private async undoListChange(scan: ScanEntity, manager: EntityManager): Promise<void> {

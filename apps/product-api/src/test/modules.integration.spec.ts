@@ -555,6 +555,22 @@ describe('scan flow against a real database', () => {
         assert.equal((await list.getSnapshot(milkId, ''))?.state, 'to_buy');
     });
 
+    it('links a barcode without adding its waiting scans to the list', async () => {
+        const code = '8712345678920';
+        const before = await list.getSnapshot(milkId, 'Lactosevrij');
+        assert.equal((await scans.register(code, 'phone')).result, 'needs_name');
+
+        await scans.nameBarcode(code, milkId, 'Lactosevrij', false);
+        assert.deepEqual(await list.getSnapshot(milkId, 'Lactosevrij'), before);
+        assert.equal((await barcodes.get(code)).catalogItemId, milkId);
+        assert.ok(!(await barcodes.getAll(true)).some((barcode) => barcode.code === code));
+        const [latest] = await scans.history(1);
+        assert.deepEqual([latest.code, latest.result], [code, 'needs_name']);
+        assert.ok(latest.undoneAt);
+
+        await barcodes.unlink(code);
+    });
+
     it('writes nothing when a scan fails halfway', async () => {
         const before = {
             scans: (await scans.history(100)).length,

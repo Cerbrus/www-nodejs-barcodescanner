@@ -68,6 +68,7 @@ export interface FakeStore {
     addItem: ReturnType<typeof vi.fn>;
     removeEntry: ReturnType<typeof vi.fn>;
     mapBarcode: ReturnType<typeof vi.fn>;
+    linkOnly: WritableSignal<boolean>;
     createItem: ReturnType<typeof vi.fn>;
     refreshAll: ReturnType<typeof vi.fn>;
     refreshListAndInbox: ReturnType<typeof vi.fn>;
@@ -126,6 +127,7 @@ export function fakeStore(items: Array<CatalogItem> = [], entries: Array<ListEnt
         addItem: vi.fn(() => of(undefined)),
         removeEntry: vi.fn(() => of(undefined)),
         mapBarcode: vi.fn(() => of(undefined)),
+        linkOnly: signal(false),
         createItem: vi.fn(),
         refreshAll: vi.fn(() => of(undefined)),
         refreshListAndInbox: vi.fn(() => of(undefined)),

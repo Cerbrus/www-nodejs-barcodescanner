@@ -9,7 +9,7 @@ One record per decision, in the MADR layout. Read this page first; open a record
 - Each record has: status, date, who decided, context, the options weighed, the decision, the consequences. "Not recorded" means the old text did not say.
 - Records marked "found afterwards" are choices that were made but never written down; their date and the person who decided are not known. Their source is named in the context.
 - To change a decision: add the new record, mark the old one, add a row here, then change the affected documents.
-- Number the next record 0143 or higher: the highest number plus one.
+- Number the next record 0144 or higher: the highest number plus one.
 
 ## Product
 
@@ -33,6 +33,7 @@ One record per decision, in the MADR layout. Read this page first; open a record
 | [0056](0056-naming-sections-variants.md)        | Names, sections and variants of scanned products                                                      | superseded by 0142          | 2026-11-15   |
 | [0057](0057-list-entry-ids-and-variants.md)     | List entries have their own id; product plus note is unique                                           | accepted                    | 2026-11-15   |
 | [0142](0142-ai-names-unknown-barcodes.md)       | Gemini proposes the product of an unknown barcode, the rules are the fallback                         | accepted                    | 2026-11-29   |
+| [0143](0143-naming-without-adding.md)           | A barcode can be named without its scans going on the list                                            | accepted                    | 2026-11-29   |
 | [0058](0058-bring-as-reference.md)              | Bring's web app is a functional reference                                                             | accepted                    | not recorded |
 | [0080](0080-failures-never-fail-a-scan.md)      | A connector failure or a failed push never fails a scan                                               | accepted (found afterwards) | not recorded |
 | [0090](0090-lookup-in-background.md)            | The product lookup runs in the background after the scan is answered                                  | accepted (found afterwards) | not recorded |

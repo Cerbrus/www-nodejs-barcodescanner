@@ -209,8 +209,8 @@ export class ApiService {
         return this.http.get<Barcode>(`${this.baseUrl}/barcodes/${code}`);
     }
 
-    public mapBarcode(code: string, catalogItemId: number, note = ''): Observable<Barcode> {
-        return this.http.put<Barcode>(`${this.baseUrl}/barcodes/${code}`, { catalogItemId, note });
+    public mapBarcode(code: string, catalogItemId: number, note = '', addToList = true): Observable<Barcode> {
+        return this.http.put<Barcode>(`${this.baseUrl}/barcodes/${code}`, { catalogItemId, note, addToList });
     }
 
     public searchBarcodes(query: string, catalogItemId: number): Observable<Array<BarcodeCandidate>> {

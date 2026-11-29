@@ -28,7 +28,7 @@ export class BarcodeController {
 
     @Put(':code')
     public mapBarcode(@Param('code') code: string, @Body() mapping: BarcodeMappingDto): Promise<BarcodeEntity> {
-        return this.scans.nameBarcode(code, mapping.catalogItemId, mapping.note);
+        return this.scans.nameBarcode(code, mapping.catalogItemId, mapping.note, mapping.addToList);
     }
 
     @Delete(':code')

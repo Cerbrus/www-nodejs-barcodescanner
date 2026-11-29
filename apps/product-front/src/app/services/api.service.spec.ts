@@ -66,8 +66,13 @@ describe('ApiService', () => {
             [() => api.importRecipe('Soep: 2 uien'), 'POST', '/recipes/imports', { source: 'Soep: 2 uien' }],
             [() => api.getInbox(), 'GET', '/barcodes?unmapped=true'],
             [() => api.getBarcode('871'), 'GET', '/barcodes/871'],
-            [() => api.mapBarcode('871', 7), 'PUT', '/barcodes/871', { catalogItemId: 7, note: '' }],
-            [() => api.mapBarcode('871', 7, 'jong'), 'PUT', '/barcodes/871', { catalogItemId: 7, note: 'jong' }],
+            [() => api.mapBarcode('871', 7), 'PUT', '/barcodes/871', { catalogItemId: 7, note: '', addToList: true }],
+            [
+                () => api.mapBarcode('871', 7, 'jong', false),
+                'PUT',
+                '/barcodes/871',
+                { catalogItemId: 7, note: 'jong', addToList: false }
+            ],
             [() => api.repeatLookup('871'), 'POST', '/barcodes/871/lookup', {}],
             [() => api.unmapBarcode('871'), 'DELETE', '/barcodes/871'],
             [() => api.discardBarcode('871'), 'POST', '/barcodes/871/discard', {}],
