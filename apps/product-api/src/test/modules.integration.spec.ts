@@ -768,16 +768,13 @@ describe('scan flow against a real database', () => {
         await list.writeSnapshot(butterId, '', undefined);
         await list.writeSnapshot(milkId, '', { state: 'to_buy', quantity: 1 });
 
-        const outcome = await additions.addRecipe(
-            {
-                name: 'Pannenkoeken',
-                ingredients: [
-                    { catalogItemId: butterId, quantity: 1, note: '' },
-                    { catalogItemId: milkId, quantity: 2, note: '' }
-                ]
-            },
-            'app'
-        );
+        const outcome = await additions.addChosen({
+            name: 'Pannenkoeken',
+            ingredients: [
+                { catalogItemId: butterId, quantity: 1, note: '' },
+                { catalogItemId: milkId, quantity: 2, note: '' }
+            ]
+        });
         assert.deepEqual(
             [outcome.result, outcome.title, outcome.added, outcome.unknown, outcome.code],
             ['recipe', 'Pannenkoeken', 2, [], `R1;Pannenkoeken;${butterId};${milkId}*2`]
@@ -838,18 +835,53 @@ describe('scan flow against a real database', () => {
         }
     });
 
+    it('adds a recipe once when it is sent again while the first delivery is still being written', async () => {
+        const [butterId] = await otherProducts();
+        const butter = async (): Promise<number | undefined> => (await list.getSnapshot(butterId, ''))?.quantity;
+        const code = `R1;Gelijk;${butterId}*2`;
+        await list.writeSnapshot(butterId, '', undefined);
+
+        later(5);
+        const scannedAt = scanClock();
+        const [first, resent] = await Promise.all([
+            additions.scanRecipe(code, 'handheld', scannedAt),
+            additions.scanRecipe(code, 'handheld', scannedAt)
+        ]);
+        assert.equal(resent.scanId, first.scanId);
+        assert.equal(await butter(), 2);
+
+        later(5);
+        const addedAt = new Date(scanClock().getTime() - 2 * 60 * 60 * 1000);
+        const chosen = {
+            name: 'Gelijk',
+            ingredients: [{ catalogItemId: butterId, quantity: 2, note: '' }],
+            code,
+            addedAt
+        };
+        const [chosenFirst, chosenAgain] = await Promise.all([
+            additions.addChosen(chosen),
+            additions.addChosen(chosen)
+        ]);
+        assert.equal(chosenAgain.scanId, chosenFirst.scanId);
+        assert.equal(await butter(), 4);
+
+        await scans.undo();
+        await scans.undo();
+        assert.equal(await butter(), undefined);
+        for (const { id } of await recipes.getOffers()) {
+            await recipes.dropOffer(id);
+        }
+    });
+
     it('adds what it knows of a recipe that holds an unknown product', async () => {
         const [butterId] = await otherProducts();
-        const outcome = await additions.addRecipe(
-            {
-                name: 'Half',
-                ingredients: [
-                    { catalogItemId: 999999, quantity: 1, note: 'weg' },
-                    { catalogItemId: butterId, quantity: 2, note: 'roomboter' }
-                ]
-            },
-            'app'
-        );
+        const outcome = await additions.addChosen({
+            name: 'Half',
+            ingredients: [
+                { catalogItemId: 999999, quantity: 1, note: 'weg' },
+                { catalogItemId: butterId, quantity: 2, note: 'roomboter' }
+            ]
+        });
 
         assert.deepEqual([outcome.result, outcome.added, outcome.unknown], ['recipe_partial', 1, [999999]]);
         assert.deepEqual(await list.getSnapshot(butterId, 'roomboter'), { state: 'to_buy', quantity: 2 });
@@ -912,7 +944,7 @@ describe('scan flow against a real database', () => {
         await barcodeNaming.discardBarcode(code);
 
         const { ingredients = [] } = await recipes.get(recipe.id);
-        const outcome = await additions.addRecipe({ name: recipe.name, ingredients }, 'app');
+        const outcome = await additions.addChosen({ name: recipe.name, ingredients });
         assert.deepEqual([outcome.result, outcome.added, outcome.unknown], ['recipe_partial', 1, [draft.id]]);
         assert.equal(await list.getSnapshot(draft.id, '150g'), undefined);
         await scans.undo();

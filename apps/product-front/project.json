@@ -50,13 +50,11 @@
                     "budgets": [
                         {
                             "type": "initial",
-                            "maximumWarning": "600kb",
-                            "maximumError": "1mb"
+                            "maximumError": "600kb"
                         },
                         {
                             "type": "anyComponentStyle",
-                            "maximumWarning": "2kb",
-                            "maximumError": "4kb"
+                            "maximumError": "2kb"
                         }
                     ],
                     "outputHashing": "all"

@@ -24,6 +24,11 @@ interface Sent {
     sentAt: Date | null;
 }
 
+interface Addition {
+    outcome: ScanOutcome;
+    repeated?: boolean;
+}
+
 @Injectable()
 export class RecipeAdditionService {
     private readonly logger = new Logger(RecipeAdditionService.name);
@@ -44,12 +49,11 @@ export class RecipeAdditionService {
             throw new BadRequestException('This is not a recipe code the app can read');
         }
 
-        const sentBefore = scannedAt && (await this.scans.recipeSentBefore(recipeCode(recipe), source, scannedAt));
-        if (sentBefore) {
-            return sentBefore;
+        const { outcome, repeated } = await this.addRecipe(recipe, source, scannedAt);
+        if (repeated) {
+            return outcome;
         }
 
-        const outcome = await this.addRecipe(recipe, source, scannedAt);
         await this.afterCommit(this.recipes.offerIfUnknown(recipe), `offering recipe "${recipe.name.trim()}"`);
         if (source === 'handheld' && outcome.unknown?.length) {
             void this.push.notifyRecipePartial(recipe.name.trim(), outcome.unknown.length);
@@ -65,13 +69,8 @@ export class RecipeAdditionService {
         }
 
         const source = scanned ? 'phone' : 'app';
-        const sentBefore = addedAt && (await this.scans.recipeSentBefore(recipeCode(chosen), source, addedAt));
-        if (sentBefore) {
-            return sentBefore;
-        }
-
-        const outcome = await this.addRecipe(chosen, source, addedAt);
-        if (scanned) {
+        const { outcome, repeated } = await this.addRecipe(chosen, source, addedAt);
+        if (scanned && !repeated) {
             await this.afterCommit(
                 save ? this.recipes.keepIfUnknown(scanned) : this.recipes.offerIfUnknown(scanned),
                 `keeping recipe "${scanned.name.trim()}"`
@@ -81,16 +80,27 @@ export class RecipeAdditionService {
         return outcome;
     }
 
-    public async addRecipe(recipe: RecipeContent, source: ScanSource, scannedAt?: Date): Promise<ScanOutcome> {
+    private async addRecipe(recipe: RecipeContent, source: ScanSource, scannedAt?: Date): Promise<Addition> {
         const sent = { at: acceptedTime(this.scans.now(), scannedAt), sentAt: scannedAt ?? null };
-        const outcome = await this.transactions.run((manager) => this.writeRecipe(recipe, source, sent, manager));
+        const addition = await this.transactions.run(async (manager): Promise<Addition> => {
+            const earlier =
+                scannedAt && (await this.scans.recipeSentBefore(recipeCode(recipe), source, scannedAt, manager));
 
+            return earlier
+                ? { outcome: earlier, repeated: true }
+                : { outcome: await this.writeRecipe(recipe, source, sent, manager) };
+        });
+        if (addition.repeated) {
+            return addition;
+        }
+
+        const { outcome } = addition;
         this.logger.log(
             `recipe "${outcome.title}" from ${source}: ${outcome.added} added${outcome.unknown?.length ? `, unknown product ${outcome.unknown.join(', ')}` : ''}`
         );
         this.events.emit('scan', { ...outcome, source });
 
-        return outcome;
+        return addition;
     }
 
     private async writeRecipe(

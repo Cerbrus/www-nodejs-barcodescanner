@@ -108,13 +108,18 @@ export class ScanService {
         return saved;
     }
 
-    public async recipeSentBefore(code: string, source: ScanSource, sentAt: Date): Promise<ScanOutcome | undefined> {
+    public async recipeSentBefore(
+        code: string,
+        source: ScanSource,
+        sentAt: Date,
+        manager: EntityManager
+    ): Promise<ScanOutcome | undefined> {
         const same: FindOptionsWhere<ScanEntity> = { code, source, result: In(RECIPE_RESULTS) };
         const firstTry: Array<FindOptionsWhere<ScanEntity>> =
             source === 'handheld'
                 ? [{ ...same, createdAt: Between(sentAt, new Date(sentAt.getTime() + MAX_HELD_MILLISECONDS)) }]
                 : [];
-        const scan = await this.scans.findOne({
+        const scan = await manager.getRepository(ScanEntity).findOne({
             where: [{ ...same, sentAt }, ...firstTry],
             order: { createdAt: 'ASC', id: 'ASC' },
             relations: { changes: true }

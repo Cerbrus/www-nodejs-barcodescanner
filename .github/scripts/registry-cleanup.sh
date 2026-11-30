@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+shopt -s inherit_errexit
 
 OWNER=${GITHUB_REPOSITORY_OWNER:?}
 REGISTRY=${REGISTRY:-ghcr.io}
@@ -72,7 +73,7 @@ versions_to_remove() {
     while [ ${#queue[@]} -gt 0 ]; do
         digest=${queue[0]}
         queue=("${queue[@]:1}")
-        children=$(children_of "$repository" "$token" "$digest")
+        children=$(children_of "$repository" "$token" "$digest") || return 2
         for child in $children; do
             if [ -z "${kept[$child]:-}" ]; then
                 kept[$child]=1
@@ -89,14 +90,19 @@ versions_to_remove() {
 }
 
 clean_package() {
-    local package=$1 repository token list removals total id digest tags removed=0
+    local package=$1 repository token list removals total id digest tags removed=0 status=0
     repository="${OWNER,,}/$package"
     token=$(pull_token "$repository")
     list=$(versions_of "$package")
     total=$(grep -c . <<< "$list" || true)
 
-    if ! removals=$(versions_to_remove "$repository" "$token" "$(date +%s)" <<< "$list"); then
+    removals=$(versions_to_remove "$repository" "$token" "$(date +%s)" <<< "$list") || status=$?
+    if [ "$status" -eq 1 ]; then
         echo "$package: no version is tagged latest, nothing is removed" >&2
+        return 1
+    fi
+    if [ "$status" -ne 0 ]; then
+        echo "$package: a manifest could not be read, nothing is removed" >&2
         return 1
     fi
 

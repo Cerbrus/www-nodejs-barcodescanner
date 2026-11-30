@@ -179,15 +179,7 @@ jobs:
             - name: Run the built app in a browser
               env:
                   NX_TASKS_RUNNER_DYNAMIC_OUTPUT: 'false'
-              run: |
-                  set -o pipefail
-                  yarn check:e2e 2>&1 | tee "$RUNNER_TEMP/e2e.log"
-            - name: Fail on a build over its budget
-              run: |
-                  if grep 'exceeded maximum budget' "$RUNNER_TEMP/e2e.log"; then
-                      echo "::error title=Budget::The web app's build exceeded a budget in apps/product-front/project.json."
-                      exit 1
-                  fi
+              run: yarn check:e2e
             - name: Show the page of a failed browser test
               if: failure()
               run: cat /tmp/barcodescanner-e2e-results/*/error-context.md | head -200
@@ -358,7 +350,7 @@ jobs:
               if: matrix.name == 'app'
               run: |
                   docker run --detach --name smoke --publish 127.0.0.1:3020:3020 \
-                      --env DATABASE_PATH=/tmp/app.db --env GOOGLE_CLIENT_ID= --env CONNECTORS=none "$IMAGE"
+                      --env DATABASE_PATH=/tmp/app.db --env GOOGLE_CLIENT_ID= --env LOGIN=off --env CONNECTORS=none "$IMAGE"
                   for _ in $(seq 60); do
                       if curl --silent --fail http://127.0.0.1:3020/api/v1/health; then
                           docker rm --force smoke >/dev/null

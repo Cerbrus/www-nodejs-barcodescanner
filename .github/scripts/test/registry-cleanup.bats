@@ -115,3 +115,38 @@ removed() {
     [ "$status" -eq 1 ]
     [ -z "$output" ]
 }
+
+@test "stops when the children of a kept index cannot be read" {
+    children_of() {
+        return 22
+    }
+    list=$(
+        version index 5 1.0.1,latest
+        version child 5
+    )
+
+    run versions_to_remove owner/barcodescanner-app token "$NOW" <<<"$list"
+
+    [ "$status" -eq 2 ]
+    [ -z "$output" ]
+}
+
+@test "removes nothing from a package whose manifests cannot be read" {
+    DRY_RUN=false
+    pull_token() {
+        echo token
+    }
+    versions_of() {
+        version index 5 1.0.2,latest
+        version child 5
+        version oldindex 5 1.0.1
+    }
+    children_of() {
+        return 22
+    }
+
+    run clean_package barcodescanner-app
+
+    [ "$status" -eq 1 ]
+    [ "$output" = 'barcodescanner-app: a manifest could not be read, nothing is removed' ]
+}
