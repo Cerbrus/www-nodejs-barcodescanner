@@ -9,6 +9,7 @@ const DEFAULT_GITHUB_API = 'https://api.github.com';
 const DEFAULT_GITHUB_REPOSITORY = 'Cerbrus/www-nodejs-barcodescanner';
 const DEFAULT_GEMINI_API = 'https://generativelanguage.googleapis.com/v1beta';
 const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
+const DEFAULT_GOOGLE_TOKEN_URL = 'https://oauth2.googleapis.com/token';
 
 const setting = (name: string): string | undefined => process.env[name] || undefined;
 const list = (value: string): Array<string> =>
@@ -44,6 +45,7 @@ export class AppConfig {
 
     public readonly googleClientId = setting('GOOGLE_CLIENT_ID') ?? '';
     public readonly googleClientSecret = setting('GOOGLE_CLIENT_SECRET') ?? '';
+    public readonly googleTokenUrl = setting('GOOGLE_TOKEN_URL') ?? DEFAULT_GOOGLE_TOKEN_URL;
     public readonly publicUrl = (setting('PUBLIC_URL') ?? '').replace(/\/+$/, '');
     public readonly agentToken = setting('AGENT_TOKEN') ?? '';
     public readonly allowedEmails = list(setting('ALLOWED_EMAILS') ?? '').map((email) => email.toLowerCase());

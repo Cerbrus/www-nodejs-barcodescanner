@@ -1,10 +1,10 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, ParseIntPipe, Patch, Post, Put } from '@nestjs/common';
 
-import { IssueDraft, IssueOptions, IssueProgress } from '@barcodescanner/shared';
+import { IssueOptions, IssuePreview, IssueProgress } from '@barcodescanner/shared';
 
 import { RemarkService } from '../../core/services/remark.service';
 import { RemarkEntity } from '../../data/entities';
-import { RemarkCreateDto, RemarkIssueDto, RemarkStateDto, RemarkTextDto } from '../dto/remark.dto';
+import { RemarkCreateDto, RemarkIssueDto, RemarkIssueSendDto, RemarkStateDto, RemarkTextDto } from '../dto/remark.dto';
 import { CurrentAccount } from '../guards/account.decorator';
 import { OwnerOnly } from '../guards/owner.decorator';
 import { Account } from '../http';
@@ -64,14 +64,17 @@ export class RemarkController {
     @OwnerOnly()
     @Post(':id/issue-draft')
     @HttpCode(200)
-    public issueDraft(@Param('id', ParseIntPipe) id: number, @Body() choice: RemarkIssueDto): Promise<IssueDraft> {
+    public issueDraft(@Param('id', ParseIntPipe) id: number, @Body() choice: RemarkIssueDto): Promise<IssuePreview> {
         return this.remarks.issueDraft(id, issueOptions(choice));
     }
 
     @OwnerOnly()
     @Post(':id/issue')
     @HttpCode(200)
-    public sendToGitHub(@Param('id', ParseIntPipe) id: number, @Body() choice: RemarkIssueDto): Promise<RemarkEntity> {
-        return this.remarks.sendToGitHub(id, issueOptions(choice));
+    public sendToGitHub(
+        @Param('id', ParseIntPipe) id: number,
+        @Body() choice: RemarkIssueSendDto
+    ): Promise<RemarkEntity> {
+        return this.remarks.sendToGitHub(id, issueOptions(choice), choice.revision);
     }
 }

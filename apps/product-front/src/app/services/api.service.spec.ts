@@ -134,7 +134,12 @@ describe('ApiService', () => {
             [() => api.editRemark(4, 'New', 'bug'), 'PUT', '/remarks/4', { text: 'New', kind: 'bug' }],
             [() => api.rejectRemark(4), 'DELETE', '/remarks/4'],
             [() => api.getIssueDraft(4, options), 'POST', '/remarks/4/issue-draft', options],
-            [() => api.sendRemarkToGitHub(4, options), 'POST', '/remarks/4/issue', options]
+            [
+                () => api.sendRemarkToGitHub(4, { ...options, revision: 'r1' }),
+                'POST',
+                '/remarks/4/issue',
+                { ...options, revision: 'r1' }
+            ]
         ];
 
         for (const [call, method, path, body] of calls) {

@@ -1,4 +1,5 @@
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
+import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -6,7 +7,7 @@ import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Observable, catchError, finalize, interval, merge, of, startWith, switchMap, tap } from 'rxjs';
 
-import { IssueDraft, IssueOptions, IssueStage, REMARK_KINDS, RemarkKind } from '@barcodescanner/shared';
+import { IssueOptions, IssuePreview, IssueStage, REMARK_KINDS, RemarkKind } from '@barcodescanner/shared';
 
 import { MarkdownComponent } from '../../components/markdown/markdown.component';
 import { SheetComponent } from '../../components/sheet/sheet.component';
@@ -81,7 +82,7 @@ export class RemarksPage {
     protected readonly loaded = signal(false);
     protected readonly sending = signal<Remark | undefined>(undefined);
     protected readonly options = signal<IssueOptions>(DEFAULT_OPTIONS);
-    protected readonly draft = signal<IssueDraft | undefined>(undefined);
+    protected readonly draft = signal<IssuePreview | undefined>(undefined);
     protected readonly busy = signal(false);
     protected readonly rejecting = signal<number | undefined>(undefined);
     protected readonly closing = signal<Remark | undefined>(undefined);
@@ -220,9 +221,14 @@ export class RemarksPage {
     }
 
     protected sendToGitHub(remark: Remark): void {
+        const draft = this.draft();
+        if (!draft) {
+            return;
+        }
+
         this.busy.set(true);
         this.api
-            .sendRemarkToGitHub(remark.id, this.options())
+            .sendRemarkToGitHub(remark.id, { ...this.options(), revision: draft.revision })
             .pipe(
                 tap((sent) => {
                     this.sending.set(undefined);
@@ -232,18 +238,24 @@ export class RemarksPage {
                     });
                 }),
                 switchMap(() => this.load()),
-                catchError(() => of(undefined)),
+                catchError((error: HttpErrorResponse) =>
+                    error.status === HttpStatusCode.Conflict
+                        ? this.load().pipe(switchMap(() => this.draftOf(remark)))
+                        : of(undefined)
+                ),
                 finalize(() => this.busy.set(false))
             )
             .subscribe();
     }
 
     private loadDraft(remark: Remark): void {
+        this.draftOf(remark).subscribe();
+    }
+
+    private draftOf(remark: Remark): Observable<IssuePreview> {
         this.draft.set(undefined);
-        this.api
-            .getIssueDraft(remark.id, this.options())
-            .pipe(tap((draft) => this.draft.set(draft)))
-            .subscribe();
+
+        return this.api.getIssueDraft(remark.id, this.options()).pipe(tap((draft) => this.draft.set(draft)));
     }
 
     private load(): Observable<RemarkList | undefined> {

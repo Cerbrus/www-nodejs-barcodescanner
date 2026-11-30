@@ -8,6 +8,7 @@ import { ListState } from '@barcodescanner/shared';
 
 import { AppConfig } from '../../config/app.config';
 import { CatalogItemEntity, ListEntryEntity, SectionEntity } from '../../data/entities';
+import { TransactionRunner } from '../../data/transaction.runner';
 
 interface SeedFile {
     sections: Array<{ id: string; name: string; order: number; emoji?: string }>;
@@ -28,6 +29,7 @@ export class SeedService implements OnApplicationBootstrap {
 
     constructor(
         private readonly dataSource: DataSource,
+        private readonly transactions: TransactionRunner,
         private readonly config: AppConfig
     ) {}
 
@@ -41,7 +43,7 @@ export class SeedService implements OnApplicationBootstrap {
         }
 
         const seed = JSON.parse(readFileSync(this.config.seedPath, 'utf-8')) as SeedFile;
-        await this.dataSource.transaction(async (manager) => {
+        await this.transactions.run(async (manager) => {
             await manager.insert(
                 SectionEntity,
                 seed.sections.map(({ id, name, order, emoji }) => ({ id, name, sortOrder: order, emoji }))

@@ -1,6 +1,6 @@
 import { BadRequestException, ConflictException, Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { EntityManager, In, IsNull, Not, Repository } from 'typeorm';
+import { Between, EntityManager, FindOptionsWhere, In, IsNull, Not, Repository } from 'typeorm';
 
 import {
     ProductSuggestion,
@@ -110,8 +110,13 @@ export class ScanService {
             throw new BadRequestException('This is not a recipe code the app can read');
         }
 
+        const sentBefore = scannedAt && (await this.recipeSentBefore(recipe, source, scannedAt));
+        if (sentBefore) {
+            return sentBefore;
+        }
+
         const outcome = await this.addRecipe(recipe, source, scannedAt);
-        await this.recipes.offerIfUnknown(recipe);
+        await this.afterCommit(this.recipes.offerIfUnknown(recipe), `offering recipe "${recipe.name.trim()}"`);
         if (source === 'handheld' && outcome.unknown?.length) {
             void this.push.notifyRecipePartial(recipe.name.trim(), outcome.unknown.length);
         }
@@ -125,22 +130,26 @@ export class ScanService {
             throw new BadRequestException('This is not a recipe code the app can read');
         }
 
-        const sentBefore = addedAt && (await this.recipeAddedAt(chosen, addedAt));
+        const source = scanned ? 'phone' : 'app';
+        const sentBefore = addedAt && (await this.recipeSentBefore(chosen, source, addedAt));
         if (sentBefore) {
             return sentBefore;
         }
 
-        const outcome = await this.addRecipe(chosen, scanned ? 'phone' : 'app', addedAt);
+        const outcome = await this.addRecipe(chosen, source, addedAt);
         if (scanned) {
-            await (save ? this.recipes.keepIfUnknown(scanned) : this.recipes.offerIfUnknown(scanned));
+            await this.afterCommit(
+                save ? this.recipes.keepIfUnknown(scanned) : this.recipes.offerIfUnknown(scanned),
+                `keeping recipe "${scanned.name.trim()}"`
+            );
         }
 
         return outcome;
     }
 
     public async addRecipe(recipe: RecipeContent, source: ScanSource, scannedAt?: Date): Promise<ScanOutcome> {
-        const at = this.acceptedTime(scannedAt);
-        const outcome = await this.transactions.run((manager) => this.writeRecipe(recipe, source, at, manager));
+        const sent = { at: this.acceptedTime(scannedAt), sentAt: scannedAt ?? null };
+        const outcome = await this.transactions.run((manager) => this.writeRecipe(recipe, source, sent, manager));
 
         this.logger.log(
             `recipe "${outcome.title}" from ${source}: ${outcome.added} added${outcome.unknown?.length ? `, unknown product ${outcome.unknown.join(', ')}` : ''}`
@@ -250,7 +259,7 @@ export class ScanService {
     private async writeRecipe(
         recipe: RecipeContent,
         source: ScanSource,
-        now: Date,
+        { at, sentAt }: { at: Date; sentAt: Date | null },
         manager: EntityManager
     ): Promise<ScanOutcome> {
         const ingredients = cleanIngredients(recipe.ingredients);
@@ -264,7 +273,8 @@ export class ScanService {
             code: writeRecipeCode({ name: title, ingredients }),
             source,
             result: unknown.length ? ('recipe_partial' as const) : ('recipe' as const),
-            createdAt: now,
+            createdAt: at,
+            sentAt,
             title
         });
 
@@ -348,10 +358,20 @@ export class ScanService {
         };
     }
 
-    private async recipeAddedAt(recipe: RecipeContent, addedAt: Date): Promise<ScanOutcome | undefined> {
+    private async recipeSentBefore(
+        recipe: RecipeContent,
+        source: ScanSource,
+        sentAt: Date
+    ): Promise<ScanOutcome | undefined> {
         const code = writeRecipeCode({ name: recipe.name.trim(), ingredients: cleanIngredients(recipe.ingredients) });
+        const same: FindOptionsWhere<ScanEntity> = { code, source, result: In(RECIPE_RESULTS) };
+        const firstTry: Array<FindOptionsWhere<ScanEntity>> =
+            source === 'handheld'
+                ? [{ ...same, createdAt: Between(sentAt, new Date(sentAt.getTime() + MAX_HELD_MILLISECONDS)) }]
+                : [];
         const scan = await this.scans.findOne({
-            where: { code, createdAt: addedAt, result: In(RECIPE_RESULTS) },
+            where: [{ ...same, sentAt }, ...firstTry],
+            order: { createdAt: 'ASC', id: 'ASC' },
             relations: { changes: true }
         });
 
@@ -365,6 +385,14 @@ export class ScanService {
                 unknown: []
             }
         );
+    }
+
+    private async afterCommit(work: Promise<unknown>, what: string): Promise<void> {
+        try {
+            await work;
+        } catch (error) {
+            this.logger.warn(`${what} failed after the scan was saved: ${error}`);
+        }
     }
 
     private acceptedTime(scannedAt?: Date): Date {

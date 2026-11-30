@@ -5,7 +5,7 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Observable, filter, finalize, tap } from 'rxjs';
 
-import { ScanSource } from '@barcodescanner/shared';
+import { AppEvents, ScanSource } from '@barcodescanner/shared';
 
 import { PullRefreshDirective } from '../../directives/pull-refresh.directive';
 import { withNote } from '../../display-name';
@@ -96,9 +96,9 @@ export class ShellComponent {
         this.remarks.start();
 
         events
-            .on<{ fromOwner: boolean }>('remark')
+            .on<AppEvents['remark']>('remark')
             .pipe(
-                filter((remark) => !remark.fromOwner && this.auth.owner()),
+                filter((remark) => 'fromOwner' in remark && !remark.fromOwner && this.auth.owner()),
                 tap(() =>
                     this.toasts.show({
                         kind: 'attention',

@@ -1,9 +1,10 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { computed, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Subject, of, throwError } from 'rxjs';
 
-import { IssueDraft } from '@barcodescanner/shared';
+import { IssuePreview } from '@barcodescanner/shared';
 
 import { FakeEvents, FakeRemarks, fakeEvents, fakeRemarks, texts } from '../../../testing/fakes';
 import { TranslateTesting } from '../../../testing/translate';
@@ -27,7 +28,12 @@ const remark = (id: number, extra: Partial<Remark> = {}): Remark => ({
     createdAt: '2026-11-14T10:00:00.000Z',
     ...extra
 });
-const DRAFT: IssueDraft = { title: 'Remark 1', body: '### What happened\n\nRemark 1', labels: ['bug'] };
+const DRAFT: IssuePreview = {
+    title: 'Remark 1',
+    body: '### What happened\n\nRemark 1',
+    labels: ['bug'],
+    revision: 'seen-1'
+};
 
 describe('RemarksPage', () => {
     let fixture: ComponentFixture<RemarksPage>;
@@ -409,7 +415,8 @@ describe('RemarksPage', () => {
         expect(api.sendRemarkToGitHub).toHaveBeenCalledWith(1, {
             includeDevice: true,
             includeAccount: false,
-            investigate: false
+            investigate: false,
+            revision: 'seen-1'
         });
         expect(page.querySelector('app-sheet')).toBeNull();
         expect(
@@ -453,6 +460,24 @@ describe('RemarksPage', () => {
                 ) as HTMLButtonElement
             ).disabled
         ).toBe(false);
+    });
+
+    it('shows the remark as it is now when it changed since the draft, and sends that only when pressed again', async () => {
+        api.sendRemarkToGitHub.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 409 })));
+        await open(OWNER, [remark(1)]);
+        await openMenu();
+        await press('remark.toGitHub');
+        api.getIssueDraft.mockReturnValue(of({ ...DRAFT, body: 'Changed', revision: 'seen-2' }));
+        api.getRemarks.mockClear();
+        await press('remark.sendToGitHub');
+
+        expect(api.getRemarks).toHaveBeenCalledTimes(1);
+        expect(api.getIssueDraft).toHaveBeenCalledTimes(2);
+        expect(page.querySelector('app-sheet pre')?.textContent).toBe('Changed');
+
+        api.sendRemarkToGitHub.mockReturnValue(of(remark(1, { issueNumber: 12 })));
+        await press('remark.sendToGitHub');
+        expect(api.sendRemarkToGitHub).toHaveBeenLastCalledWith(1, expect.objectContaining({ revision: 'seen-2' }));
     });
 
     it('reloads when a remark comes in, and keeps what it shows when the server cannot be reached', async () => {

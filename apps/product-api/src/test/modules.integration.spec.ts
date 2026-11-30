@@ -619,6 +619,33 @@ describe('scan flow against a real database', () => {
         assert.equal((await barcodes.get(CODE)).scanCount, mapped.count);
     });
 
+    it('writes nothing of a failing scan when a list change comes in while it runs', async () => {
+        const [butterId] = await otherProducts();
+        const before = {
+            scans: (await scans.history(100)).length,
+            entry: await list.getSnapshot(milkId, ''),
+            count: (await barcodes.get(CODE)).scanCount
+        };
+        const original = list.writeSnapshot.bind(list);
+        list.writeSnapshot = async (): Promise<void> => {
+            await wait(100);
+            throw new Error('disk full');
+        };
+
+        await wait(DEBOUNCE_MILLISECONDS + 100);
+        const failing = scans.register(CODE, 'phone');
+        const changed = list.change(randomUUID(), { catalogItemId: butterId, note: 'tussendoor', state: 'to_buy' });
+        await assert.rejects(failing, /disk full/);
+        list.writeSnapshot = original;
+        await changed;
+
+        assert.equal((await scans.history(100)).length, before.scans);
+        assert.deepEqual(await list.getSnapshot(milkId, ''), before.entry);
+        assert.equal((await barcodes.get(CODE)).scanCount, before.count);
+        assert.deepEqual(await list.getSnapshot(butterId, 'tussendoor'), { state: 'to_buy', quantity: 1 });
+        await list.remove(await entryIdOf(list, butterId, 'tussendoor'));
+    });
+
     it('keeps a recipe with its ingredients in order, and refuses a second of that name or an unknown product', async () => {
         const [butterId, eggsId] = await otherProducts();
         const made = await recipes.create({
@@ -707,6 +734,47 @@ describe('scan flow against a real database', () => {
         assert.equal(await list.getSnapshot(butterId, ''), undefined);
         assert.deepEqual(await list.getSnapshot(milkId, ''), { state: 'to_buy', quantity: 2 });
         await list.writeSnapshot(milkId, '', { state: 'to_buy', quantity: 1 });
+    });
+
+    it('adds a recipe that is sent again only once: a held handheld scan, or an addition sent hours later', async () => {
+        const [butterId] = await otherProducts();
+        const butter = async (): Promise<number | undefined> => (await list.getSnapshot(butterId, ''))?.quantity;
+        const code = `R1;Dubbel;${butterId}*2`;
+        await list.writeSnapshot(butterId, '', undefined);
+
+        const scannedAt = new Date(Date.now() - 3000);
+        const first = await scans.scanRecipe(code, 'handheld');
+        const resent = await scans.scanRecipe(code, 'handheld', scannedAt);
+        const resentAgain = await scans.scanRecipe(code, 'handheld', scannedAt);
+        assert.deepEqual([resent.scanId, resentAgain.scanId], [first.scanId, first.scanId]);
+        assert.equal(await butter(), 2);
+
+        await wait(5);
+        const held = new Date();
+        const heldFirst = await scans.scanRecipe(code, 'handheld', held);
+        assert.notEqual(heldFirst.scanId, first.scanId);
+        assert.equal((await scans.scanRecipe(code, 'handheld', held)).scanId, heldFirst.scanId);
+        assert.equal(await butter(), 4);
+
+        const addedAt = new Date(Date.now() - 2 * 60 * 60 * 1000);
+        const chosen = { name: 'Dubbel', ingredients: [{ catalogItemId: butterId, quantity: 2, note: '' }], addedAt };
+        const late = await scans.addChosen(chosen);
+        assert.equal((await scans.addChosen(chosen)).scanId, late.scanId);
+        assert.equal(await butter(), 6);
+
+        const offer = recipes.offerIfUnknown.bind(recipes);
+        recipes.offerIfUnknown = (): Promise<boolean> => Promise.reject(new Error('disk full'));
+        assert.equal((await scans.scanRecipe(code, 'handheld')).result, 'recipe');
+        recipes.offerIfUnknown = offer;
+        assert.equal(await butter(), 8);
+
+        for (let undo = 0; undo < 4; undo++) {
+            await scans.undo();
+        }
+        assert.equal(await butter(), undefined);
+        for (const { id } of await recipes.getOffers()) {
+            await recipes.dropOffer(id);
+        }
     });
 
     it('adds what it knows of a recipe that holds an unknown product', async () => {
@@ -922,6 +990,43 @@ describe('scan flow against a real database', () => {
         await recipes.delete(recipe.id);
         await recipes.delete(again.id);
         await catalog.deleteItem(draft.id);
+    });
+
+    it('leaves no draft product behind when an import fails halfway', async () => {
+        const imports = app.get(RecipeImportService);
+        const blank = { line: '', productId: 0, sectionId: 'vlees-vis', icon: '', emoji: '', quantity: 1, note: '' };
+        app.get(GeminiService).ask = (): Promise<Answer> =>
+            Promise.resolve({
+                value: {
+                    found: true,
+                    name: 'Halve soep',
+                    description: '',
+                    category: 'soup',
+                    ingredients: [
+                        { ...blank, newName: 'Kladvis' },
+                        { ...blank, newName: 'Kladkreeft' }
+                    ]
+                },
+                linkRead: true
+            });
+        const emitted: Array<string> = [];
+        const watch = app
+            .get(EventsService)
+            .stream()
+            .subscribe((event) => emitted.push(String(event.type)));
+        const original = recipes.createIn.bind(recipes);
+        recipes.createIn = (): Promise<number> => Promise.reject(new Error('disk full'));
+
+        await assert.rejects(imports.import('Halve soep: kladvis, kladkreeft'), /disk full/);
+        recipes.createIn = original;
+        watch.unsubscribe();
+
+        assert.deepEqual(await catalog.getItems('Klad'), []);
+        assert.equal(
+            (await recipes.getAll()).some(({ name }) => name === 'Halve soep'),
+            false
+        );
+        assert.deepEqual(emitted, []);
     });
 
     it('keeps the picture of an imported page in two sizes, and keeps the recipe when the picture fails', async () => {

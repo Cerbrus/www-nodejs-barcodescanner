@@ -28,6 +28,8 @@ import { ShaveHigher1764900000000 } from './migrations/1764900000000-shave-highe
 import { TurkishMarch1765000000000 } from './migrations/1765000000000-turkish-march';
 import { TuneReview1765100000000 } from './migrations/1765100000000-tune-review';
 import { BarcodeProposal1765200000000 } from './migrations/1765200000000-barcode-proposal';
+import { ScanSentAt1765340000000 } from './migrations/1765340000000-scan-sent-at';
+import { RemarkReceivedAt1765350000000 } from './migrations/1765350000000-remark-received-at';
 import { SnakeNamingStrategy } from './snake-naming.strategy';
 
 export function databaseOptions(databasePath: string): TypeOrmModuleOptions {
@@ -62,7 +64,9 @@ export function databaseOptions(databasePath: string): TypeOrmModuleOptions {
             ShaveHigher1764900000000,
             TurkishMarch1765000000000,
             TuneReview1765100000000,
-            BarcodeProposal1765200000000
+            BarcodeProposal1765200000000,
+            ScanSentAt1765340000000,
+            RemarkReceivedAt1765350000000
         ],
         migrationsRun: true,
         synchronize: false,

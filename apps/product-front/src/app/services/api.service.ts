@@ -4,8 +4,9 @@ import { Observable } from 'rxjs';
 
 import {
     BarcodeCandidate,
-    IssueDraft,
     IssueOptions,
+    IssuePreview,
+    IssueSending,
     RecipeContent,
     RecipePictureSize,
     RemarkKind,
@@ -42,6 +43,11 @@ import { SettingsService } from './settings/settings.service';
 
 const REMARK_FAILURES = new HttpContext().set(FAILURE_TEXTS, {
     409: 'remark.error.alreadyOnGitHub',
+    502: 'remark.error.gitHubFailed',
+    503: 'remark.error.gitHubOff'
+});
+const SEND_FAILURES = new HttpContext().set(FAILURE_TEXTS, {
+    409: 'remark.error.changedOrSent',
     502: 'remark.error.gitHubFailed',
     503: 'remark.error.gitHubOff'
 });
@@ -328,11 +334,11 @@ export class ApiService {
         return this.http.delete<void>(`${this.baseUrl}/remarks/${id}`, { context: REMARK_FAILURES });
     }
 
-    public getIssueDraft(id: number, options: IssueOptions): Observable<IssueDraft> {
-        return this.http.post<IssueDraft>(`${this.baseUrl}/remarks/${id}/issue-draft`, options);
+    public getIssueDraft(id: number, options: IssueOptions): Observable<IssuePreview> {
+        return this.http.post<IssuePreview>(`${this.baseUrl}/remarks/${id}/issue-draft`, options);
     }
 
-    public sendRemarkToGitHub(id: number, options: IssueOptions): Observable<Remark> {
-        return this.http.post<Remark>(`${this.baseUrl}/remarks/${id}/issue`, options, { context: REMARK_FAILURES });
+    public sendRemarkToGitHub(id: number, sending: IssueSending): Observable<Remark> {
+        return this.http.post<Remark>(`${this.baseUrl}/remarks/${id}/issue`, sending, { context: SEND_FAILURES });
     }
 }

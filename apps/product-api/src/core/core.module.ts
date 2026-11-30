@@ -13,6 +13,7 @@ import { EventsService } from './services/events.service';
 import { FeedbackService } from './services/feedback.service';
 import { GeminiService } from './services/gemini.service';
 import { GitHubService } from './services/github.service';
+import { GoogleLoginService } from './services/google-login.service';
 import { ListService } from './services/list.service';
 import { LogService } from './services/log.service';
 import { NamingService } from './services/naming.service';
@@ -25,6 +26,7 @@ import { RemarkService } from './services/remark.service';
 import { ScanService } from './services/scan.service';
 import { SeedService } from './services/seed.service';
 import { SessionService } from './services/session.service';
+import { WebPushService } from './services/web-push.service';
 
 const services = [
     AgentStatusService,
@@ -37,6 +39,7 @@ const services = [
     FeedbackService,
     GeminiService,
     GitHubService,
+    GoogleLoginService,
     ListService,
     LogService,
     NamingService,
@@ -48,7 +51,8 @@ const services = [
     RemarkService,
     ScanService,
     SeedService,
-    SessionService
+    SessionService,
+    WebPushService
 ];
 
 @Module({

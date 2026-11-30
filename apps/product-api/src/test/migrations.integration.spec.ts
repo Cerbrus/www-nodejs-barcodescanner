@@ -29,6 +29,8 @@ import { ShaveHigher1764900000000 } from '../data/migrations/1764900000000-shave
 import { TurkishMarch1765000000000 } from '../data/migrations/1765000000000-turkish-march';
 import { TuneReview1765100000000 } from '../data/migrations/1765100000000-tune-review';
 import { BarcodeProposal1765200000000 } from '../data/migrations/1765200000000-barcode-proposal';
+import { ScanSentAt1765340000000 } from '../data/migrations/1765340000000-scan-sent-at';
+import { RemarkReceivedAt1765350000000 } from '../data/migrations/1765350000000-remark-received-at';
 
 const folder = mkdtempSync(join(tmpdir(), 'barcodescanner-migrations-'));
 
@@ -488,6 +490,50 @@ describe('migrations', () => {
             { code: '8712345678906', proposal: null }
         ]);
         await database.query('DELETE FROM "barcode"');
+    });
+
+    it('takes the time a recipe scan was sent from the time it was saved, and takes the column away again', async () => {
+        const columns = async (): Promise<Array<string>> =>
+            ((await database.query('PRAGMA table_info("scan")')) as Array<{ name: string }>).map(({ name }) => name);
+        const runner = database.createQueryRunner();
+        await new ScanSentAt1765340000000().down(runner);
+        assert.ok(!(await columns()).includes('sent_at'));
+
+        await database.query(
+            `INSERT INTO "scan" ("code", "source", "result", "created_at") VALUES ('R1;Thee', 'app', 'recipe', '2026-11-29 08:00:00'), ('11223344', 'phone', 'added', '2026-11-29 08:01:00')`
+        );
+        await new ScanSentAt1765340000000().up(runner);
+        await runner.release();
+
+        assert.deepEqual(
+            await database.query(
+                `SELECT "code", "sent_at" FROM "scan" WHERE "code" IN ('R1;Thee', '11223344') ORDER BY "code"`
+            ),
+            [
+                { code: '11223344', sent_at: null },
+                { code: 'R1;Thee', sent_at: '2026-11-29 08:00:00' }
+            ]
+        );
+        await database.query(`DELETE FROM "scan" WHERE "code" IN ('R1;Thee', '11223344')`);
+    });
+
+    it('takes the time a remark came in from the time it was written, and takes the column away again', async () => {
+        const columns = async (): Promise<Array<string>> =>
+            ((await database.query('PRAGMA table_info("remark")')) as Array<{ name: string }>).map(({ name }) => name);
+        const runner = database.createQueryRunner();
+        await new RemarkReceivedAt1765350000000().down(runner);
+        assert.ok(!(await columns()).includes('received_at'));
+
+        await database.query(
+            `INSERT INTO "remark" ("kind", "text", "account", "created_at") VALUES ('note', 'oud', 'me@example.com', '2026-11-20 09:00:00')`
+        );
+        await new RemarkReceivedAt1765350000000().up(runner);
+        await runner.release();
+
+        assert.deepEqual(await database.query('SELECT "received_at" FROM "remark"'), [
+            { received_at: '2026-11-20 09:00:00' }
+        ]);
+        await database.query('DELETE FROM "remark"');
     });
 
     it('gives every recipe an empty picture and picture source, and takes both columns away again', async () => {

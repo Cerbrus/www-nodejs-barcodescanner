@@ -6,9 +6,18 @@ export interface Session {
     expiresAt: number;
 }
 
+export interface GoogleIdentity {
+    aud?: string;
+    iss?: string;
+    email?: string;
+    email_verified?: boolean;
+}
+
 export const SESSION_COOKIE = 'session';
 export const SESSION_LIFETIME_SECONDS = 90 * 24 * 60 * 60;
 export const SESSION_RENEW_AFTER_SECONDS = 24 * 60 * 60;
+
+const GOOGLE_ISSUERS = ['https://accounts.google.com', 'accounts.google.com'];
 
 export function safeEqual(left: string, right: string): boolean {
     const a = Buffer.from(left);
@@ -57,6 +66,27 @@ export function parseCookies(header?: string): Record<string, string> {
 
 export function isAllowedEmail(email: string, allowed: Array<string>): boolean {
     return allowed.includes(email.trim().toLowerCase());
+}
+
+export function readIdToken(token?: string): GoogleIdentity | undefined {
+    try {
+        const identity: unknown = JSON.parse(Buffer.from(token?.split('.')[1] ?? '', 'base64url').toString());
+
+        return identity && typeof identity === 'object' ? (identity as GoogleIdentity) : undefined;
+    } catch {
+        return undefined;
+    }
+}
+
+export function genuineEmail(identity: GoogleIdentity | undefined, clientId: string): string | undefined {
+    const genuine =
+        clientId &&
+        identity?.aud === clientId &&
+        GOOGLE_ISSUERS.includes(identity.iss ?? '') &&
+        identity.email_verified === true &&
+        typeof identity.email === 'string';
+
+    return genuine ? identity.email?.trim().toLowerCase() || undefined : undefined;
 }
 
 function signature(payload: string, secret: string): string {

@@ -23,7 +23,7 @@ export interface AppEvents {
     feedback: { name: string; steps: Array<SoundStep> };
     feedback_settings: { event?: string; soundId: string };
     agent: AgentStatus;
-    remark: { id: number; kind: RemarkKind; fromOwner: boolean };
+    remark: { id: number; kind: RemarkKind; fromOwner: boolean } | { id: number; changed: true };
     recipe: { recipeId: number; deleted?: true } | { offered: boolean };
 }
 

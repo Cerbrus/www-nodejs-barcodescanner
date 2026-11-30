@@ -24,6 +24,9 @@ export class ScanEntity {
     @Column({ type: 'datetime', nullable: true })
     public undoneAt?: Date | null;
 
+    @Column({ type: 'datetime', nullable: true })
+    public sentAt?: Date | null;
+
     @Column({ type: 'integer', nullable: true })
     public catalogItemId?: number | null;
 

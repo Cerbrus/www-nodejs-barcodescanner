@@ -1,3 +1,5 @@
+import { createHash } from 'crypto';
+
 import {
     IssueDraft,
     IssueOptions,
@@ -116,6 +118,12 @@ export function issueFromRemark(remark: RemarkContent, options: IssueOptions): I
         body: sections.join('\n\n'),
         labels: [...LABEL[remark.kind], ...(options.investigate ? [INVESTIGATE_LABEL] : [])]
     };
+}
+
+export function issueRevision({ title, body, labels }: IssueDraft): string {
+    return createHash('sha256')
+        .update(JSON.stringify([title, body, labels]))
+        .digest('base64url');
 }
 
 export function isFinalStage(stage: IssueStage): boolean {

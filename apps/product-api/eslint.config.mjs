@@ -10,10 +10,27 @@ export default [
                 {
                     selector: "MemberExpression[object.name='process'][property.name='env']",
                     message: 'Read settings through AppConfig (src/config/app.config.ts), not from process.env.'
+                },
+                {
+                    selector: "CallExpression[callee.property.name='transaction']",
+                    message:
+                        'Run transactions through TransactionRunner (src/data/transaction.runner.ts), which queues them.'
                 }
             ]
         },
-        ignores: ['src/config/app.config.ts', 'src/test/**', '**/*.spec.ts']
+        ignores: ['src/config/app.config.ts', 'src/data/transaction.runner.ts', 'src/test/**', '**/*.spec.ts']
+    },
+    {
+        files: ['src/data/transaction.runner.ts'],
+        rules: {
+            'no-restricted-syntax': [
+                'error',
+                {
+                    selector: "MemberExpression[object.name='process'][property.name='env']",
+                    message: 'Read settings through AppConfig (src/config/app.config.ts), not from process.env.'
+                }
+            ]
+        }
     },
     {
         files: ['src/core/**/*.ts'],

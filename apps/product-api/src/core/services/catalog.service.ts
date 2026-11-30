@@ -74,17 +74,32 @@ export class CatalogService {
     }
 
     public async createItem(input: NewCatalogItem): Promise<CatalogItemEntity> {
-        await this.assertValid(input);
-        const item = await this.items.save({ ...input, custom: true });
+        const item = await this.insertItem(input, this.items.manager);
         this.events.emit('catalog', { catalogItemId: item.id });
 
         return item;
     }
 
+    public async insertItem(input: NewCatalogItem, manager: EntityManager): Promise<CatalogItemEntity> {
+        await this.assertValid(input, manager);
+        const { name, sectionId, icon, emoji, stocked, draft } = input;
+
+        return manager.getRepository(CatalogItemEntity).save({
+            name,
+            sectionId,
+            icon,
+            emoji,
+            stocked,
+            draft,
+            custom: true
+        });
+    }
+
     public async updateItem(id: number, input: CatalogItemInput): Promise<CatalogItemEntity> {
         await this.getItem(id);
-        await this.assertValid(input, id);
-        await this.items.update(id, input);
+        await this.assertValid(input, this.items.manager, id);
+        const { name, sectionId, icon, emoji, stocked } = input;
+        await this.items.update(id, { name, sectionId, icon, emoji, stocked });
         this.events.emit('catalog', { catalogItemId: id });
 
         return this.getItem(id);
@@ -143,13 +158,13 @@ export class CatalogService {
         }
     }
 
-    private async assertValid(input: CatalogItemInput, ownId?: number): Promise<void> {
-        if (input.sectionId && !(await this.sections.existsBy({ id: input.sectionId }))) {
+    private async assertValid(input: CatalogItemInput, manager: EntityManager, ownId?: number): Promise<void> {
+        if (input.sectionId && !(await manager.getRepository(SectionEntity).existsBy({ id: input.sectionId }))) {
             throw new NotFoundException(`Section ${input.sectionId} does not exist`);
         }
 
         if (input.name) {
-            const sameName = await this.items.findOneBy({ name: input.name });
+            const sameName = await manager.getRepository(CatalogItemEntity).findOneBy({ name: input.name });
             if (sameName && sameName.id !== ownId) {
                 throw new ConflictException(`A catalog item named "${input.name}" already exists`);
             }

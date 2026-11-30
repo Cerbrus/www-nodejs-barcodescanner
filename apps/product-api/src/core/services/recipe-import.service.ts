@@ -1,8 +1,10 @@
 import { Injectable, Logger, UnprocessableEntityException } from '@nestjs/common';
+import { EntityManager } from 'typeorm';
 
 import { RecipeIngredient } from '@barcodescanner/shared';
 
 import { RecipeEntity } from '../../data/entities';
+import { TransactionRunner } from '../../data/transaction.runner';
 import {
     IMPORT_SCHEMA,
     NewProduct,
@@ -18,6 +20,7 @@ import {
     sourceToRead
 } from '../rules/recipe-import';
 import { CatalogService } from './catalog.service';
+import { EventsService } from './events.service';
 import { GeminiService } from './gemini.service';
 import { RecipePageService } from './recipe-page.service';
 import { RecipePictureService } from './recipe-picture.service';
@@ -34,7 +37,9 @@ export class RecipeImportService {
         private readonly catalog: CatalogService,
         private readonly recipes: RecipeService,
         private readonly pictures: RecipePictureService,
-        private readonly pages: RecipePageService
+        private readonly pages: RecipePageService,
+        private readonly transactions: TransactionRunner,
+        private readonly events: EventsService
     ) {}
 
     public get available(): boolean {
@@ -57,27 +62,36 @@ export class RecipeImportService {
             throw new UnprocessableEntityException('No recipe could be read from this');
         }
 
-        const drafts = new Map<string, number>();
-        const ingredients: Array<RecipeIngredient> = [];
-        for (const { catalogItemId, product, quantity, note, text } of read.rows) {
-            ingredients.push({
-                catalogItemId: catalogItemId ?? (await this.draftOf(product, drafts)),
-                quantity,
-                note,
-                text
-            });
-        }
-        const recipe = await this.recipes.create({
-            name: freeName(
-                read.name,
-                (await this.recipes.getAll()).map(({ name }) => name)
-            ),
-            description: read.description,
-            sourceUrl: linkIn(source),
-            category: read.category,
-            ingredients
+        const takenNames = (await this.recipes.getAll()).map(({ name }) => name);
+        const { recipeId, drafts } = await this.transactions.run(async (manager) => {
+            const made = new Map<string, number>();
+            const ingredients: Array<RecipeIngredient> = [];
+            for (const { catalogItemId, product, quantity, note, text } of read.rows) {
+                ingredients.push({
+                    catalogItemId: catalogItemId ?? (await this.draftOf(product, made, manager)),
+                    quantity,
+                    note,
+                    text
+                });
+            }
+            const id = await this.recipes.createIn(
+                {
+                    name: freeName(read.name, takenNames),
+                    description: read.description,
+                    sourceUrl: linkIn(source),
+                    category: read.category,
+                    ingredients
+                },
+                manager
+            );
+
+            return { recipeId: id, drafts: [...made.values()] };
         });
-        this.logger.log(`recipe "${recipe.name}" imported, ${drafts.size} draft product(s) made`);
+        for (const catalogItemId of drafts) {
+            this.events.emit('catalog', { catalogItemId });
+        }
+        const recipe = await this.recipes.announce(recipeId);
+        this.logger.log(`recipe "${recipe.name}" imported, ${drafts.length} draft product(s) made`);
 
         return page?.picture ? this.withPicture(recipe, page.picture) : recipe;
     }
@@ -113,7 +127,11 @@ export class RecipeImportService {
         return undefined;
     }
 
-    private async draftOf(product: NewProduct | undefined, made: Map<string, number>): Promise<number> {
+    private async draftOf(
+        product: NewProduct | undefined,
+        made: Map<string, number>,
+        manager: EntityManager
+    ): Promise<number> {
         const { name, sectionId, icon, emoji } = product as NewProduct;
         const key = name.toLowerCase();
         const known = made.get(key);
@@ -121,13 +139,10 @@ export class RecipeImportService {
             return known;
         }
 
-        const draft = await this.catalog.createItem({
-            name,
-            sectionId,
-            icon: this.catalog.defaultIcon(name) ?? icon,
-            emoji,
-            draft: true
-        });
+        const draft = await this.catalog.insertItem(
+            { name, sectionId, icon: this.catalog.defaultIcon(name) ?? icon, emoji, draft: true },
+            manager
+        );
         made.set(key, draft.id);
 
         return draft.id;

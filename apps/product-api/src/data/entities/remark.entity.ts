@@ -32,6 +32,9 @@ export class RemarkEntity {
     public createdAt: Date;
 
     @Column({ type: 'datetime', nullable: true })
+    public receivedAt?: Date | null;
+
+    @Column({ type: 'datetime', nullable: true })
     public closedAt?: Date | null;
 
     @Column({ type: 'integer', nullable: true })

@@ -10,7 +10,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { MoreThan, Not, Repository } from 'typeorm';
 
-import { IssueDraft, IssueOptions, IssueProgress, RemarkKind } from '@barcodescanner/shared';
+import { IssueOptions, IssuePreview, IssueProgress, RemarkKind } from '@barcodescanner/shared';
 
 import { AppConfig } from '../../config/app.config';
 import { RemarkEntity } from '../../data/entities';
@@ -21,6 +21,7 @@ import {
     cleanTarget,
     isFinalStage,
     issueFromRemark,
+    issueRevision,
     progressOfIssue,
     tooManyRemarks,
     withRelease
@@ -69,7 +70,7 @@ export class RemarkService {
 
     public async create(writer: RemarkWriter, input: RemarkInput, now = new Date()): Promise<RemarkEntity> {
         const recent = await this.remarks.count({
-            where: { account: writer.email, createdAt: MoreThan(new Date(now.getTime() - HOUR_MILLISECONDS)) }
+            where: { account: writer.email, receivedAt: MoreThan(new Date(now.getTime() - HOUR_MILLISECONDS)) }
         });
         if (tooManyRemarks(recent)) {
             throw new HttpException('Too many remarks in the last hour', HttpStatus.TOO_MANY_REQUESTS);
@@ -83,7 +84,8 @@ export class RemarkService {
             target: cleanTarget(input.target) ?? null,
             context: cleanContext(input.context),
             account: writer.email,
-            createdAt: input.writtenAt && input.writtenAt < now ? input.writtenAt : now
+            createdAt: input.writtenAt && input.writtenAt < now ? input.writtenAt : now,
+            receivedAt: now
         });
 
         this.logger.log(`remark ${remark.id} (${remark.kind}) written on ${remark.page || 'an unknown page'}`);
@@ -134,8 +136,10 @@ export class RemarkService {
 
     public async setState(id: number, state: RemarkState): Promise<RemarkEntity> {
         const remark = await this.get(id);
+        const saved = await this.remarks.save({ ...remark, state, closedAt: state === 'closed' ? new Date() : null });
+        this.changed(id);
 
-        return this.remarks.save({ ...remark, state, closedAt: state === 'closed' ? new Date() : null });
+        return saved;
     }
 
     public async edit(writer: RemarkWriter, id: number, text: string, kind?: RemarkKind): Promise<RemarkEntity> {
@@ -152,6 +156,7 @@ export class RemarkService {
 
         const saved = await this.remarks.save({ ...remark, text: text.trim(), kind: kind ?? remark.kind });
         this.logger.log(`remark ${id} edited`);
+        this.changed(id);
 
         return saved;
     }
@@ -167,21 +172,34 @@ export class RemarkService {
 
         await this.remarks.save({ ...remark, state: REJECTED_STATE, closedAt: new Date() });
         this.logger.log(`remark ${id} rejected`);
+        this.changed(id);
     }
 
-    public async issueDraft(id: number, options: IssueOptions): Promise<IssueDraft> {
-        return issueFromRemark(await this.get(id), options);
+    public async issueDraft(id: number, options: IssueOptions): Promise<IssuePreview> {
+        const draft = issueFromRemark(await this.get(id), options);
+
+        return { ...draft, revision: issueRevision(draft) };
     }
 
-    public async sendToGitHub(id: number, options: IssueOptions): Promise<RemarkEntity> {
+    public async sendToGitHub(id: number, options: IssueOptions, revision: string): Promise<RemarkEntity> {
         const remark = await this.get(id);
         if (remark.issueUrl) {
             throw new ConflictException('This remark is already on GitHub');
         }
+        const draft = issueFromRemark(remark, options);
+        if (issueRevision(draft) !== revision) {
+            throw new ConflictException('This remark changed since the draft was shown');
+        }
 
-        const issue = await this.github.createIssue(issueFromRemark(remark, options));
+        const issue = await this.github.createIssue(draft);
+        const saved = await this.remarks.save({ ...remark, issueNumber: issue.number, issueUrl: issue.url });
+        this.changed(id);
 
-        return this.remarks.save({ ...remark, issueNumber: issue.number, issueUrl: issue.url });
+        return saved;
+    }
+
+    private changed(id: number): void {
+        this.events.emit('remark', { id, changed: true });
     }
 
     private progressOfIssue(number: number, now: number): Promise<IssueProgress | undefined> {

@@ -3,9 +3,11 @@ import { describe, it } from 'node:test';
 
 import {
     SESSION_LIFETIME_SECONDS,
+    genuineEmail,
     isAllowedEmail,
     newSession,
     parseCookies,
+    readIdToken,
     safeEqual,
     signSession,
     verifySession
@@ -63,5 +65,41 @@ describe('helpers', () => {
     it('compares secrets of different length without failing', () => {
         assert.equal(safeEqual('abc', 'abc'), true);
         assert.equal(safeEqual('abc', 'abcd'), false);
+    });
+});
+
+describe('Google identity', () => {
+    const genuine = {
+        aud: 'client-1',
+        iss: 'https://accounts.google.com',
+        email: ' Me@Example.com ',
+        email_verified: true
+    };
+
+    it('takes the address of a verified account that Google issued for this client', () => {
+        assert.equal(genuineEmail(genuine, 'client-1'), 'me@example.com');
+        assert.equal(genuineEmail({ ...genuine, iss: 'accounts.google.com' }, 'client-1'), 'me@example.com');
+    });
+
+    it('refuses another client, another issuer, an unverified address or no address', () => {
+        assert.equal(genuineEmail({ ...genuine, aud: 'client-2' }, 'client-1'), undefined);
+        assert.equal(genuineEmail(genuine, ''), undefined);
+        assert.equal(genuineEmail({ ...genuine, aud: '' }, ''), undefined);
+        assert.equal(genuineEmail({ ...genuine, iss: 'https://evil.example.com' }, 'client-1'), undefined);
+        assert.equal(genuineEmail({ ...genuine, iss: undefined }, 'client-1'), undefined);
+        assert.equal(genuineEmail({ ...genuine, email_verified: false }, 'client-1'), undefined);
+        assert.equal(genuineEmail({ ...genuine, email_verified: undefined }, 'client-1'), undefined);
+        assert.equal(genuineEmail({ ...genuine, email: undefined }, 'client-1'), undefined);
+        assert.equal(genuineEmail({ ...genuine, email: ' ' }, 'client-1'), undefined);
+        assert.equal(genuineEmail(undefined, 'client-1'), undefined);
+    });
+
+    it('reads the identity from the middle part of an ID token', () => {
+        const payload = Buffer.from(JSON.stringify(genuine)).toString('base64url');
+
+        assert.deepEqual(readIdToken(`header.${payload}.signature`), genuine);
+        assert.equal(readIdToken('header.not-json.signature'), undefined);
+        assert.equal(readIdToken(`header.${Buffer.from('7').toString('base64url')}.signature`), undefined);
+        assert.equal(readIdToken(undefined), undefined);
     });
 });

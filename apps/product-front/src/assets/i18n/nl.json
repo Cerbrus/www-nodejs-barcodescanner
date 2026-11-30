@@ -495,6 +495,7 @@
         "rejectConfirm": "Deze feedback afwijzen? Hij verdwijnt uit de lijst.",
         "toGitHub": "Naar GitHub",
         "error": {
+            "changedOrSent": "De opmerking is intussen veranderd of verstuurd; bekijk hem opnieuw",
             "alreadyOnGitHub": "Staat al op GitHub; de lijst wordt bijgewerkt",
             "gitHubFailed": "GitHub nam de opmerking niet aan; probeer het later opnieuw",
             "gitHubOff": "Versturen naar GitHub is niet ingesteld"

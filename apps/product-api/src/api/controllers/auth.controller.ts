@@ -10,6 +10,7 @@ import {
     parseCookies,
     safeEqual
 } from '../../core/rules/session';
+import { GoogleLoginService } from '../../core/services/google-login.service';
 import { SessionService } from '../../core/services/session.service';
 import { Public } from '../guards/public.decorator';
 import { CookieOptions, HttpRequest, HttpResponse, cookieHeader } from '../http';
@@ -21,18 +22,9 @@ interface AuthState {
     email?: string;
 }
 
-interface GoogleIdentity {
-    aud?: string;
-    iss?: string;
-    email?: string;
-    email_verified?: boolean;
-}
-
 const STATE_COOKIE = 'oauth_state';
 const STATE_LIFETIME_MILLISECONDS = 10 * 60 * 1000;
 const GOOGLE_AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
-const GOOGLE_TOKEN_URL = 'https://oauth2.googleapis.com/token';
-const GOOGLE_ISSUERS = ['https://accounts.google.com', 'accounts.google.com'];
 const LOGIN_PAGE = '/#/login';
 
 @Public()
@@ -42,7 +34,8 @@ export class AuthController {
 
     constructor(
         private readonly config: AppConfig,
-        private readonly sessions: SessionService
+        private readonly sessions: SessionService,
+        private readonly googleLogin: GoogleLoginService
     ) {}
 
     @Get('me')
@@ -98,13 +91,8 @@ export class AuthController {
             return;
         }
 
-        const identity = await this.exchange(code);
-        const email = identity?.email?.toLowerCase();
-        const genuine =
-            identity?.aud === this.config.googleClientId &&
-            GOOGLE_ISSUERS.includes(identity.iss ?? '') &&
-            identity.email_verified;
-        if (!email || !genuine) {
+        const email = await this.googleLogin.emailFor(code);
+        if (!email) {
             response.redirect(`${LOGIN_PAGE}?error=failed`);
             return;
         }
@@ -123,32 +111,6 @@ export class AuthController {
     @HttpCode(204)
     public logout(@Res({ passthrough: true }) response: HttpResponse): void {
         response.clearCookie(SESSION_COOKIE, this.cookieOptions());
-    }
-
-    private async exchange(code: string): Promise<GoogleIdentity | undefined> {
-        try {
-            const answer = await fetch(GOOGLE_TOKEN_URL, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: new URLSearchParams({
-                    code,
-                    client_id: this.config.googleClientId,
-                    client_secret: this.config.googleClientSecret,
-                    redirect_uri: this.config.redirectUri,
-                    grant_type: 'authorization_code'
-                })
-            });
-            const tokens = (await answer.json()) as { id_token?: string; error?: string };
-            if (!answer.ok || !tokens.id_token) {
-                this.logger.warn(`Google refused the login code: ${tokens.error ?? answer.status}`);
-                return undefined;
-            }
-
-            return JSON.parse(Buffer.from(tokens.id_token.split('.')[1], 'base64url').toString()) as GoogleIdentity;
-        } catch (error) {
-            this.logger.warn(`Google could not be reached for the login: ${error}`);
-            return undefined;
-        }
     }
 
     private setSession(response: HttpResponse, email: string): void {

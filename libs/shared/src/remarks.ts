@@ -54,3 +54,11 @@ export interface IssueDraft {
     body: string;
     labels: Array<string>;
 }
+
+export interface IssuePreview extends IssueDraft {
+    revision: string;
+}
+
+export interface IssueSending extends IssueOptions {
+    revision: string;
+}

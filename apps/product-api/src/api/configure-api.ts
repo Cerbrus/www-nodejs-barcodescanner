@@ -20,7 +20,7 @@ export function configureApi(app: NestExpressApplication): void {
     app.use(compression({ filter: isCompressed }));
     app.setGlobalPrefix(API_PREFIX);
     app.enableVersioning({ type: VersioningType.URI });
-    app.useGlobalPipes(new ValidationPipe({ transform: true }));
+    app.useGlobalPipes(new ValidationPipe({ transform: true, whitelist: true, forbidNonWhitelisted: true }));
     app.useBodyParser('json', { type: JSON_BODY_TYPES });
     app.useBodyParser('raw', { type: PICTURE_BODY_TYPE, limit: MAX_RECIPE_PICTURE_BYTES });
     useContentPolicyHeaders(app.get(ContentPolicyService).headers);

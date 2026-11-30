@@ -9,6 +9,7 @@ import {
     compareVersions,
     isFinalStage,
     issueFromRemark,
+    issueRevision,
     progressOfIssue,
     tooManyRemarks,
     withRelease
@@ -109,6 +110,15 @@ describe('remarks', () => {
             /### Device\n\n- Browser: Safari\n- Viewport: 390 × 844\n- Installed as app: yes\n- Connected: yes\n- Changes waiting: 2\n- Message on screen: "Melk afgevinkt"/
         );
         assert.match(full, /### Sent by\n\nguest@example\.com/);
+    });
+
+    it('gives an issue a revision that changes with its text, its labels and what it includes', () => {
+        const shown = issueRevision(issueFromRemark(remark(), least));
+
+        assert.equal(issueRevision(issueFromRemark(remark(), least)), shown);
+        assert.notEqual(issueRevision(issueFromRemark(remark({ text: 'Another text' }), least)), shown);
+        assert.notEqual(issueRevision(issueFromRemark(remark({ kind: 'wish' }), least)), shown);
+        assert.notEqual(issueRevision(issueFromRemark(remark(), everything)), shown);
     });
 
     it('copes with a remark that has no target and no context', () => {

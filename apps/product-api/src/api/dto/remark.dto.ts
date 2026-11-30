@@ -62,3 +62,10 @@ export class RemarkIssueDto {
     @IsBoolean()
     public investigate?: boolean;
 }
+
+export class RemarkIssueSendDto extends RemarkIssueDto {
+    @IsString()
+    @IsNotEmpty()
+    @MaxLength(100)
+    public revision: string;
+}

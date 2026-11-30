@@ -1,10 +1,11 @@
 import { Injectable, MessageEvent } from '@nestjs/common';
-import { Observable, Subject, interval, map, merge } from 'rxjs';
+import { Observable, Subject, filter, interval, map, merge } from 'rxjs';
 
 export type AppEventType =
     'scan' | 'list' | 'barcode' | 'catalog' | 'log' | 'feedback' | 'feedback_settings' | 'agent' | 'remark' | 'recipe';
 
 const HEARTBEAT_MILLISECONDS = 25000;
+const OWNER_EVENTS: Array<string> = ['log', 'agent', 'feedback', 'feedback_settings'];
 
 @Injectable()
 export class EventsService {
@@ -14,9 +15,12 @@ export class EventsService {
         this.events$.next({ type, data });
     }
 
-    public stream(): Observable<MessageEvent> {
+    public stream(owner = true): Observable<MessageEvent> {
         const heartbeat$ = interval(HEARTBEAT_MILLISECONDS).pipe(map((): MessageEvent => ({ type: 'ping', data: {} })));
+        const events$ = owner
+            ? this.events$
+            : this.events$.pipe(filter(({ type }) => !OWNER_EVENTS.includes(String(type))));
 
-        return merge(this.events$, heartbeat$);
+        return merge(events$, heartbeat$);
     }
 }

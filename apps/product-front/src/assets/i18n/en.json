@@ -495,6 +495,7 @@
         "rejectConfirm": "Reject this feedback? It disappears from the list.",
         "toGitHub": "To GitHub",
         "error": {
+            "changedOrSent": "The remark changed or was sent in the meantime; look at it again",
             "alreadyOnGitHub": "Already on GitHub; the list will update",
             "gitHubFailed": "GitHub did not accept the remark; try again later",
             "gitHubOff": "Sending to GitHub is not set up"

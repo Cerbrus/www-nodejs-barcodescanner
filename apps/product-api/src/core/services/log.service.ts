@@ -21,7 +21,17 @@ const MAX_FILE_BYTES = 256 * 1024;
 const MAX_OLD_FILES = 3;
 const STARTUP_NOISE = ['RouterExplorer', 'RoutesResolver', 'InstanceLoader'];
 
-class LogBuffer {
+function readRow(row: string): Array<Omit<LogLine, 'id'>> {
+    try {
+        const { time, source, level, message } = JSON.parse(row) as LogLine;
+
+        return [{ time, source, level, message }];
+    } catch {
+        return [];
+    }
+}
+
+export class LogBuffer {
     private readonly lines: Array<LogLine> = [];
     private nextId = 1;
     private listener?: (line: LogLine) => void;
@@ -60,9 +70,8 @@ class LogBuffer {
                 .filter((file) => existsSync(file))
                 .map((file) => readFileSync(file, 'utf-8'))
                 .join('');
-            for (const row of text.split('\n').filter(Boolean).slice(-MAX_LINES)) {
-                const { time, source, level, message } = JSON.parse(row) as LogLine;
-                this.lines.push({ id: this.nextId++, time, source, level, message });
+            for (const line of text.split('\n').filter(Boolean).slice(-MAX_LINES).flatMap(readRow)) {
+                this.lines.push({ id: this.nextId++, ...line });
             }
             this.fileBytes = existsSync(this.file) ? statSync(this.file).size : 0;
         } catch {

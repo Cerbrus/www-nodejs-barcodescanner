@@ -16,6 +16,7 @@ import { configureApi } from '../api/configure-api';
 import { AppConfig } from '../config/app.config';
 import { AppConfigModule } from '../config/config.module';
 import { SESSION_COOKIE } from '../core/rules/session';
+import { EventsService } from '../core/services/events.service';
 import { RemarkService } from '../core/services/remark.service';
 import { SessionService } from '../core/services/session.service';
 import { RemarkEntity } from '../data/entities';
@@ -114,6 +115,8 @@ describe('remarks over HTTP', () => {
         (await call<{ id: number }>('POST', '/remarks', headers, remark)).body.id;
     const listed = async (headers: Record<string, string>): Promise<Array<Remark>> =>
         (await call<{ remarks: Array<Remark> }>('GET', '/remarks', headers)).body.remarks;
+    const revisionOf = async (id: unknown, options: object = {}): Promise<string> =>
+        (await call<{ revision: string }>('POST', `/remarks/${id}/issue-draft`, asOwner, options)).body.revision;
 
     before(async () => {
         github = createServer((request, response) => {
@@ -292,7 +295,9 @@ describe('remarks over HTTP', () => {
 
     it('sends a remark to GitHub once, with the token, and remembers the issue', async () => {
         const id = (await listed(asGuest)).find((remark) => remark.text === 'The pill is white on white')?.id;
-        const sent = await call<Remark>('POST', `/remarks/${id}/issue`, asOwner, { investigate: true });
+        const revision = await revisionOf(id, { investigate: true });
+        assert.equal((await call('POST', `/remarks/${id}/issue`, asOwner, { investigate: true })).status, 400);
+        const sent = await call<Remark>('POST', `/remarks/${id}/issue`, asOwner, { investigate: true, revision });
 
         assert.deepEqual(
             [sent.status, sent.body.issueNumber, sent.body.issueUrl],
@@ -306,7 +311,7 @@ describe('remarks over HTTP', () => {
         assert.deepEqual(received[0].body.labels, ['bug', 'investigate']);
         assert.doesNotMatch(received[0].body.body, /guest@example\.com/);
 
-        assert.equal((await call('POST', `/remarks/${id}/issue`, asOwner, {})).status, 409);
+        assert.equal((await call('POST', `/remarks/${id}/issue`, asOwner, { revision })).status, 409);
         assert.equal(received.length, 1);
         assert.equal(
             (await listed(asGuest)).find((remark) => remark.id === id)?.issueUrl,
@@ -318,10 +323,30 @@ describe('remarks over HTTP', () => {
         const id = await write(asOwner, { kind: 'wish', text: 'Sort by aisle' });
         githubStatus = 403;
 
-        assert.equal((await call('POST', `/remarks/${id}/issue`, asOwner, {})).status, 502);
+        const revision = await revisionOf(id);
+        assert.equal((await call('POST', `/remarks/${id}/issue`, asOwner, { revision })).status, 502);
         assert.equal((await listed(asOwner)).find((remark) => remark.id === id)?.issueUrl, null);
 
         githubStatus = 201;
+    });
+
+    it('refuses to send a remark that its writer changed after the owner saw the draft', async () => {
+        const id = await write(asGuest, { kind: 'bug', text: 'Harmless' });
+        const sentBefore = received.length;
+        const revision = await revisionOf(id, { investigate: true });
+        assert.equal((await call('PUT', `/remarks/${id}`, asGuest, { text: 'Something else' })).status, 200);
+
+        assert.equal(
+            (await call('POST', `/remarks/${id}/issue`, asOwner, { investigate: true, revision })).status,
+            409
+        );
+        assert.equal(
+            (await call('POST', `/remarks/${id}/issue`, asOwner, { investigate: true, revision: await revisionOf(id) }))
+                .status,
+            409
+        );
+        assert.equal(received.length, sentBefore);
+        assert.equal((await call('DELETE', `/remarks/${id}`, asOwner)).status, 204);
     });
 
     it('lets the owner reject any remark and a writer only their own, hides it, and keeps the row', async () => {
@@ -461,15 +486,46 @@ describe('remarks over HTTP', () => {
         assert.deepEqual([...slow.entries()], [...before.entries()]);
     });
 
-    it('stops an account after thirty remarks in an hour, without stopping the others', async () => {
+    it('stops an account after thirty remarks in an hour, also when they claim to be written long ago, without stopping the others', async () => {
         const answers: Array<number> = [];
+        const longAgo = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
         for (let count = 0; count < 31; count++) {
-            answers.push((await call('POST', '/remarks', asOther, { kind: 'note', text: `note ${count}` })).status);
+            const remark = { kind: 'note', text: `note ${count}`, ...(count % 2 ? { writtenAt: longAgo } : {}) };
+            answers.push((await call('POST', '/remarks', asOther, remark)).status);
         }
 
         assert.equal(answers.filter((status) => status === 201).length, 29);
         assert.equal(answers.at(-1), 429);
         assert.equal((await call('POST', '/remarks', asOwner, { kind: 'note', text: 'still fine' })).status, 201);
+    });
+
+    it('tells the other devices when a remark is changed, closed, rejected or sent, without its text', async () => {
+        const id = await write(asGuest, { kind: 'note', text: 'secret words' });
+        const emitted: Array<unknown> = [];
+        const watch = app
+            .get(EventsService)
+            .stream()
+            .subscribe((event) => emitted.push(event.data));
+
+        await call('PUT', `/remarks/${id}`, asGuest, { text: 'other secret words' });
+        await call('PATCH', `/remarks/${id}`, asOwner, { state: 'closed' });
+        await call('PATCH', `/remarks/${id}`, asOwner, { state: 'open' });
+        await call('POST', `/remarks/${id}/issue`, asOwner, { revision: await revisionOf(id) });
+        const rejected = await write(asGuest, { kind: 'note', text: 'gone' });
+        await call('DELETE', `/remarks/${rejected}`, asGuest);
+        watch.unsubscribe();
+
+        assert.deepEqual(
+            emitted.filter((data) => (data as { changed?: true }).changed),
+            [
+                { id, changed: true },
+                { id, changed: true },
+                { id, changed: true },
+                { id, changed: true },
+                { id: rejected, changed: true }
+            ]
+        );
+        assert.doesNotMatch(JSON.stringify(emitted), /secret words/);
     });
 
     it('records which account a push subscription belongs to', async () => {

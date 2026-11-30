@@ -4,11 +4,12 @@ import { dirname } from 'path';
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { WebPushError, generateVAPIDKeys, sendNotification } from 'web-push';
+import { WebPushError, generateVAPIDKeys } from 'web-push';
 
 import { AppConfig } from '../../config/app.config';
 import { PushSubscriptionEntity } from '../../data/entities';
 import { BarcodeService } from './barcode.service';
+import { WebPushService } from './web-push.service';
 
 interface VapidKeys {
     publicKey: string;
@@ -90,6 +91,7 @@ export class PushService {
     constructor(
         @InjectRepository(PushSubscriptionEntity) private readonly subscriptions: Repository<PushSubscriptionEntity>,
         private readonly barcodes: BarcodeService,
+        private readonly sender: WebPushService,
         private readonly config: AppConfig
     ) {}
 
@@ -183,7 +185,7 @@ export class PushService {
                     this.payload(compose(TEXTS[language] ?? TEXTS[DEFAULT_LANGUAGE]), badge, language, origin)
                 );
                 try {
-                    await sendNotification({ endpoint, keys: { p256dh, auth } }, payload, {
+                    await this.sender.send({ endpoint, keys: { p256dh, auth } }, payload, {
                         TTL: TIME_TO_LIVE_SECONDS,
                         vapidDetails: { subject: this.config.pushSubject, ...keys }
                     });

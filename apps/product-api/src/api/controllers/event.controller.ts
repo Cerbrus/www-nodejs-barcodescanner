@@ -5,9 +5,10 @@ import { AppConfig } from '../../config/app.config';
 import { EventsService } from '../../core/services/events.service';
 import { FeedbackService } from '../../core/services/feedback.service';
 import { SessionService } from '../../core/services/session.service';
+import { CurrentAccount } from '../guards/account.decorator';
 import { Agent } from '../guards/agent.decorator';
 import { CalledBy } from '../guards/caller.decorator';
-import { Caller, HttpRequest, cookieHeader } from '../http';
+import { Account, Caller, HttpRequest, cookieHeader } from '../http';
 
 const SESSION_CHECK_MILLISECONDS = 60 * 1000;
 
@@ -22,7 +23,11 @@ export class EventController {
 
     @Agent()
     @Sse()
-    public stream(@Req() request: HttpRequest, @CalledBy() caller: Caller): Observable<MessageEvent> {
+    public stream(
+        @Req() request: HttpRequest,
+        @CalledBy() caller: Caller,
+        @CurrentAccount() account: Account
+    ): Observable<MessageEvent> {
         if (caller === 'agent') {
             const announcement$ = from(this.feedback.takeUpdateAnnouncement()).pipe(
                 filter((event): event is MessageEvent => event !== undefined)
@@ -38,6 +43,6 @@ export class EventController {
             filter(() => !this.sessions.read(cookieHeader(request)))
         );
 
-        return this.events.stream().pipe(takeUntil(sessionEnded$));
+        return this.events.stream(account.owner).pipe(takeUntil(sessionEnded$));
     }
 }

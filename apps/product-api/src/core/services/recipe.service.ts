@@ -72,22 +72,29 @@ export class RecipeService {
     }
 
     public async create(input: RecipeInput): Promise<RecipeEntity> {
-        const id = await this.transactions.run(async (manager) => {
-            const { name, description } = await this.checked(input, manager);
-            const now = new Date();
-            const recipe = await manager.getRepository(RecipeEntity).save({
-                name,
-                description,
-                category: input.category ?? DEFAULT_RECIPE_CATEGORY,
-                sourceUrl: input.sourceUrl?.trim() ?? '',
-                createdAt: now,
-                updatedAt: now
-            });
-            await this.writeIngredients(recipe.id, input.ingredients, manager);
+        const id = await this.transactions.run((manager) => this.createIn(input, manager));
 
-            return recipe.id;
+        return this.announce(id);
+    }
+
+    public async createIn(input: RecipeInput, manager: EntityManager): Promise<number> {
+        const { name, description } = await this.checked(input, manager);
+        const now = new Date();
+        const recipe = await manager.getRepository(RecipeEntity).save({
+            name,
+            description,
+            category: input.category ?? DEFAULT_RECIPE_CATEGORY,
+            sourceUrl: input.sourceUrl?.trim() ?? '',
+            createdAt: now,
+            updatedAt: now
         });
-        await this.forgetOffersOf(id);
+        await this.writeIngredients(recipe.id, input.ingredients, manager);
+        await manager.getRepository(RecipeOfferEntity).delete({ code: codeOf(input) });
+
+        return recipe.id;
+    }
+
+    public announce(id: number): Promise<RecipeEntity> {
         this.events.emit('recipe', { recipeId: id });
 
         return this.get(id);
@@ -169,8 +176,13 @@ export class RecipeService {
             return;
         }
 
-        await this.createFrom(recipe);
-        await this.offers.delete({ code });
+        const id = await this.transactions.run(async (manager) => {
+            const created = await this.createFrom(recipe, manager);
+            await manager.getRepository(RecipeOfferEntity).delete({ code });
+
+            return created;
+        });
+        await this.announce(id);
     }
 
     public async getOffers(): Promise<Array<RecipeOffer>> {
@@ -199,11 +211,14 @@ export class RecipeService {
         if (!recipe) {
             throw new BadRequestException(`Recipe offer ${id} cannot be read`);
         }
-        const saved = await this.createFrom(recipe);
-        await this.offers.delete(id);
-        this.events.emit('recipe', { recipeId: saved.id });
+        const savedId = await this.transactions.run(async (manager) => {
+            const created = await this.createFrom(recipe, manager);
+            await manager.getRepository(RecipeOfferEntity).delete(id);
 
-        return saved;
+            return created;
+        });
+
+        return this.announce(savedId);
     }
 
     public async dropOffer(id: number): Promise<void> {
@@ -260,13 +275,19 @@ export class RecipeService {
         this.events.emit('catalog', { catalogItemId: id, deleted: true });
     }
 
-    private async createFrom(recipe: RecipeContent): Promise<RecipeEntity> {
-        const unknown = await this.catalog.unknownIds(recipe.ingredients.map(({ catalogItemId }) => catalogItemId));
+    private async createFrom(recipe: RecipeContent, manager: EntityManager): Promise<number> {
+        const unknown = await this.catalog.unknownIds(
+            recipe.ingredients.map(({ catalogItemId }) => catalogItemId),
+            manager
+        );
 
-        return this.create({
-            name: recipe.name,
-            ingredients: recipe.ingredients.filter(({ catalogItemId }) => !unknown.includes(catalogItemId))
-        });
+        return this.createIn(
+            {
+                name: recipe.name,
+                ingredients: recipe.ingredients.filter(({ catalogItemId }) => !unknown.includes(catalogItemId))
+            },
+            manager
+        );
     }
 
     private async offer(id: number): Promise<RecipeOfferEntity> {

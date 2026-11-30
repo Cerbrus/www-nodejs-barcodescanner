@@ -197,6 +197,7 @@ describe('ShellComponent', () => {
         open();
         const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
         events.emit('remark', { id: 1, kind: 'bug', fromOwner: true });
+        events.emit('remark', { id: 3, changed: true });
         fixture.detectChanges();
         expect(page.querySelector('.toast')).toBeNull();
 

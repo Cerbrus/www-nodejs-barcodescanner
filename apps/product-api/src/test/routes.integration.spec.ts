@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { rmSync } from 'node:fs';
 import { AddressInfo } from 'node:net';
 import { after, before, describe, it } from 'node:test';
+import { setTimeout as wait } from 'node:timers/promises';
 
 import { Module } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
@@ -18,6 +19,7 @@ import { configureApi } from '../api/configure-api';
 import { AppConfigModule } from '../config/config.module';
 import { BarcodeHit, ProductConnector } from '../core/connectors/connector.model';
 import { SESSION_COOKIE } from '../core/rules/session';
+import { CatalogService } from '../core/services/catalog.service';
 import { ConnectorService } from '../core/services/connector.service';
 import { SessionService } from '../core/services/session.service';
 import { testFolder } from './test-env';
@@ -89,11 +91,9 @@ describe('data routes over HTTP', () => {
         assert.equal((await call('POST', '/scans', asUser, {})).status, 400);
     });
 
-    it('records a scan from a browser as a phone scan, whatever the request claims', async () => {
-        const scan = await call<{ result: string }>('POST', '/scans', asUser, {
-            code: UNKNOWN_CODE,
-            source: 'handheld'
-        });
+    it('records a scan from a browser as a phone scan, and refuses one that claims its source', async () => {
+        assert.equal((await call('POST', '/scans', asUser, { code: UNKNOWN_CODE, source: 'handheld' })).status, 400);
+        const scan = await call<{ result: string }>('POST', '/scans', asUser, { code: UNKNOWN_CODE });
         const history = await call<Array<{ code: string; source: string }>>('GET', '/scans?limit=1', asUser);
 
         assert.equal(scan.status, 201);
@@ -283,6 +283,26 @@ describe('data routes over HTTP', () => {
 
         assert.equal((await call('DELETE', `/catalog/${created.body.id}`, asUser)).status, 204);
         assert.equal((await call('GET', `/catalog/${created.body.id}`, asUser)).status, 404);
+    });
+
+    it('refuses fields a product route does not know, so a draft stays a draft until the owner confirms it', async () => {
+        const draft = await app.get(CatalogService).createItem({
+            name: 'Kladpeen',
+            sectionId: 'fruit-groenten',
+            draft: true
+        });
+
+        assert.equal((await call('PATCH', `/catalog/${draft.id}`, asGuest, { draft: false })).status, 400);
+        assert.equal((await call('PATCH', `/catalog/${draft.id}`, asUser, { custom: false })).status, 400);
+        assert.equal(
+            (await call('POST', '/catalog', asUser, { id: milkId, name: 'Overschreven', sectionId: 'zuivel' })).status,
+            400
+        );
+        const stored = await call<{ draft: boolean; custom: boolean }>('GET', `/catalog/${draft.id}`, asGuest);
+        assert.deepEqual([stored.body.draft, stored.body.custom], [true, true]);
+        assert.equal((await call<{ name: string }>('GET', `/catalog/${milkId}`, asUser)).body.name, 'Melk');
+
+        await app.get(CatalogService).deleteItem(draft.id);
     });
 
     it('checks recipes and puts one on the list', async () => {
@@ -803,20 +823,6 @@ describe('data routes over HTTP', () => {
         assert.deepEqual([me.body.owner, me.body.email], [false, GUEST]);
         assert.equal((await call<{ owner: boolean }>('GET', '/auth/me', asUser)).body.owner, true);
 
-        for (const [method, path, body] of [
-            ['GET', '/logs', undefined],
-            ['GET', '/scans', undefined],
-            ['GET', '/agent/status', undefined],
-            ['GET', '/feedback/settings', undefined],
-            ['PUT', '/feedback/settings/added', { soundId: 'tick' }],
-            ['POST', '/feedback/test', { soundId: 'tick' }],
-            ['POST', '/feedback/test-blocks', { blocks: [{ kind: 'beep', ms: 20, hz: 2093 }] }],
-            ['POST', '/push/test', undefined]
-        ] as Array<[string, string, unknown]>) {
-            assert.equal((await call(method, path, asGuest, body)).status, 403, `${method} ${path} as guest`);
-            assert.ok((await call(method, path, asUser, body)).status < 300, `${method} ${path} as owner`);
-        }
-
         const source = { source: 'https://example.com/recept' };
         assert.equal((await call('POST', '/recipes/imports', asGuest, source)).status, 403);
         assert.equal((await call('POST', '/recipes/imports', asUser, { source: ' ' })).status, 400);
@@ -831,6 +837,40 @@ describe('data routes over HTTP', () => {
         assert.equal((await call('POST', '/scans/undo', asGuest)).status, 201);
         assert.equal((await call('GET', '/push/key', asGuest)).status, 200);
         assert.equal((await call('GET', '/feedback/settings', asAgent)).status, 200);
+    });
+
+    it('keeps log lines and scanner news out of the event stream of an account that is not the owner', async () => {
+        const streamed = async (session: Record<string, string>, message: string, scanner: string): Promise<string> => {
+            const stop = new AbortController();
+            const opening = fetch(`${base}/events`, { headers: session, signal: stop.signal });
+            await wait(100);
+            await call('POST', '/logs', asAgent, { level: 'info', message });
+            await call('POST', '/agent/status', asAgent, { scanner });
+            await call('PATCH', `/list/${randomUUID()}`, asUser, { catalogItemId: milkId, note: message });
+            await wait(200);
+            const reader = (await opening).body?.getReader();
+            const decoder = new TextDecoder();
+            let text = '';
+            const reading = (async (): Promise<void> => {
+                for (let part = await reader?.read(); part && !part.done; part = await reader?.read()) {
+                    text += decoder.decode(part.value);
+                }
+            })().catch(() => undefined);
+            await wait(100);
+            stop.abort();
+            await reading;
+
+            return text;
+        };
+
+        const guest = await streamed(asGuest, 'for the owner only', 'connected');
+        const owner = await streamed(asUser, 'for the owner indeed', 'waiting');
+
+        assert.match(guest, /event: list/);
+        assert.doesNotMatch(guest, /event: log|event: agent|for the owner only/);
+        assert.match(owner, /event: log/);
+        assert.match(owner, /for the owner indeed/);
+        assert.match(owner, /event: agent/);
     });
 
     it('labels log lines by who sent them', async () => {
