@@ -30,6 +30,8 @@ import { TuneReview1765100000000 } from './migrations/1765100000000-tune-review'
 import { BarcodeProposal1765200000000 } from './migrations/1765200000000-barcode-proposal';
 import { ScanSentAt1765340000000 } from './migrations/1765340000000-scan-sent-at';
 import { RemarkReceivedAt1765350000000 } from './migrations/1765350000000-remark-received-at';
+import { ProductNameKey1765360000000 } from './migrations/1765360000000-product-name-key';
+import { ForeignKeyNames1765370000000 } from './migrations/1765370000000-foreign-key-names';
 import { SnakeNamingStrategy } from './snake-naming.strategy';
 
 export function databaseOptions(databasePath: string): TypeOrmModuleOptions {
@@ -66,7 +68,9 @@ export function databaseOptions(databasePath: string): TypeOrmModuleOptions {
             TuneReview1765100000000,
             BarcodeProposal1765200000000,
             ScanSentAt1765340000000,
-            RemarkReceivedAt1765350000000
+            RemarkReceivedAt1765350000000,
+            ProductNameKey1765360000000,
+            ForeignKeyNames1765370000000
         ],
         migrationsRun: true,
         synchronize: false,

@@ -1,7 +1,7 @@
 import { Injectable, Logger, UnprocessableEntityException } from '@nestjs/common';
 import { EntityManager } from 'typeorm';
 
-import { RecipeIngredient } from '@barcodescanner/shared';
+import { RecipeIngredient, productNameKey } from '@barcodescanner/shared';
 
 import { RecipeEntity } from '../../data/entities';
 import { TransactionRunner } from '../../data/transaction.runner';
@@ -133,7 +133,7 @@ export class RecipeImportService {
         manager: EntityManager
     ): Promise<number> {
         const { name, sectionId, icon, emoji } = product as NewProduct;
-        const key = name.toLowerCase();
+        const key = productNameKey(name);
         const known = made.get(key);
         if (known) {
             return known;

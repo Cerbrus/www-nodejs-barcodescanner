@@ -1,24 +1,26 @@
 import { readFileSync } from 'fs';
 import { readdir } from 'fs/promises';
 
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { EntityManager, In, Like, QueryFailedError, Repository } from 'typeorm';
+import { EntityManager, FindOptionsWhere, In, Like, QueryFailedError, Repository } from 'typeorm';
+
+import { CatalogItemInput, cleanProductName, productNameKey } from '@barcodescanner/shared';
 
 import { AppConfig } from '../../config/app.config';
 import { CatalogItemEntity, SectionEntity } from '../../data/entities';
+import { repositoryFor } from '../../data/repository-for';
 import { EventsService } from './events.service';
 
-export interface CatalogItemInput {
-    name?: string;
-    sectionId?: string;
-    icon?: string;
-    emoji?: string;
-    stocked?: boolean;
-}
-
 export type NewCatalogItem = Required<Pick<CatalogItemInput, 'name' | 'sectionId'>> &
-    CatalogItemInput & { draft?: boolean };
+    CatalogItemInput & { draft?: boolean; custom?: boolean };
+
+export interface NewSection {
+    id: string;
+    name: string;
+    sortOrder: number;
+    emoji?: string;
+}
 
 const usedElsewhere = (error: unknown): boolean =>
     error instanceof QueryFailedError &&
@@ -57,20 +59,24 @@ export class CatalogService {
         return item;
     }
 
-    public async unknownIds(ids: Array<number>, manager?: EntityManager): Promise<Array<number>> {
-        const items = manager ? manager.getRepository(CatalogItemEntity) : this.items;
-        const known = new Set((await items.find({ where: { id: In(ids) }, select: { id: true } })).map(({ id }) => id));
+    public async missingIds(
+        ids: Array<number>,
+        { listable }: { listable: boolean },
+        manager?: EntityManager
+    ): Promise<Array<number>> {
+        const where: FindOptionsWhere<CatalogItemEntity> = listable ? { id: In(ids), draft: false } : { id: In(ids) };
+        const found = await repositoryFor(this.items, manager).find({ where, select: { id: true } });
+        const present = new Set(found.map(({ id }) => id));
 
-        return [...new Set(ids)].filter((id) => !known.has(id));
+        return [...new Set(ids)].filter((id) => !present.has(id));
     }
 
-    public async notForList(ids: Array<number>, manager?: EntityManager): Promise<Array<number>> {
-        const items = manager ? manager.getRepository(CatalogItemEntity) : this.items;
-        const listable = new Set(
-            (await items.find({ where: { id: In(ids), draft: false }, select: { id: true } })).map(({ id }) => id)
-        );
+    public hasSections(): Promise<boolean> {
+        return this.sections.exists();
+    }
 
-        return [...new Set(ids)].filter((id) => !listable.has(id));
+    public async insertSections(sections: Array<NewSection>, manager: EntityManager): Promise<void> {
+        await manager.getRepository(SectionEntity).insert(sections);
     }
 
     public async createItem(input: NewCatalogItem): Promise<CatalogItemEntity> {
@@ -81,25 +87,28 @@ export class CatalogService {
     }
 
     public async insertItem(input: NewCatalogItem, manager: EntityManager): Promise<CatalogItemEntity> {
-        await this.assertValid(input, manager);
-        const { name, sectionId, icon, emoji, stocked, draft } = input;
+        await this.checkSection(input.sectionId, manager);
+        const name = await this.freeName(input.name, manager);
+        const { sectionId, icon, emoji, stocked, draft, custom = true } = input;
 
         return manager.getRepository(CatalogItemEntity).save({
             name,
+            nameKey: productNameKey(name),
             sectionId,
             icon,
             emoji,
             stocked,
             draft,
-            custom: true
+            custom
         });
     }
 
     public async updateItem(id: number, input: CatalogItemInput): Promise<CatalogItemEntity> {
         await this.getItem(id);
-        await this.assertValid(input, this.items.manager, id);
-        const { name, sectionId, icon, emoji, stocked } = input;
-        await this.items.update(id, { name, sectionId, icon, emoji, stocked });
+        await this.checkSection(input.sectionId, this.items.manager);
+        const name = input.name === undefined ? undefined : await this.freeName(input.name, this.items.manager, id);
+        const { sectionId, icon, emoji, stocked } = input;
+        await this.items.update(id, { name, nameKey: name && productNameKey(name), sectionId, icon, emoji, stocked });
         this.events.emit('catalog', { catalogItemId: id });
 
         return this.getItem(id);
@@ -144,7 +153,7 @@ export class CatalogService {
 
     public defaultIcon(name: string): string | undefined {
         this.seedIcons ??= this.readSeedIcons();
-        return this.seedIcons.get(name.toLowerCase());
+        return this.seedIcons.get(productNameKey(name));
     }
 
     private readSeedIcons(): Map<string, string> {
@@ -152,22 +161,30 @@ export class CatalogService {
             const seed = JSON.parse(readFileSync(this.config.seedPath, 'utf-8')) as {
                 items: Array<{ name: string; icon?: string }>;
             };
-            return new Map(seed.items.flatMap(({ name, icon }) => (icon ? [[name.toLowerCase(), icon] as const] : [])));
+            return new Map(
+                seed.items.flatMap(({ name, icon }) => (icon ? [[productNameKey(name), icon] as const] : []))
+            );
         } catch {
             return new Map();
         }
     }
 
-    private async assertValid(input: CatalogItemInput, manager: EntityManager, ownId?: number): Promise<void> {
-        if (input.sectionId && !(await manager.getRepository(SectionEntity).existsBy({ id: input.sectionId }))) {
-            throw new NotFoundException(`Section ${input.sectionId} does not exist`);
+    private async checkSection(sectionId: string | undefined, manager: EntityManager): Promise<void> {
+        if (sectionId && !(await manager.getRepository(SectionEntity).existsBy({ id: sectionId }))) {
+            throw new NotFoundException(`Section ${sectionId} does not exist`);
+        }
+    }
+
+    private async freeName(typed: string, manager: EntityManager, ownId?: number): Promise<string> {
+        const name = cleanProductName(typed);
+        if (!name) {
+            throw new BadRequestException('A catalog item needs a name');
+        }
+        const sameName = await manager.getRepository(CatalogItemEntity).findOneBy({ nameKey: productNameKey(name) });
+        if (sameName && sameName.id !== ownId) {
+            throw new ConflictException(`A catalog item named "${sameName.name}" already exists`);
         }
 
-        if (input.name) {
-            const sameName = await manager.getRepository(CatalogItemEntity).findOneBy({ name: input.name });
-            if (sameName && sameName.id !== ownId) {
-                throw new ConflictException(`A catalog item named "${input.name}" already exists`);
-            }
-        }
+        return name;
     }
 }

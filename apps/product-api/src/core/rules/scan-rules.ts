@@ -1,6 +1,7 @@
 import { ListState, ScanResult } from '@barcodescanner/shared';
 
 export const DEBOUNCE_MILLISECONDS = 1000;
+export const MAX_HELD_MILLISECONDS = 60 * 60 * 1000;
 
 export interface EntrySnapshot {
     state: ListState;
@@ -65,4 +66,10 @@ export function decideScan(context: ScanContext): ScanDecision {
     }
 
     return collecting ? collectEntry(entry) : addOneToEntry(entry);
+}
+
+export function acceptedTime(now: Date, scannedAt?: Date): Date {
+    const age = scannedAt ? now.getTime() - scannedAt.getTime() : 0;
+
+    return scannedAt && age >= 0 && age <= MAX_HELD_MILLISECONDS ? scannedAt : now;
 }

@@ -1,10 +1,12 @@
-import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, Index, OneToMany, PrimaryGeneratedColumn, Relation } from 'typeorm';
 
 import { ListState, ScanResult, ScanSource } from '@barcodescanner/shared';
 
 import { ScanChangeEntity } from './scan-change.entity';
 
 @Entity('scan')
+@Index('idx_scan_code', ['code'])
+@Index('idx_scan_created_at', ['createdAt'])
 export class ScanEntity {
     @PrimaryGeneratedColumn()
     public id: number;
@@ -46,5 +48,5 @@ export class ScanEntity {
     public title?: string | null;
 
     @OneToMany(() => ScanChangeEntity, (change) => change.scan)
-    public changes?: Array<ScanChangeEntity>;
+    public changes?: Relation<Array<ScanChangeEntity>>;
 }

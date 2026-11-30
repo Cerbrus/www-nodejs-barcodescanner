@@ -2,19 +2,14 @@ import { randomBytes } from 'crypto';
 
 import { Controller, Get, HttpCode, Logger, Post, Query, Req, Res } from '@nestjs/common';
 
+import { AuthState } from '@barcodescanner/shared';
+
 import { AppConfig } from '../../config/app.config';
 import { SESSION_COOKIE, Session, newSession, parseCookies, renewal, safeEqual } from '../../core/rules/session';
 import { GoogleLoginService } from '../../core/services/google-login.service';
 import { SessionService } from '../../core/services/session.service';
 import { Public } from '../guards/public.decorator';
 import { CookieOptions, HttpRequest, HttpResponse, cookieHeader } from '../http';
-
-interface AuthState {
-    enabled: boolean;
-    authenticated: boolean;
-    owner: boolean;
-    email?: string;
-}
 
 const STATE_COOKIE = 'oauth_state';
 const STATE_LIFETIME_MILLISECONDS = 10 * 60 * 1000;

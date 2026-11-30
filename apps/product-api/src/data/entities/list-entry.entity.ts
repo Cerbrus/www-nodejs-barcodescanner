@@ -1,4 +1,4 @@
-import { Column, Entity, JoinColumn, ManyToOne, PrimaryColumn, Unique } from 'typeorm';
+import { Column, Entity, JoinColumn, ManyToOne, PrimaryColumn, Relation, Unique } from 'typeorm';
 
 import { ListState } from '@barcodescanner/shared';
 
@@ -14,8 +14,8 @@ export class ListEntryEntity {
     public catalogItemId: number;
 
     @ManyToOne(() => CatalogItemEntity, { onDelete: 'CASCADE' })
-    @JoinColumn({ name: 'catalog_item_id' })
-    public catalogItem?: CatalogItemEntity;
+    @JoinColumn({ name: 'catalog_item_id', foreignKeyConstraintName: 'fk_list_entry_catalog_item' })
+    public catalogItem?: Relation<CatalogItemEntity>;
 
     @Column({ type: 'varchar' })
     public state: ListState;

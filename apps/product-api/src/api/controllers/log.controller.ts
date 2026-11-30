@@ -1,6 +1,8 @@
 import { Body, Controller, DefaultValuePipe, Get, HttpCode, ParseIntPipe, Post, Query } from '@nestjs/common';
 
-import { LogLine, LogService } from '../../core/services/log.service';
+import { LogLine } from '@barcodescanner/shared';
+
+import { LogService } from '../../core/services/log.service';
 import { LogLineDto } from '../dto/log-line.dto';
 import { Agent } from '../guards/agent.decorator';
 import { CalledBy } from '../guards/caller.decorator';

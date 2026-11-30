@@ -1,7 +1,10 @@
 import { Body, Controller, Delete, Get, HttpCode, Post } from '@nestjs/common';
 
-import { PushResult, PushService } from '../../core/services/push.service';
-import { PushEndpointDto, PushSubscriptionDto } from '../dto/push-subscription.dto';
+import { PushResult } from '@barcodescanner/shared';
+
+import { PushService } from '../../core/services/push.service';
+import { PushEndpointDto } from '../dto/push-endpoint.dto';
+import { PushSubscriptionDto } from '../dto/push-subscription.dto';
 import { CurrentAccount } from '../guards/account.decorator';
 import { OwnerOnly } from '../guards/owner.decorator';
 import { Account } from '../http';

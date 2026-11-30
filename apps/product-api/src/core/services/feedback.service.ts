@@ -13,7 +13,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
-import { EventSound, NO_SOUND, RANDOM_TUNE, Sound, SoundBlock } from '@barcodescanner/shared';
+import { EventSound, MAX_SOUND_NAME_LENGTH, NO_SOUND, RANDOM_TUNE, Sound, SoundBlock } from '@barcodescanner/shared';
 
 import { AppConfig } from '../../config/app.config';
 import { FeedbackSettingEntity, SoundEntity } from '../../data/entities';
@@ -22,7 +22,6 @@ import {
     FALLBACK_EVENTS,
     FEEDBACK_EVENTS,
     FeedbackEvent,
-    MAX_NAME_LENGTH,
     cleanBlocks,
     soundProblem,
     toSteps
@@ -49,8 +48,8 @@ function checked(blocks: Array<SoundBlock>): Array<SoundBlock> {
 
 function cleanName(name: string): string {
     const trimmed = name.trim();
-    if (!trimmed || trimmed.length > MAX_NAME_LENGTH) {
-        throw new BadRequestException(`A name has 1 to ${MAX_NAME_LENGTH} characters`);
+    if (!trimmed || trimmed.length > MAX_SOUND_NAME_LENGTH) {
+        throw new BadRequestException(`A name has 1 to ${MAX_SOUND_NAME_LENGTH} characters`);
     }
 
     return trimmed;

@@ -1,10 +1,17 @@
-import { NameProposal, ProductSuggestion } from '@barcodescanner/shared';
+import {
+    MAX_NOTE_LENGTH,
+    MAX_PRODUCT_NAME_LENGTH,
+    NameProposal,
+    ProductSuggestion,
+    productNameKey
+} from '@barcodescanner/shared';
 
-const MAX_NAME_LENGTH = 80;
-const MAX_NOTE_LENGTH = 200;
+import { NamedProduct } from './naming';
+
+const MAX_CHOICE_LENGTH = 80;
 
 export interface NamingChoices {
-    products: Array<{ id: number; name: string; sectionId: string }>;
+    products: Array<NamedProduct & { sectionId: string }>;
     sections: Array<{ id: string; name: string }>;
     icons: Array<string>;
 }
@@ -52,12 +59,12 @@ ${icons.join(', ')}`;
 
 const text = (value: unknown, limit: number): string => (typeof value === 'string' ? value.trim().slice(0, limit) : '');
 
-const sameName = (a: string, b: string): boolean => a.trim().toLowerCase() === b.trim().toLowerCase();
+const sameName = (a: string, b: string): boolean => productNameKey(a) === productNameKey(b);
 
 export function readNaming(answer: unknown, { products, sections, icons }: NamingChoices): NameProposal | undefined {
     const { productId, newName, note, sectionId, icon } = (answer ?? {}) as Record<string, unknown>;
     const variant = text(note, MAX_NOTE_LENGTH);
-    const name = text(newName, MAX_NAME_LENGTH);
+    const name = text(newName, MAX_PRODUCT_NAME_LENGTH);
     const product =
         products.find(({ id }) => id === productId) ??
         (name ? products.find((one) => sameName(one.name, name)) : undefined);
@@ -68,8 +75,8 @@ export function readNaming(answer: unknown, { products, sections, icons }: Namin
         return undefined;
     }
 
-    const section = text(sectionId, MAX_NAME_LENGTH);
-    const picture = text(icon, MAX_NAME_LENGTH);
+    const section = text(sectionId, MAX_CHOICE_LENGTH);
+    const picture = text(icon, MAX_CHOICE_LENGTH);
 
     return {
         name: name[0].toUpperCase() + name.slice(1),

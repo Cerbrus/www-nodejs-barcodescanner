@@ -1,14 +1,13 @@
-import { randomUUID } from 'crypto';
 import { existsSync, readFileSync } from 'fs';
 
 import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
-import { DataSource } from 'typeorm';
 
 import { ListState } from '@barcodescanner/shared';
 
 import { AppConfig } from '../../config/app.config';
-import { CatalogItemEntity, ListEntryEntity, SectionEntity } from '../../data/entities';
 import { TransactionRunner } from '../../data/transaction.runner';
+import { CatalogService } from './catalog.service';
+import { ListService } from './list.service';
 
 interface SeedFile {
     sections: Array<{ id: string; name: string; order: number; emoji?: string }>;
@@ -28,13 +27,14 @@ export class SeedService implements OnApplicationBootstrap {
     private readonly logger = new Logger(SeedService.name);
 
     constructor(
-        private readonly dataSource: DataSource,
+        private readonly catalog: CatalogService,
+        private readonly list: ListService,
         private readonly transactions: TransactionRunner,
         private readonly config: AppConfig
     ) {}
 
     public async onApplicationBootstrap(): Promise<void> {
-        if (await this.dataSource.getRepository(SectionEntity).count()) {
+        if (await this.catalog.hasSections()) {
             return;
         }
         if (!existsSync(this.config.seedPath)) {
@@ -44,28 +44,24 @@ export class SeedService implements OnApplicationBootstrap {
 
         const seed = JSON.parse(readFileSync(this.config.seedPath, 'utf-8')) as SeedFile;
         await this.transactions.run(async (manager) => {
-            await manager.insert(
-                SectionEntity,
-                seed.sections.map(({ id, name, order, emoji }) => ({ id, name, sortOrder: order, emoji }))
+            await this.catalog.insertSections(
+                seed.sections.map(({ id, name, order, emoji }) => ({ id, name, sortOrder: order, emoji })),
+                manager
             );
-            const items = await manager.save(
-                CatalogItemEntity,
-                seed.items.map(({ icon, ...item }) => ({ ...item, icon: icon ?? undefined }))
-            );
-            const idByName = new Map(items.map((item) => [item.name, item.id]));
-            const now = new Date();
-            await manager.insert(
-                ListEntryEntity,
-                seed.list
-                    .filter((entry) => idByName.has(entry.name))
-                    .map((entry) => ({
-                        id: randomUUID(),
-                        catalogItemId: idByName.get(entry.name) as number,
-                        state: entry.state,
-                        quantity: entry.state === 'to_buy' ? 1 : 0,
-                        note: entry.note.trim(),
-                        updatedAt: now
-                    }))
+            const idByName = new Map<string, number>();
+            for (const { icon, ...item } of seed.items) {
+                const saved = await this.catalog.insertItem({ ...item, icon: icon ?? undefined }, manager);
+                idByName.set(item.name, saved.id);
+            }
+            await this.list.writeSnapshots(
+                seed.list.flatMap(({ name, state, note }) => {
+                    const catalogItemId = idByName.get(name);
+
+                    return catalogItemId
+                        ? [{ catalogItemId, note, snapshot: { state, quantity: state === 'to_buy' ? 1 : 0 } }]
+                        : [];
+                }),
+                manager
             );
         });
         this.logger.log(

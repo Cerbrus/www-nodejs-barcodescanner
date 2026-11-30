@@ -14,8 +14,8 @@ export default tseslint.config({
         }
     },
     rules: {
-        'prefer-object-spread': 'warn',
-        'max-lines-per-function': ['warn', 75],
+        'prefer-object-spread': 'error',
+        'max-lines-per-function': ['error', 75],
         'lines-between-class-members': [
             'error',
             'always',
@@ -63,7 +63,7 @@ export default tseslint.config({
             }
         ],
         '@typescript-eslint/no-unused-vars': [
-            'warn',
+            'error',
             {
                 argsIgnorePattern: '^_',
                 args: 'after-used'

@@ -3,7 +3,8 @@ import { BadRequestException, Body, Controller, Delete, Get, HttpCode, Param, Pa
 import { ListService, OfflineResult } from '../../core/services/list.service';
 import { ListEntryEntity } from '../../data/entities';
 import { ListEntryChangeDto } from '../dto/list-entry-change.dto';
-import { ENTRY_ID, OfflineChangesDto } from '../dto/offline-changes.dto';
+import { ENTRY_ID } from '../dto/offline-change.dto';
+import { OfflineChangesDto } from '../dto/offline-changes.dto';
 
 function entryId(id: string): string {
     if (!ENTRY_ID.test(id)) {

@@ -1,17 +1,16 @@
 import { Injectable, MessageEvent } from '@nestjs/common';
 import { Observable, Subject, filter, interval, map, merge } from 'rxjs';
 
-export type AppEventType =
-    'scan' | 'list' | 'barcode' | 'catalog' | 'log' | 'feedback' | 'feedback_settings' | 'agent' | 'remark' | 'recipe';
+import { AppEventType, AppEvents } from '@barcodescanner/shared';
 
 const HEARTBEAT_MILLISECONDS = 25000;
-const OWNER_EVENTS: Array<string> = ['log', 'agent', 'feedback', 'feedback_settings'];
+const OWNER_EVENTS: Array<string> = ['log', 'agent', 'feedback', 'feedback_settings'] satisfies Array<AppEventType>;
 
 @Injectable()
 export class EventsService {
     private readonly events$ = new Subject<MessageEvent>();
 
-    public emit(type: AppEventType, data: object): void {
+    public emit<K extends AppEventType>(type: K, data: AppEvents[K]): void {
         this.events$.next({ type, data });
     }
 

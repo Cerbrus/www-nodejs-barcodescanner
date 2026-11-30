@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common';
 
 import { ProductSuggestion } from '@barcodescanner/shared';
 
-import { AHProduct } from './ah';
 import { ProductConnector } from './connector.model';
 
 const AUTH_URL = 'https://api.ah.nl/mobile-auth/v1/auth/token/anonymous';
@@ -14,6 +13,13 @@ const HEADERS = {
     'user-agent': 'Appie/8.8.2 Model/phone Android/7.0-API24',
     'content-type': 'application/json; charset=UTF-8'
 };
+
+interface AHProduct {
+    title?: string;
+    brand?: string;
+    mainCategory?: string;
+    images?: Array<{ url: string }>;
+}
 
 interface AccessTokenResponse {
     access_token: string;

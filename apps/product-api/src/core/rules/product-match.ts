@@ -1,20 +1,13 @@
+import { productNameKey } from '@barcodescanner/shared';
+
+import { NamedProduct } from './naming';
+
 const MIN_COMPOUND_LENGTH = 4;
 const MIN_PLURAL_S_LENGTH = 6;
 const SHORT_ENDINGS = ['ei', 'ui'];
 
-export interface NamedProduct {
-    id: number;
-    name: string;
-}
-
-const fold = (text: string): string =>
-    text
-        .normalize('NFD')
-        .replace(/\p{Diacritic}/gu, '')
-        .toLowerCase();
-
 const words = (text: string): Array<string> =>
-    fold(text)
+    productNameKey(text)
         .split(/[^a-z]+/)
         .filter((word) => word.length > 1);
 
@@ -39,7 +32,7 @@ function withoutEnding(word: string): string {
 }
 
 export function stem(word: string): string {
-    return withoutEnding(fold(word))
+    return withoutEnding(productNameKey(word))
         .replace(/(aa|ee|oo|uu)(?=[^aeiou]$)/, (pair) => pair[0])
         .replace(/([^aeiou])\1$/, '$1')
         .replace(/v$/, 'f')
@@ -72,7 +65,7 @@ export function mostSpecific<T extends NamedProduct>(line: string, picked: T, pr
         ({ id, name }) =>
             id !== picked.id &&
             words(name).map(stem).join(' ').length > pickedStems.join(' ').length &&
-            pickedStems.every((pickedStem) => fold(name).includes(pickedStem)) &&
+            pickedStems.every((pickedStem) => productNameKey(name).includes(pickedStem)) &&
             fits(line, name)
     );
 

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
 
-import { LogBuffer } from './log.service';
+import { LogBuffer } from './log-buffer';
 
 const folder = mkdtempSync(join(tmpdir(), 'barcodescanner-log-'));
 const row = (message: string): string =>

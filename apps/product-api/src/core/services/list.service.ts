@@ -2,25 +2,26 @@ import { randomUUID } from 'crypto';
 
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { EntityManager, Repository } from 'typeorm';
+import { EntityManager, In, Repository } from 'typeorm';
 
-import { ListState } from '@barcodescanner/shared';
+import { ListEntryChange, cleanNote } from '@barcodescanner/shared';
 
-import { CatalogItemEntity, ListEntryEntity } from '../../data/entities';
+import { ListEntryEntity } from '../../data/entities';
+import { repositoryFor } from '../../data/repository-for';
 import { TransactionRunner } from '../../data/transaction.runner';
 import { EntrySnapshot } from '../rules/scan-rules';
+import { CatalogService } from './catalog.service';
 import { EventsService } from './events.service';
-
-export interface ListEntryChange {
-    catalogItemId?: number;
-    state?: ListState;
-    quantity?: number;
-    note?: string;
-}
 
 export interface OfflineChange extends ListEntryChange {
     id?: string;
     changedAt: Date;
+}
+
+export interface SnapshotChange {
+    catalogItemId: number;
+    note: string;
+    snapshot: EntrySnapshot;
 }
 
 export interface OfflineResult {
@@ -28,15 +29,15 @@ export interface OfflineResult {
     skipped: Array<string>;
 }
 
-export function cleanNote(note?: string | null): string {
-    return (note ?? '').trim();
-}
+export const variantKey = (catalogItemId: number, note: string): string => `${catalogItemId}
+${cleanNote(note)}`;
 
 @Injectable()
 export class ListService {
     constructor(
         @InjectRepository(ListEntryEntity) private readonly entries: Repository<ListEntryEntity>,
         private readonly transactions: TransactionRunner,
+        private readonly catalog: CatalogService,
         private readonly events: EventsService
     ) {}
 
@@ -52,8 +53,23 @@ export class ListService {
         note: string,
         manager?: EntityManager
     ): Promise<EntrySnapshot | undefined> {
-        const entry = await this.in(manager).findOneBy({ catalogItemId, note: cleanNote(note) });
+        const entry = await repositoryFor(this.entries, manager).findOneBy({ catalogItemId, note: cleanNote(note) });
         return entry ? { state: entry.state, quantity: entry.quantity } : undefined;
+    }
+
+    public async getSnapshots(
+        variants: Array<{ catalogItemId: number; note: string }>,
+        manager?: EntityManager
+    ): Promise<Map<string, EntrySnapshot>> {
+        const ids = [...new Set(variants.map(({ catalogItemId }) => catalogItemId))];
+        const entries = ids.length ? await repositoryFor(this.entries, manager).findBy({ catalogItemId: In(ids) }) : [];
+
+        return new Map(
+            entries.map(({ catalogItemId, note, state, quantity }) => [
+                variantKey(catalogItemId, note),
+                { state, quantity }
+            ])
+        );
     }
 
     public async writeSnapshot(
@@ -62,7 +78,7 @@ export class ListService {
         snapshot: EntrySnapshot | undefined,
         manager?: EntityManager
     ): Promise<void> {
-        const entries = this.in(manager);
+        const entries = repositoryFor(this.entries, manager);
         const variant = { catalogItemId, note: cleanNote(note) };
         const current = await entries.findOneBy(variant);
 
@@ -75,6 +91,33 @@ export class ListService {
         }
     }
 
+    public async writeSnapshots(changes: Array<SnapshotChange>, manager: EntityManager): Promise<void> {
+        if (!changes.length) {
+            return;
+        }
+        const entries = manager.getRepository(ListEntryEntity);
+        const ids = [...new Set(changes.map(({ catalogItemId }) => catalogItemId))];
+        const current = new Map(
+            (await entries.findBy({ catalogItemId: In(ids) })).map((entry) => [
+                variantKey(entry.catalogItemId, entry.note),
+                entry
+            ])
+        );
+        const updatedAt = new Date();
+        const added: Array<ListEntryEntity> = [];
+        for (const { catalogItemId, note, snapshot } of changes) {
+            const entry = current.get(variantKey(catalogItemId, note));
+            if (entry) {
+                await entries.update(entry.id, { ...snapshot, updatedAt });
+            } else {
+                added.push({ id: randomUUID(), catalogItemId, note: cleanNote(note), ...snapshot, updatedAt });
+            }
+        }
+        if (added.length) {
+            await entries.insert(added);
+        }
+    }
+
     public async remove(id: string): Promise<void> {
         await this.entries.delete({ id });
         this.events.emit('list', { entryId: id });
@@ -83,7 +126,6 @@ export class ListService {
     public async applyOffline(changes: Array<OfflineChange>): Promise<OfflineResult> {
         const { applied, skipped, lastId } = await this.transactions.run(async (manager) => {
             const entries = manager.getRepository(ListEntryEntity);
-            const items = manager.getRepository(CatalogItemEntity);
             const skipped = new Set<string>();
             const lastServerChange = new Map<string, number>();
             let applied = 0;
@@ -99,11 +141,7 @@ export class ListService {
                 }
                 const changedOnServerSince = (lastServerChange.get(entryId) ?? 0) > changedAt.getTime();
                 const catalogItemId = current?.catalogItemId ?? change.catalogItemId;
-                if (
-                    changedOnServerSince ||
-                    !catalogItemId ||
-                    !(await items.existsBy({ id: catalogItemId, draft: false }))
-                ) {
+                if (changedOnServerSince || !catalogItemId || !(await this.listable(catalogItemId, manager))) {
                     skipped.add(entryId);
                     continue;
                 }
@@ -132,10 +170,7 @@ export class ListService {
         const entries = manager.getRepository(ListEntryEntity);
         const current = await entries.findOneBy({ id });
         const catalogItemId = current?.catalogItemId ?? change.catalogItemId;
-        if (
-            !catalogItemId ||
-            !(await manager.getRepository(CatalogItemEntity).existsBy({ id: catalogItemId, draft: false }))
-        ) {
+        if (!catalogItemId || !(await this.listable(catalogItemId, manager))) {
             throw new NotFoundException(`List entry ${id} does not exist`);
         }
 
@@ -163,7 +198,7 @@ export class ListService {
         return entryId;
     }
 
-    private in(manager?: EntityManager): Repository<ListEntryEntity> {
-        return manager ? manager.getRepository(ListEntryEntity) : this.entries;
+    private async listable(catalogItemId: number, manager: EntityManager): Promise<boolean> {
+        return !(await this.catalog.missingIds([catalogItemId], { listable: true }, manager)).length;
     }
 }

@@ -29,6 +29,7 @@ import { ProductConnector } from '../core/connectors/connector.model';
 import { CoreModule } from '../core/core.module';
 import { NAMING_SCHEMA } from '../core/rules/naming-ai';
 import { DEBOUNCE_MILLISECONDS } from '../core/rules/scan-rules';
+import { BarcodeNamingService } from '../core/services/barcode-naming.service';
 import { BarcodeService } from '../core/services/barcode.service';
 import { CatalogService } from '../core/services/catalog.service';
 import { ConnectorService } from '../core/services/connector.service';
@@ -38,6 +39,7 @@ import { Answer, GeminiService, Question } from '../core/services/gemini.service
 import { ListService } from '../core/services/list.service';
 import { NamingService } from '../core/services/naming.service';
 import { PushService } from '../core/services/push.service';
+import { RecipeAdditionService } from '../core/services/recipe-addition.service';
 import { RecipeImportService } from '../core/services/recipe-import.service';
 import { RecipePageService } from '../core/services/recipe-page.service';
 import { RecipePictureService } from '../core/services/recipe-picture.service';
@@ -250,6 +252,8 @@ async function checkRemoveFromList(list: ListService, catalogItemId: number): Pr
 describe('scan flow against a real database', () => {
     let app: INestApplicationContext;
     let scans: ScanService;
+    let barcodeNaming: BarcodeNamingService;
+    let additions: RecipeAdditionService;
     let catalog: CatalogService;
     let barcodes: BarcodeService;
     let list: ListService;
@@ -267,6 +271,8 @@ describe('scan flow against a real database', () => {
         await app.init();
         recipes = app.get(RecipeService);
         scans = app.get(ScanService);
+        barcodeNaming = app.get(BarcodeNamingService);
+        additions = app.get(RecipeAdditionService);
         catalog = app.get(CatalogService);
         barcodes = app.get(BarcodeService);
         list = app.get(ListService);
@@ -290,8 +296,8 @@ describe('scan flow against a real database', () => {
     });
 
     it('puts an unknown barcode in the inbox and ignores a double read', async () => {
-        assert.equal((await scans.register(CODE, 'handheld')).result, 'needs_name');
-        assert.equal((await scans.register(CODE, 'handheld')).result, 'ignored');
+        assert.equal((await barcodeNaming.scan(CODE, 'handheld')).result, 'needs_name');
+        assert.equal((await barcodeNaming.scan(CODE, 'handheld')).result, 'ignored');
         assert.deepEqual(
             (await barcodes.getAll(true)).map((barcode) => barcode.code),
             [CODE]
@@ -300,7 +306,7 @@ describe('scan flow against a real database', () => {
     });
 
     it('applies the waiting scan when the barcode gets its item', async () => {
-        await scans.nameBarcode(CODE, milkId);
+        await barcodeNaming.nameBarcode(CODE, milkId);
         assert.deepEqual(await list.getSnapshot(milkId, ''), { state: 'to_buy', quantity: 2 });
         assert.equal((await barcodes.getAll(true)).length, 0);
         assert.equal((await catalog.getItem(milkId)).barcodes?.length, 1);
@@ -317,11 +323,11 @@ describe('scan flow against a real database', () => {
         assert.deepEqual(await list.getSnapshot(milkId, ''), { state: 'recent', quantity: 0 });
 
         await wait(DEBOUNCE_MILLISECONDS + 100);
-        const added = await scans.register(CODE, 'phone');
+        const added = await barcodeNaming.scan(CODE, 'phone');
         assert.deepEqual([added.result, added.quantity, added.itemName], ['added', 1, 'Melk']);
 
         await wait(DEBOUNCE_MILLISECONDS + 100);
-        const incremented = await scans.register(CODE, 'phone');
+        const incremented = await barcodeNaming.scan(CODE, 'phone');
         assert.deepEqual([incremented.result, incremented.quantity], ['incremented', 2]);
     });
 
@@ -341,11 +347,11 @@ describe('scan flow against a real database', () => {
         const code = '8712345678920';
         const nextScan = async (collecting: boolean): Promise<string> => {
             await wait(DEBOUNCE_MILLISECONDS + 100);
-            return (await scans.register(code, 'phone', { collecting })).result;
+            return (await barcodeNaming.scan(code, 'phone', { collecting })).result;
         };
 
-        assert.equal((await scans.register(code, 'phone', { collecting: true })).result, 'needs_name');
-        await scans.nameBarcode(code, milkId);
+        assert.equal((await barcodeNaming.scan(code, 'phone', { collecting: true })).result, 'needs_name');
+        await barcodeNaming.nameBarcode(code, milkId);
         assert.deepEqual(await list.getSnapshot(milkId, ''), { state: 'recent', quantity: 0 });
         assert.equal((await scans.history(1))[0].result, 'collected');
 
@@ -364,7 +370,7 @@ describe('scan flow against a real database', () => {
         await scans.undo();
         assert.deepEqual(await list.getSnapshot(milkId, ''), { state: 'to_buy', quantity: 2 });
         await barcodes.unlink(code);
-        await scans.discardBarcode(code);
+        await barcodeNaming.discardBarcode(code);
     });
 
     it('keeps a chosen sound per event and falls back to the default', () =>
@@ -446,7 +452,7 @@ describe('scan flow against a real database', () => {
             { id: 'off', lookup: askOpenData }
         ];
 
-        await scans.register('8712345678906', 'handheld');
+        await barcodeNaming.scan('8712345678906', 'handheld');
         await wait(100);
         const first = await barcodes.get('8712345678906');
         assert.deepEqual(first.lookupFailed, ['ah']);
@@ -458,7 +464,7 @@ describe('scan flow against a real database', () => {
         assert.deepEqual((await naming.getWithProposal('8712345678906')).proposal, { name: 'Peanut butter', note: '' });
 
         supermarketDown = false;
-        const second = await scans.repeatLookup('8712345678906');
+        const second = await barcodeNaming.repeatLookup('8712345678906');
         assert.deepEqual(second.lookupFailed, []);
         assert.deepEqual(second.suggestions?.map((suggestion) => suggestion.connectorId).sort(), ['ah', 'off']);
         assert.equal(
@@ -469,7 +475,7 @@ describe('scan flow against a real database', () => {
         assert.deepEqual([proposal?.name, proposal?.note, typeof proposal?.catalogItemId], ['Pindakaas', '', 'number']);
 
         connectors.connectors = [];
-        await scans.discardBarcode('8712345678906');
+        await barcodeNaming.discardBarcode('8712345678906');
     });
 
     it('names an unknown barcode as the AI service proposes, keeps that with the barcode, and falls back to the rules', async () => {
@@ -499,7 +505,7 @@ describe('scan flow against a real database', () => {
         };
         const draft = await catalog.createItem({ name: 'Conceptmelk', sectionId: 'zuivel', draft: true });
 
-        await scans.register(code, 'handheld');
+        await barcodeNaming.scan(code, 'handheld');
         await wait(100);
         assert.deepEqual([asked.length, asked[0].schema, asked[0].readLinks], [1, NAMING_SCHEMA, false]);
         assert.match(asked[0].input, /<shops>\nAH Halfvolle melk 1,5 L\tAH\tZuivel, eieren\n<\/shops>/);
@@ -512,10 +518,10 @@ describe('scan flow against a real database', () => {
 
         const askedAt = Reflect.get(naming, 'askedAt') as Map<string, number>;
         answer = { productId: 0, newName: 'karnemelkdrank', note: '', sectionId: 'zuivel', icon: 'milk' };
-        assert.deepEqual((await scans.repeatLookup(code)).proposal, proposed);
+        assert.deepEqual((await barcodeNaming.repeatLookup(code)).proposal, proposed);
         assert.equal(asked.length, 1);
         askedAt.clear();
-        assert.deepEqual((await scans.repeatLookup(code)).proposal, {
+        assert.deepEqual((await barcodeNaming.repeatLookup(code)).proposal, {
             name: 'Karnemelkdrank',
             note: '',
             sectionId: 'zuivel',
@@ -525,22 +531,22 @@ describe('scan flow against a real database', () => {
         const byRules = { catalogItemId: milkId, name: 'Melk', note: 'Halfvolle' };
         answer = { productId: draft.id, newName: '', note: 'Halfvol', sectionId: '', icon: '' };
         askedAt.clear();
-        assert.deepEqual((await scans.repeatLookup(code)).proposal, byRules);
+        assert.deepEqual((await barcodeNaming.repeatLookup(code)).proposal, byRules);
         assert.equal((await barcodes.get(code)).proposal, null);
 
         answer = new Error('timeout');
         askedAt.clear();
-        assert.deepEqual((await scans.repeatLookup(code)).proposal, byRules);
+        assert.deepEqual((await barcodeNaming.repeatLookup(code)).proposal, byRules);
 
         Reflect.deleteProperty(gemini, 'enabled');
         askedAt.clear();
-        await scans.repeatLookup(code);
+        await barcodeNaming.repeatLookup(code);
         assert.equal(asked.length, 4);
 
         Object.assign(gemini, { ask });
         Object.assign(push, { notifyUnknownBarcode: notify });
         connectors.connectors = [];
-        await scans.discardBarcode(code);
+        await barcodeNaming.discardBarcode(code);
         await catalog.deleteItem(draft.id);
     });
 
@@ -561,11 +567,11 @@ describe('scan flow against a real database', () => {
             return new Promise((resolve) => (answer = resolve));
         };
 
-        await scans.register(code, 'phone');
+        await barcodeNaming.scan(code, 'phone');
         await wait(100);
         const asking = await naming.getWithProposal(code);
         assert.deepEqual([asking.proposing, asking.proposal?.name], [true, 'Karnemelk']);
-        await scans.repeatLookup(code);
+        await barcodeNaming.repeatLookup(code);
         assert.equal((await naming.getWithProposal(code)).proposing, true);
         assert.equal(questions, 1);
 
@@ -577,18 +583,18 @@ describe('scan flow against a real database', () => {
         Reflect.deleteProperty(gemini, 'enabled');
         Object.assign(gemini, { ask });
         connectors.connectors = [];
-        await scans.discardBarcode(code);
+        await barcodeNaming.discardBarcode(code);
     });
 
     it('scans a barcode that carries a variant onto the entry with that note, and undoes it there', async () => {
         const code = '8712345678913';
-        assert.equal((await scans.register(code, 'phone')).result, 'needs_name');
-        await scans.nameBarcode(code, milkId, ' Volkoren ');
+        assert.equal((await barcodeNaming.scan(code, 'phone')).result, 'needs_name');
+        await barcodeNaming.nameBarcode(code, milkId, ' Volkoren ');
         assert.equal((await barcodes.get(code)).note, 'Volkoren');
         assert.deepEqual(await list.getSnapshot(milkId, 'Volkoren'), { state: 'to_buy', quantity: 1 });
 
         await wait(DEBOUNCE_MILLISECONDS + 100);
-        const again = await scans.register(code, 'phone');
+        const again = await barcodeNaming.scan(code, 'phone');
         assert.deepEqual([again.result, again.note, again.quantity], ['incremented', 'Volkoren', 2]);
 
         await scans.undo();
@@ -601,9 +607,9 @@ describe('scan flow against a real database', () => {
     it('links a barcode without adding its waiting scans to the list', async () => {
         const code = '8712345678920';
         const before = await list.getSnapshot(milkId, 'Lactosevrij');
-        assert.equal((await scans.register(code, 'phone')).result, 'needs_name');
+        assert.equal((await barcodeNaming.scan(code, 'phone')).result, 'needs_name');
 
-        await scans.nameBarcode(code, milkId, 'Lactosevrij', false);
+        await barcodeNaming.nameBarcode(code, milkId, 'Lactosevrij', false);
         assert.deepEqual(await list.getSnapshot(milkId, 'Lactosevrij'), before);
         assert.equal((await barcodes.get(code)).catalogItemId, milkId);
         assert.ok(!(await barcodes.getAll(true)).some((barcode) => barcode.code === code));
@@ -620,13 +626,13 @@ describe('scan flow against a real database', () => {
             entry: await list.getSnapshot(milkId, ''),
             count: (await barcodes.get(CODE)).scanCount
         };
-        await scans.nameBarcode(CODE, milkId);
+        await barcodeNaming.nameBarcode(CODE, milkId);
         const mapped = { entry: await list.getSnapshot(milkId, ''), count: (await barcodes.get(CODE)).scanCount };
         const original = list.writeSnapshot.bind(list);
         list.writeSnapshot = (): Promise<void> => Promise.reject(new Error('disk full'));
 
         await wait(DEBOUNCE_MILLISECONDS + 100);
-        await assert.rejects(scans.register(CODE, 'phone'), /disk full/);
+        await assert.rejects(barcodeNaming.scan(CODE, 'phone'), /disk full/);
         list.writeSnapshot = original;
 
         assert.equal((await scans.history(100)).length, before.scans);
@@ -648,7 +654,7 @@ describe('scan flow against a real database', () => {
         };
 
         await wait(DEBOUNCE_MILLISECONDS + 100);
-        const failing = scans.register(CODE, 'phone');
+        const failing = barcodeNaming.scan(CODE, 'phone');
         const changed = list.change(randomUUID(), { catalogItemId: butterId, note: 'tussendoor', state: 'to_buy' });
         await assert.rejects(failing, /disk full/);
         list.writeSnapshot = original;
@@ -723,7 +729,7 @@ describe('scan flow against a real database', () => {
         await list.writeSnapshot(butterId, '', undefined);
         await list.writeSnapshot(milkId, '', { state: 'to_buy', quantity: 1 });
 
-        const outcome = await scans.addRecipe(
+        const outcome = await additions.addRecipe(
             {
                 name: 'Pannenkoeken',
                 ingredients: [
@@ -758,28 +764,28 @@ describe('scan flow against a real database', () => {
         await list.writeSnapshot(butterId, '', undefined);
 
         const scannedAt = new Date(Date.now() - 3000);
-        const first = await scans.scanRecipe(code, 'handheld');
-        const resent = await scans.scanRecipe(code, 'handheld', scannedAt);
-        const resentAgain = await scans.scanRecipe(code, 'handheld', scannedAt);
+        const first = await additions.scanRecipe(code, 'handheld');
+        const resent = await additions.scanRecipe(code, 'handheld', scannedAt);
+        const resentAgain = await additions.scanRecipe(code, 'handheld', scannedAt);
         assert.deepEqual([resent.scanId, resentAgain.scanId], [first.scanId, first.scanId]);
         assert.equal(await butter(), 2);
 
         await wait(5);
         const held = new Date();
-        const heldFirst = await scans.scanRecipe(code, 'handheld', held);
+        const heldFirst = await additions.scanRecipe(code, 'handheld', held);
         assert.notEqual(heldFirst.scanId, first.scanId);
-        assert.equal((await scans.scanRecipe(code, 'handheld', held)).scanId, heldFirst.scanId);
+        assert.equal((await additions.scanRecipe(code, 'handheld', held)).scanId, heldFirst.scanId);
         assert.equal(await butter(), 4);
 
         const addedAt = new Date(Date.now() - 2 * 60 * 60 * 1000);
         const chosen = { name: 'Dubbel', ingredients: [{ catalogItemId: butterId, quantity: 2, note: '' }], addedAt };
-        const late = await scans.addChosen(chosen);
-        assert.equal((await scans.addChosen(chosen)).scanId, late.scanId);
+        const late = await additions.addChosen(chosen);
+        assert.equal((await additions.addChosen(chosen)).scanId, late.scanId);
         assert.equal(await butter(), 6);
 
         const offer = recipes.offerIfUnknown.bind(recipes);
         recipes.offerIfUnknown = (): Promise<boolean> => Promise.reject(new Error('disk full'));
-        assert.equal((await scans.scanRecipe(code, 'handheld')).result, 'recipe');
+        assert.equal((await additions.scanRecipe(code, 'handheld')).result, 'recipe');
         recipes.offerIfUnknown = offer;
         assert.equal(await butter(), 8);
 
@@ -794,7 +800,7 @@ describe('scan flow against a real database', () => {
 
     it('adds what it knows of a recipe that holds an unknown product', async () => {
         const [butterId] = await otherProducts();
-        const outcome = await scans.addRecipe(
+        const outcome = await additions.addRecipe(
             {
                 name: 'Half',
                 ingredients: [
@@ -809,6 +815,20 @@ describe('scan flow against a real database', () => {
         assert.deepEqual(await list.getSnapshot(butterId, 'roomboter'), { state: 'to_buy', quantity: 2 });
         await scans.undo();
         assert.equal(await list.getSnapshot(butterId, 'roomboter'), undefined);
+    });
+
+    it('saves a product name without stray spaces and refuses one that differs only in case, spaces or accents', async () => {
+        const made = await catalog.createItem({ name: '  Crème   brûlée ', sectionId: 'zuivel' });
+        assert.equal(made.name, 'Crème brûlée');
+
+        for (const name of ['creme brulee', 'CRÈME BRÛLÉE', ' Crème brûlée']) {
+            await assert.rejects(catalog.createItem({ name, sectionId: 'zuivel' }), ConflictException);
+        }
+        await assert.rejects(catalog.updateItem(milkId, { name: 'crème  Brûlée' }), ConflictException);
+        await assert.rejects(catalog.createItem({ name: '   ', sectionId: 'zuivel' }), BadRequestException);
+
+        assert.equal((await catalog.updateItem(made.id, { name: 'crème brûlée ' })).name, 'crème brûlée');
+        await catalog.deleteItem(made.id);
     });
 
     it('refuses to delete a product that a recipe uses, and deletes it once it is taken out', async () => {
@@ -847,12 +867,12 @@ describe('scan flow against a real database', () => {
         });
 
         await assert.rejects(list.change(randomUUID(), { catalogItemId: draft.id }), NotFoundException);
-        assert.equal((await scans.register(code, 'phone')).result, 'needs_name');
-        await assert.rejects(scans.nameBarcode(code, draft.id), ConflictException);
-        await scans.discardBarcode(code);
+        assert.equal((await barcodeNaming.scan(code, 'phone')).result, 'needs_name');
+        await assert.rejects(barcodeNaming.nameBarcode(code, draft.id), ConflictException);
+        await barcodeNaming.discardBarcode(code);
 
         const { ingredients = [] } = await recipes.get(recipe.id);
-        const outcome = await scans.addRecipe({ name: recipe.name, ingredients }, 'app');
+        const outcome = await additions.addRecipe({ name: recipe.name, ingredients }, 'app');
         assert.deepEqual([outcome.result, outcome.added, outcome.unknown], ['recipe_partial', 1, [draft.id]]);
         assert.equal(await list.getSnapshot(draft.id, '150g'), undefined);
         await scans.undo();
@@ -898,16 +918,16 @@ describe('scan flow against a real database', () => {
     it('undoes the scans of a product that was deleted since, and leaves the list alone', async () => {
         const code = '8712345678937';
         const made = await catalog.createItem({ name: 'Kaneelstokje', sectionId: 'zuivel' });
-        assert.equal((await scans.register(code, 'phone')).result, 'needs_name');
-        await scans.nameBarcode(code, made.id, '');
+        assert.equal((await barcodeNaming.scan(code, 'phone')).result, 'needs_name');
+        await barcodeNaming.nameBarcode(code, made.id, '');
         await wait(DEBOUNCE_MILLISECONDS + 100);
-        assert.equal((await scans.register(code, 'phone')).result, 'incremented');
+        assert.equal((await barcodeNaming.scan(code, 'phone')).result, 'incremented');
         await catalog.deleteItem(made.id);
 
         assert.equal((await scans.undo())?.code, code);
         assert.equal((await scans.undo())?.code, code);
         assert.equal(await list.getSnapshot(made.id, ''), undefined);
-        await scans.discardBarcode(code);
+        await barcodeNaming.discardBarcode(code);
     });
 
     it('imports a recipe from what the AI service answers, with a draft for a product the app has not', async () => {
@@ -1230,7 +1250,7 @@ describe('scan flow against a real database', () => {
     it('handles scans that arrive at the same moment one after the other', async () => {
         await wait(DEBOUNCE_MILLISECONDS + 100);
         const start = (await list.getSnapshot(milkId, ''))?.quantity ?? 0;
-        const results = await Promise.all([scans.register(CODE, 'phone'), scans.register(CODE, 'handheld')]);
+        const results = await Promise.all([barcodeNaming.scan(CODE, 'phone'), barcodeNaming.scan(CODE, 'handheld')]);
 
         assert.equal(results.filter((outcome) => outcome.result === 'ignored').length, 1);
         assert.equal(results.filter((outcome) => outcome.result !== 'ignored').length, 1);

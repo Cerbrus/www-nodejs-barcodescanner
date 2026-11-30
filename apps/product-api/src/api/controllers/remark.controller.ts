@@ -4,7 +4,11 @@ import { IssueOptions, IssuePreview, IssueProgress } from '@barcodescanner/share
 
 import { RemarkService } from '../../core/services/remark.service';
 import { RemarkEntity } from '../../data/entities';
-import { RemarkCreateDto, RemarkIssueDto, RemarkIssueSendDto, RemarkStateDto, RemarkTextDto } from '../dto/remark.dto';
+import { RemarkCreateDto } from '../dto/remark-create.dto';
+import { RemarkIssueSendDto } from '../dto/remark-issue-send.dto';
+import { RemarkIssueDto } from '../dto/remark-issue.dto';
+import { RemarkStateDto } from '../dto/remark-state.dto';
+import { RemarkTextDto } from '../dto/remark-text.dto';
 import { CurrentAccount } from '../guards/account.decorator';
 import { OwnerOnly } from '../guards/owner.decorator';
 import { Account } from '../http';

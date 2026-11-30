@@ -1,8 +1,9 @@
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
 
 import { RemarkContext, RemarkKind, RemarkTarget } from '@barcodescanner/shared';
 
 @Entity('remark')
+@Index('idx_remark_account_created_at', ['account', 'createdAt'])
 export class RemarkEntity {
     @PrimaryGeneratedColumn()
     public id: number;

@@ -1,7 +1,16 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { DEBOUNCE_MILLISECONDS, addOneToEntry, addToEntry, collectEntry, decideScan, takeBack } from './scan-rules';
+import {
+    DEBOUNCE_MILLISECONDS,
+    MAX_HELD_MILLISECONDS,
+    acceptedTime,
+    addOneToEntry,
+    addToEntry,
+    collectEntry,
+    decideScan,
+    takeBack
+} from './scan-rules';
 
 const now = new Date('2026-11-12T12:00:00.000Z');
 const millisecondsAgo = (milliseconds: number): Date => new Date(now.getTime() - milliseconds);
@@ -123,5 +132,21 @@ describe('collecting while shopping', () => {
             decideScan({ now, previousScanOfCodeAt: millisecondsAgo(10), catalogItemId: 7, collecting: true }).result,
             'ignored'
         );
+    });
+});
+
+describe('the time a scan counts at', () => {
+    const now = new Date('2026-11-30T12:00:00Z');
+
+    it('is when the scanner held it, up to an hour back', () => {
+        const held = new Date(now.getTime() - MAX_HELD_MILLISECONDS);
+
+        assert.equal(acceptedTime(now, held), held);
+    });
+
+    it('is now for a scan without a time, one held longer and one from the future', () => {
+        assert.equal(acceptedTime(now), now);
+        assert.equal(acceptedTime(now, new Date(now.getTime() - MAX_HELD_MILLISECONDS - 1)), now);
+        assert.equal(acceptedTime(now, new Date(now.getTime() + 1)), now);
     });
 });

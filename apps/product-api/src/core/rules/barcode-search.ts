@@ -1,17 +1,18 @@
+import { BARCODE_PATTERN } from '@barcodescanner/shared';
+
 import { NamedProduct, ShopTitle, proposeName } from './naming';
 
 export interface CodedHit {
     code: string;
 }
 
-const BARCODE = /^\d{6,14}$/;
 const PACKAGE_LENGTHS = [8, 13];
 
 export const isShopCode = (code: string): boolean => /^(00|2)/.test(code) || !PACKAGE_LENGTHS.includes(code.length);
 
 export function orderHits<T extends CodedHit>(hits: Array<T>): Array<T> {
     const seen = new Set<string>();
-    const unique = hits.filter(({ code }) => BARCODE.test(code) && !seen.has(code) && seen.add(code));
+    const unique = hits.filter(({ code }) => BARCODE_PATTERN.test(code) && !seen.has(code) && seen.add(code));
 
     return [...unique.filter(({ code }) => !isShopCode(code)), ...unique.filter(({ code }) => isShopCode(code))];
 }

@@ -1,27 +1,29 @@
 import {
+    MAX_EMOJI_LENGTH,
     MAX_INGREDIENT_NOTE_LENGTH,
     MAX_INGREDIENT_QUANTITY,
     MAX_INGREDIENT_TEXT_LENGTH,
+    MAX_PRODUCT_NAME_LENGTH,
     MAX_RECIPE_DESCRIPTION_LENGTH,
     MAX_RECIPE_INGREDIENTS,
     MAX_RECIPE_NAME_LENGTH,
     MAX_RECIPE_SOURCE_URL_LENGTH,
     RECIPE_CATEGORIES,
     RecipeCategory,
+    productNameKey,
     recipeCategoryOf
 } from '@barcodescanner/shared';
 
+import { NamedProduct } from './naming';
 import { pictureAddress } from './picture-source';
 import { fits, mostSpecific } from './product-match';
 
-const MAX_PRODUCT_NAME_LENGTH = 80;
-const MAX_EMOJI_LENGTH = 16;
 const LINK = /https?:\/\/\S+/i;
 const ALLERHANDE_HOST = /^(www\.)?ah\.nl$/i;
 const ALLERHANDE_RECIPE = /^\/allerhande\/recept\/R-R(\d+)(\/|$)/i;
 
 export interface ImportChoices {
-    products: Array<{ id: number; name: string }>;
+    products: Array<NamedProduct>;
     sections: Array<{ id: string; name: string }>;
     icons: Array<string>;
 }
@@ -190,7 +192,7 @@ function readRow(row: AnsweredRow, choices: ImportChoices, fallbackSection: stri
     if (!name) {
         return undefined;
     }
-    const sameName = choices.products.find((product) => product.name.toLowerCase() === name.toLowerCase());
+    const sameName = choices.products.find((product) => productNameKey(product.name) === productNameKey(name));
     if (sameName) {
         return { catalogItemId: sameName.id, quantity, note, text: line };
     }
@@ -209,7 +211,7 @@ function readRow(row: AnsweredRow, choices: ImportChoices, fallbackSection: stri
         quantity,
         note: note
             .split(', ')
-            .filter((part) => part.toLowerCase() !== name.toLowerCase())
+            .filter((part) => productNameKey(part) !== productNameKey(name))
             .join(', '),
         text: line
     };

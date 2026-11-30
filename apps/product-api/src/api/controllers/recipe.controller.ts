@@ -15,10 +15,12 @@ import {
     StreamableFile
 } from '@nestjs/common';
 
+import { RecipeOffer, ScanOutcome } from '@barcodescanner/shared';
+
+import { RecipeAdditionService } from '../../core/services/recipe-addition.service';
 import { RecipeImportService } from '../../core/services/recipe-import.service';
 import { RecipePictureService } from '../../core/services/recipe-picture.service';
-import { RecipeOffer, RecipeService } from '../../core/services/recipe.service';
-import { ScanOutcome, ScanService } from '../../core/services/scan.service';
+import { RecipeService } from '../../core/services/recipe.service';
 import { RecipeEntity } from '../../data/entities';
 import { RecipeAdditionDto } from '../dto/recipe-addition.dto';
 import { RecipeImportDto } from '../dto/recipe-import.dto';
@@ -35,7 +37,7 @@ const PICTURE_CACHING = 'private, max-age=31536000, immutable';
 export class RecipeController {
     constructor(
         private readonly recipes: RecipeService,
-        private readonly scans: ScanService,
+        private readonly additions: RecipeAdditionService,
         private readonly imports: RecipeImportService,
         private readonly pictures: RecipePictureService
     ) {}
@@ -47,7 +49,7 @@ export class RecipeController {
 
     @Post('additions')
     public add(@Body() { addedAt, ...addition }: RecipeAdditionDto): Promise<ScanOutcome> {
-        return this.scans.addChosen({ ...addition, addedAt: addedAt ? new Date(addedAt) : undefined });
+        return this.additions.addChosen({ ...addition, addedAt: addedAt ? new Date(addedAt) : undefined });
     }
 
     @Get('imports')

@@ -27,7 +27,6 @@ export type FeedbackEvent = (typeof FEEDBACK_EVENTS)[number];
 
 export const MIN_BLOCK_MILLISECONDS = 10;
 export const MAX_BLOCKS = MAX_SOUND_MILLISECONDS / MIN_BLOCK_MILLISECONDS;
-export const MAX_NAME_LENGTH = 40;
 const GATE_DUTY = 50;
 
 export const DEFAULT_SOUND_IDS: Record<FeedbackEvent, string> = {

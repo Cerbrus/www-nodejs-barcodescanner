@@ -1,15 +1,8 @@
 import { Injectable } from '@nestjs/common';
 
+import { AgentStatus, ScannerState } from '@barcodescanner/shared';
+
 import { EventsService } from './events.service';
-
-export type ScannerState = 'connected' | 'waiting';
-
-export interface AgentStatus {
-    agentOnline: boolean;
-    agentSeenAt?: string;
-    scanner?: ScannerState;
-    device?: string;
-}
 
 const ONLINE_WITHIN_MILLISECONDS = 150 * 1000;
 

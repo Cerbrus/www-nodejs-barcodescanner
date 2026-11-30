@@ -1,6 +1,8 @@
 import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common';
 
-import { AgentStatus, AgentStatusService } from '../../core/services/agent-status.service';
+import { AgentStatus } from '@barcodescanner/shared';
+
+import { AgentStatusService } from '../../core/services/agent-status.service';
 import { ScanService } from '../../core/services/scan.service';
 import { AgentStatusDto } from '../dto/agent-status.dto';
 import { Agent } from '../guards/agent.decorator';
@@ -15,8 +17,8 @@ export class AgentController {
 
     @OwnerOnly()
     @Get('status')
-    public async getStatus(): Promise<AgentStatus & { lastHandheldScanAt?: Date }> {
-        return { ...this.agent.status, lastHandheldScanAt: await this.scans.lastScanAt('handheld') };
+    public async getStatus(): Promise<AgentStatus> {
+        return { ...this.agent.status, lastHandheldScanAt: (await this.scans.lastScanAt('handheld'))?.toISOString() };
     }
 
     @Agent()

@@ -1,4 +1,4 @@
-import { NameProposal } from '@barcodescanner/shared';
+import { NameProposal, productNameKey } from '@barcodescanner/shared';
 
 export interface NamedProduct {
     id: number;
@@ -21,8 +21,6 @@ const SHOP_PREFIXES = ['ah', 'ah biologisch', 'ah terra', 'jumbo', 'plus', 'lidl
 const AMOUNT =
     /^(\d+([.,]\d+)?([x×]\d+([.,]\d+)?)?(\+|%|g|gr|gram|kg|ml|cl|dl|l|ltr|liter|st|stuks?)?|[x×]|g|gr|gram|kg|ml|cl|dl|l|ltr|liter|st|stuks?)$/i;
 
-const fold = (text: string): string => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-
 const words = (text: string): Array<string> =>
     text
         .split(/\s+/)
@@ -30,8 +28,8 @@ const words = (text: string): Array<string> =>
         .filter((word) => word);
 
 function withoutPrefix(title: Array<string>, prefix: string): Array<string> {
-    const parts = words(prefix).map(fold);
-    const starts = parts.length && parts.every((part, index) => fold(title[index] ?? '') === part);
+    const parts = words(prefix).map(productNameKey);
+    const starts = parts.length && parts.every((part, index) => productNameKey(title[index] ?? '') === part);
 
     return starts ? title.slice(parts.length) : title;
 }
@@ -44,8 +42,8 @@ export function cleanTitle({ title, brand }: ShopTitle): Array<string> {
 }
 
 function matchIn(title: Array<string>, product: NamedProduct): Match | undefined {
-    const name = words(product.name).map(fold);
-    const folded = title.map(fold);
+    const name = words(product.name).map(productNameKey);
+    const folded = title.map(productNameKey);
     const start = folded.findIndex((_, at) => name.every((part, index) => folded[at + index] === part));
 
     return name.length && start >= 0 ? { product, size: name.length, start, length: product.name.length } : undefined;

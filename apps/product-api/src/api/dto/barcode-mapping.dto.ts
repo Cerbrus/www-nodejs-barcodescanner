@@ -1,12 +1,14 @@
 import { IsBoolean, IsInt, IsOptional, IsString, MaxLength } from 'class-validator';
 
+import { MAX_NOTE_LENGTH } from '@barcodescanner/shared';
+
 export class BarcodeMappingDto {
     @IsInt()
     public catalogItemId: number;
 
     @IsOptional()
     @IsString()
-    @MaxLength(200)
+    @MaxLength(MAX_NOTE_LENGTH)
     public note?: string;
 
     @IsOptional()

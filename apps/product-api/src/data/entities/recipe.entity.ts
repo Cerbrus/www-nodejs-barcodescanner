@@ -1,15 +1,16 @@
-import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, OneToMany, PrimaryGeneratedColumn, Relation, Unique } from 'typeorm';
 
 import { RecipeCategory } from '@barcodescanner/shared';
 
 import { RecipeIngredientEntity } from './recipe-ingredient.entity';
 
 @Entity('recipe')
+@Unique('uq_recipe_name', ['name'])
 export class RecipeEntity {
     @PrimaryGeneratedColumn()
     public id: number;
 
-    @Column({ type: 'varchar', unique: true })
+    @Column({ type: 'varchar' })
     public name: string;
 
     @Column({ type: 'text', default: '' })
@@ -34,5 +35,5 @@ export class RecipeEntity {
     public updatedAt: Date;
 
     @OneToMany(() => RecipeIngredientEntity, (ingredient) => ingredient.recipe)
-    public ingredients?: Array<RecipeIngredientEntity>;
+    public ingredients?: Relation<Array<RecipeIngredientEntity>>;
 }

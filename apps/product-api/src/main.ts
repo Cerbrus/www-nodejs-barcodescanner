@@ -5,7 +5,7 @@ import { NestExpressApplication } from '@nestjs/platform-express';
 import { API_PREFIX, configureApi } from './api/configure-api';
 import { AppModule } from './app.module';
 import { AppConfig } from './config/app.config';
-import { BufferedLogger } from './core/services/log.service';
+import { BufferedLogger } from './core/logging/buffered-logger';
 
 const logger = new Logger('Main');
 const COMMIT_LENGTH = 7;

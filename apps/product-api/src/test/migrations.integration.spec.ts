@@ -31,6 +31,7 @@ import { TuneReview1765100000000 } from '../data/migrations/1765100000000-tune-r
 import { BarcodeProposal1765200000000 } from '../data/migrations/1765200000000-barcode-proposal';
 import { ScanSentAt1765340000000 } from '../data/migrations/1765340000000-scan-sent-at';
 import { RemarkReceivedAt1765350000000 } from '../data/migrations/1765350000000-remark-received-at';
+import { ProductNameKey1765360000000 } from '../data/migrations/1765360000000-product-name-key';
 
 const folder = mkdtempSync(join(tmpdir(), 'barcodescanner-migrations-'));
 
@@ -52,7 +53,7 @@ describe('migrations', () => {
             `INSERT INTO "section" ("id", "name", "sort_order") VALUES ('huishouden', 'Huishouden', 1)`
         );
         await database.query(
-            `INSERT INTO "catalog_item" ("name", "section_id", "emoji") VALUES ('Tofu', 'huishouden', NULL), ('Kaneel', 'huishouden', '🍂'), ('Condooms', 'huishouden', '')`
+            `INSERT INTO "catalog_item" ("name", "name_key", "section_id", "emoji") VALUES ('Tofu', 'tofu', 'huishouden', NULL), ('Kaneel', 'kaneel', 'huishouden', '🍂'), ('Condooms', 'condooms', 'huishouden', '')`
         );
     });
 
@@ -393,7 +394,9 @@ describe('migrations', () => {
                 ({ name }) => name
             );
         const useVanilla = async (): Promise<void> => {
-            await database.query(`INSERT INTO "catalog_item" ("name", "section_id") VALUES ('Vanille', 'huishouden')`);
+            await database.query(
+                `INSERT INTO "catalog_item" ("name", "name_key", "section_id") VALUES ('Vanille', 'vanille', 'huishouden')`
+            );
             await database.query(
                 `INSERT INTO "recipe" ("name", "created_at", "updated_at") VALUES ('Taart', '2026-11-27 12:00:00', '2026-11-27 12:00:00')`
             );
@@ -617,5 +620,50 @@ describe('migrations', () => {
         assert.deepEqual(await database.query(`SELECT "collecting" FROM "scan" WHERE "code" = '87654321'`), [
             { collecting: 0 }
         ]);
+    });
+
+    it('gives every product the key of its name and refuses a second product with the same key', async () => {
+        const runner = database.createQueryRunner();
+        await new ProductNameKey1765360000000().down(runner);
+        await database.query(
+            `INSERT INTO "catalog_item" ("name", "section_id") VALUES (' Crème  fraîche ', 'huishouden')`
+        );
+        await new ProductNameKey1765360000000().up(runner);
+        await runner.release();
+
+        assert.deepEqual(
+            await database.query(`SELECT "name_key" FROM "catalog_item" WHERE "name" = ' Crème  fraîche '`),
+            [{ name_key: 'creme fraiche' }]
+        );
+        await assert.rejects(
+            database.query(
+                `INSERT INTO "catalog_item" ("name", "name_key", "section_id") VALUES ('Creme fraiche', 'creme fraiche', 'huishouden')`
+            )
+        );
+    });
+});
+
+describe('the migrated schema', () => {
+    const fresh = mkdtempSync(join(tmpdir(), 'barcodescanner-schema-'));
+    let database: DataSource;
+
+    before(async () => {
+        database = new DataSource(databaseOptions(join(fresh, 'schema.db')) as DataSourceOptions);
+        await database.initialize();
+        await database.runMigrations();
+    });
+
+    after(async () => {
+        await database.destroy();
+        rmSync(fresh, { recursive: true, force: true });
+    });
+
+    it('is what the entities describe, so a change to an entity without a migration fails here', async () => {
+        const { upQueries } = await database.driver.createSchemaBuilder().log();
+
+        assert.deepEqual(
+            upQueries.map(({ query }) => query),
+            []
+        );
     });
 });

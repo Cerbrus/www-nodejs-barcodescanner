@@ -3,7 +3,8 @@ import { Body, Controller, Delete, Get, HttpCode, Param, ParseIntPipe, Patch, Po
 import { CatalogService } from '../../core/services/catalog.service';
 import { RecipeService } from '../../core/services/recipe.service';
 import { CatalogItemEntity } from '../../data/entities';
-import { CatalogItemCreateDto, CatalogItemUpdateDto } from '../dto/catalog-item.dto';
+import { CatalogItemCreateDto } from '../dto/catalog-item-create.dto';
+import { CatalogItemUpdateDto } from '../dto/catalog-item-update.dto';
 import { DraftReplacementDto } from '../dto/draft-replacement.dto';
 import { OwnerOnly } from '../guards/owner.decorator';
 

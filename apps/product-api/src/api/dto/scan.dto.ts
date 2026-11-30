@@ -1,8 +1,12 @@
 import { IsBoolean, IsISO8601, IsOptional, IsString, Matches } from 'class-validator';
 
+import { BARCODE_PATTERN, RECIPE_CODE_PATTERN } from '@barcodescanner/shared';
+
+const SCANNED_CODE = new RegExp(`${BARCODE_PATTERN.source}|${RECIPE_CODE_PATTERN.source}`);
+
 export class ScanDto {
     @IsString()
-    @Matches(/^(\d{6,14}|R\d;[\x20-\x7e]{0,2000})$/)
+    @Matches(SCANNED_CODE)
     public code: string;
 
     @IsOptional()

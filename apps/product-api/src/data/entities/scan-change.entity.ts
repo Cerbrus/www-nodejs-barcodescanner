@@ -1,10 +1,11 @@
-import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn, Relation } from 'typeorm';
 
 import { ListState } from '@barcodescanner/shared';
 
 import { ScanEntity } from './scan.entity';
 
 @Entity('scan_change')
+@Index('idx_scan_change_scan', ['scanId'])
 export class ScanChangeEntity {
     @PrimaryGeneratedColumn()
     public id: number;
@@ -13,8 +14,8 @@ export class ScanChangeEntity {
     public scanId: number;
 
     @ManyToOne(() => ScanEntity, (scan) => scan.changes, { onDelete: 'CASCADE' })
-    @JoinColumn({ name: 'scan_id' })
-    public scan?: ScanEntity;
+    @JoinColumn({ name: 'scan_id', foreignKeyConstraintName: 'fk_scan_change_scan' })
+    public scan?: Relation<ScanEntity>;
 
     @Column({ type: 'integer' })
     public catalogItemId: number;

@@ -1,7 +1,7 @@
 import { Controller, Get } from '@nestjs/common';
-import { DataSource } from 'typeorm';
 
 import { AppConfig } from '../../config/app.config';
+import { HealthService } from '../../core/services/health.service';
 import { Public } from '../guards/public.decorator';
 
 interface HealthDto {
@@ -15,13 +15,13 @@ interface HealthDto {
 @Controller({ path: 'health', version: '1' })
 export class HealthController {
     constructor(
-        private readonly dataSource: DataSource,
+        private readonly health: HealthService,
         private readonly config: AppConfig
     ) {}
 
     @Get()
     public async check(): Promise<HealthDto> {
-        await this.dataSource.query('SELECT 1');
+        await this.health.checkDatabase();
         return { status: 'ok', version: this.config.version, commit: this.config.commit, builtAt: this.config.builtAt };
     }
 }

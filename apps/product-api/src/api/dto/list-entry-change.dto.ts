@@ -1,6 +1,6 @@
 import { IsIn, IsInt, IsOptional, IsString, MaxLength, Min } from 'class-validator';
 
-import { ListState } from '@barcodescanner/shared';
+import { ListState, MAX_NOTE_LENGTH } from '@barcodescanner/shared';
 
 export class ListEntryChangeDto {
     @IsOptional()
@@ -18,6 +18,6 @@ export class ListEntryChangeDto {
 
     @IsOptional()
     @IsString()
-    @MaxLength(200)
+    @MaxLength(MAX_NOTE_LENGTH)
     public note?: string;
 }

@@ -1,6 +1,10 @@
 import { Body, Controller, DefaultValuePipe, Get, ParseIntPipe, Post, Query } from '@nestjs/common';
 
-import { ScanOutcome, ScanService } from '../../core/services/scan.service';
+import { RECIPE_CODE_PATTERN, ScanOutcome } from '@barcodescanner/shared';
+
+import { BarcodeNamingService } from '../../core/services/barcode-naming.service';
+import { RecipeAdditionService } from '../../core/services/recipe-addition.service';
+import { ScanService } from '../../core/services/scan.service';
 import { ScanEntity } from '../../data/entities';
 import { ScanDto } from '../dto/scan.dto';
 import { Agent } from '../guards/agent.decorator';
@@ -12,19 +16,23 @@ const MAX_HISTORY = 500;
 
 @Controller({ path: 'scans', version: '1' })
 export class ScanController {
-    constructor(private readonly scans: ScanService) {}
+    constructor(
+        private readonly scans: ScanService,
+        private readonly barcodes: BarcodeNamingService,
+        private readonly recipes: RecipeAdditionService
+    ) {}
 
     @Agent()
     @Post()
     public register(@Body() scan: ScanDto, @CalledBy() caller: Caller): Promise<ScanOutcome> {
         const scannedAt = caller === 'agent' && scan.scannedAt ? new Date(scan.scannedAt) : undefined;
-        if (/^R\d;/.test(scan.code)) {
-            return this.scans.scanRecipe(scan.code, caller === 'agent' ? 'handheld' : 'phone', scannedAt);
+        if (RECIPE_CODE_PATTERN.test(scan.code)) {
+            return this.recipes.scanRecipe(scan.code, caller === 'agent' ? 'handheld' : 'phone', scannedAt);
         }
 
         return caller === 'agent'
-            ? this.scans.register(scan.code, 'handheld', { scannedAt })
-            : this.scans.register(scan.code, 'phone', { collecting: scan.collecting });
+            ? this.barcodes.scan(scan.code, 'handheld', { scannedAt })
+            : this.barcodes.scan(scan.code, 'phone', { collecting: scan.collecting });
     }
 
     @Post('undo')

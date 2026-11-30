@@ -12,7 +12,7 @@ import {
     ValidateNested
 } from 'class-validator';
 
-import { MAX_RECIPE_INGREDIENTS, MAX_RECIPE_NAME_LENGTH } from '@barcodescanner/shared';
+import { MAX_RECIPE_INGREDIENTS, MAX_RECIPE_NAME_LENGTH, RECIPE_CODE_PATTERN } from '@barcodescanner/shared';
 
 import { RecipeIngredientDto } from './recipe-ingredient.dto';
 
@@ -31,7 +31,7 @@ export class RecipeAdditionDto {
 
     @IsOptional()
     @IsString()
-    @Matches(/^R\d;[\x20-\x7e]{0,2000}$/)
+    @Matches(RECIPE_CODE_PATTERN)
     public code?: string;
 
     @IsOptional()

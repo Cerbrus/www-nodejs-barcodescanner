@@ -3,18 +3,20 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, Repository } from 'typeorm';
 
 import {
+    AppEvents,
     DEFAULT_RECIPE_CATEGORY,
     RecipeCategory,
     RecipeContent,
     RecipeIngredient,
+    RecipeOffer,
     RecipePictureSize,
     cleanIngredients,
-    readRecipeCode,
-    writeRecipeCode
+    readRecipeCode
 } from '@barcodescanner/shared';
 
 import { RecipeEntity, RecipeIngredientEntity, RecipeOfferEntity } from '../../data/entities';
 import { TransactionRunner } from '../../data/transaction.runner';
+import { recipeCode } from '../rules/recipe-codes';
 import { CatalogService } from './catalog.service';
 import { EventsService } from './events.service';
 import { RecipePictureService } from './recipe-picture.service';
@@ -27,20 +29,16 @@ export interface RecipeInput {
     ingredients: Array<RecipeIngredient>;
 }
 
-export interface RecipeOffer {
-    id: number;
-    name: string;
-    createdAt: Date;
-    products: number;
-    unknown: Array<number>;
-    nameTaken: boolean;
-}
-
-const codeOf = (recipe: RecipeContent): string =>
-    writeRecipeCode({ name: recipe.name.trim(), ingredients: cleanIngredients(recipe.ingredients) });
+const codeOfRecipe = ({ name, ingredients }: RecipeEntity): string =>
+    recipeCode({
+        name,
+        ingredients: (ingredients ?? []).map(({ catalogItemId, quantity, note }) => ({ catalogItemId, quantity, note }))
+    });
 
 @Injectable()
 export class RecipeService {
+    private knownCodes?: Promise<Set<string>>;
+
     constructor(
         @InjectRepository(RecipeEntity) private readonly recipes: Repository<RecipeEntity>,
         @InjectRepository(RecipeIngredientEntity) private readonly ingredients: Repository<RecipeIngredientEntity>,
@@ -89,13 +87,14 @@ export class RecipeService {
             updatedAt: now
         });
         await this.writeIngredients(recipe.id, input.ingredients, manager);
-        await manager.getRepository(RecipeOfferEntity).delete({ code: codeOf(input) });
+        await manager.getRepository(RecipeOfferEntity).delete({ code: recipeCode(input) });
+        this.knownCodes = undefined;
 
         return recipe.id;
     }
 
     public announce(id: number): Promise<RecipeEntity> {
-        this.events.emit('recipe', { recipeId: id });
+        this.changed({ recipeId: id });
 
         return this.get(id);
     }
@@ -115,7 +114,7 @@ export class RecipeService {
             await this.writeIngredients(id, input.ingredients, manager);
         });
         await this.forgetOffersOf(id);
-        this.events.emit('recipe', { recipeId: id });
+        this.changed({ recipeId: id });
 
         return this.get(id);
     }
@@ -124,7 +123,7 @@ export class RecipeService {
         await this.get(id);
         await this.recipes.delete(id);
         await this.pictures.remove(id);
-        this.events.emit('recipe', { recipeId: id, deleted: true });
+        this.changed({ recipeId: id, deleted: true });
     }
 
     public async getPicture(id: number, size: RecipePictureSize): Promise<Buffer> {
@@ -141,7 +140,7 @@ export class RecipeService {
         await this.get(id);
         const picture = await this.pictures.keep(id, bytes);
         await this.recipes.update(id, { picture, pictureSource, updatedAt: new Date() });
-        this.events.emit('recipe', { recipeId: id });
+        this.changed({ recipeId: id });
 
         return this.get(id);
     }
@@ -150,24 +149,24 @@ export class RecipeService {
         await this.get(id);
         await this.recipes.update(id, { picture: '', pictureSource: '', updatedAt: new Date() });
         await this.pictures.remove(id);
-        this.events.emit('recipe', { recipeId: id });
+        this.changed({ recipeId: id });
     }
 
     public async offerIfUnknown(recipe: RecipeContent): Promise<boolean> {
-        const code = codeOf(recipe);
+        const code = recipeCode(recipe);
         if ((await this.codes()).has(code)) {
             return false;
         }
         if (!(await this.offers.existsBy({ code }))) {
             await this.offers.insert({ code, name: recipe.name.trim(), createdAt: new Date() });
-            this.events.emit('recipe', { offered: true });
+            this.changed({ offered: true });
         }
 
         return true;
     }
 
     public async keepIfUnknown(recipe: RecipeContent): Promise<void> {
-        const code = codeOf(recipe);
+        const code = recipeCode(recipe);
         if ((await this.codes()).has(code)) {
             return;
         }
@@ -187,22 +186,25 @@ export class RecipeService {
 
     public async getOffers(): Promise<Array<RecipeOffer>> {
         const names = new Set((await this.recipes.find({ select: { name: true } })).map(({ name }) => name));
-        const offers = await this.offers.find({ order: { createdAt: 'DESC', id: 'DESC' } });
-
-        return Promise.all(
-            offers.map(async ({ id, name, code, createdAt }) => {
-                const ids = (readRecipeCode(code)?.ingredients ?? []).map(({ catalogItemId }) => catalogItemId);
-
-                return {
-                    id,
-                    name,
-                    createdAt,
-                    products: ids.length,
-                    unknown: await this.catalog.unknownIds(ids),
-                    nameTaken: names.has(name)
-                };
-            })
+        const offers = (await this.offers.find({ order: { createdAt: 'DESC', id: 'DESC' } })).map((offer) => ({
+            ...offer,
+            ids: (readRecipeCode(offer.code)?.ingredients ?? []).map(({ catalogItemId }) => catalogItemId)
+        }));
+        const missing = new Set(
+            await this.catalog.missingIds(
+                offers.flatMap(({ ids }) => ids),
+                { listable: false }
+            )
         );
+
+        return offers.map(({ id, name, createdAt, ids }) => ({
+            id,
+            name,
+            createdAt: createdAt.toISOString(),
+            products: ids.length,
+            unknown: [...new Set(ids)].filter((catalogItemId) => missing.has(catalogItemId)),
+            nameTaken: names.has(name)
+        }));
     }
 
     public async saveOffer(id: number): Promise<RecipeEntity> {
@@ -224,7 +226,7 @@ export class RecipeService {
     public async dropOffer(id: number): Promise<void> {
         await this.offer(id);
         await this.offers.delete(id);
-        this.events.emit('recipe', { offered: false });
+        this.changed({ offered: false });
     }
 
     public async countUsing(catalogItemId: number): Promise<number> {
@@ -270,14 +272,15 @@ export class RecipeService {
         });
         for (const recipeId of recipeIds) {
             await this.forgetOffersOf(recipeId);
-            this.events.emit('recipe', { recipeId });
+            this.changed({ recipeId });
         }
         this.events.emit('catalog', { catalogItemId: id, deleted: true });
     }
 
     private async createFrom(recipe: RecipeContent, manager: EntityManager): Promise<number> {
-        const unknown = await this.catalog.unknownIds(
+        const unknown = await this.catalog.missingIds(
             recipe.ingredients.map(({ catalogItemId }) => catalogItemId),
+            { listable: false },
             manager
         );
 
@@ -299,33 +302,25 @@ export class RecipeService {
         return offer;
     }
 
-    private async codes(): Promise<Set<string>> {
-        return new Set(
-            (await this.getAll()).map(({ name, ingredients }) =>
-                codeOf({
-                    name,
-                    ingredients: (ingredients ?? []).map(({ catalogItemId, quantity, note }) => ({
-                        catalogItemId,
-                        quantity,
-                        note
-                    }))
-                })
-            )
+    private codes(): Promise<Set<string>> {
+        this.knownCodes ??= this.getAll().then(
+            (recipes) => new Set(recipes.map(codeOfRecipe)),
+            (error: unknown) => {
+                this.knownCodes = undefined;
+                throw error;
+            }
         );
+
+        return this.knownCodes;
+    }
+
+    private changed(event: AppEvents['recipe']): void {
+        this.knownCodes = undefined;
+        this.events.emit('recipe', event);
     }
 
     private async forgetOffersOf(id: number): Promise<void> {
-        const { name, ingredients } = await this.get(id);
-        await this.offers.delete({
-            code: codeOf({
-                name,
-                ingredients: (ingredients ?? []).map(({ catalogItemId, quantity, note }) => ({
-                    catalogItemId,
-                    quantity,
-                    note
-                }))
-            })
-        });
+        await this.offers.delete({ code: codeOfRecipe(await this.get(id)) });
     }
 
     private async checked(
@@ -341,8 +336,9 @@ export class RecipeService {
         if (sameName && sameName.id !== ownId) {
             throw new ConflictException(`A recipe named "${name}" already exists`);
         }
-        const unknown = await this.catalog.unknownIds(
+        const unknown = await this.catalog.missingIds(
             input.ingredients.map(({ catalogItemId }) => catalogItemId),
+            { listable: false },
             manager
         );
         if (unknown.length) {

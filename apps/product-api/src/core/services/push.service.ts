@@ -6,6 +6,8 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { WebPushError, generateVAPIDKeys } from 'web-push';
 
+import { PushResult } from '@barcodescanner/shared';
+
 import { AppConfig } from '../../config/app.config';
 import { PushSubscriptionEntity } from '../../data/entities';
 import { isPushService } from '../rules/push-endpoint';
@@ -30,11 +32,6 @@ export interface PushMessage {
     body: string;
     url: string;
     tag: string;
-}
-
-export interface PushResult {
-    sent: number;
-    failed: number;
 }
 
 type Texts = Record<

@@ -2,8 +2,9 @@ import { Body, Controller, Delete, Get, HttpCode, Param, ParseEnumPipe, Post, Pu
 
 import { FEEDBACK_EVENTS, FeedbackEvent } from '../../core/rules/sounds';
 import { FeedbackService, FeedbackSettings } from '../../core/services/feedback.service';
+import { SoundBlocksDto } from '../dto/sound-blocks.dto';
 import { SoundChoiceDto } from '../dto/sound-choice.dto';
-import { SoundBlocksDto, SoundDto } from '../dto/sound.dto';
+import { SoundDto } from '../dto/sound.dto';
 import { Agent } from '../guards/agent.decorator';
 import { OwnerOnly } from '../guards/owner.decorator';
 

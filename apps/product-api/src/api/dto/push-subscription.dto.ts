@@ -22,9 +22,3 @@ export class PushSubscriptionDto {
     @MaxLength(200)
     public origin?: string;
 }
-
-export class PushEndpointDto {
-    @IsString()
-    @MaxLength(1000)
-    public endpoint: string;
-}

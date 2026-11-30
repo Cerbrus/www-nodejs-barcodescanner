@@ -1,6 +1,6 @@
 import { IsIn, IsString, MaxLength } from 'class-validator';
 
-import { LogLevel } from '../../core/services/log.service';
+import { LogLevel } from '@barcodescanner/shared';
 
 export class LogLineDto {
     @IsIn(['debug', 'info', 'warning', 'error'])

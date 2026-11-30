@@ -1,5 +1,21 @@
 import baseConfig from '../../eslint.config.mjs';
 
+const settingsThroughConfig = [
+    {
+        selector: "MemberExpression[object.name='process']",
+        message: 'Read settings through AppConfig (src/config/app.config.ts), not from process.'
+    },
+    {
+        selector: "VariableDeclarator[init.name='process']",
+        message: 'Read settings through AppConfig (src/config/app.config.ts), not from process.'
+    }
+];
+
+const layer = (folders, message) => ({
+    group: folders.flatMap((folder) => [`**/${folder}`, `**/${folder}/**`]),
+    message
+});
+
 export default [
     ...baseConfig,
     {
@@ -7,10 +23,7 @@ export default [
         rules: {
             'no-restricted-syntax': [
                 'error',
-                {
-                    selector: "MemberExpression[object.name='process'][property.name='env']",
-                    message: 'Read settings through AppConfig (src/config/app.config.ts), not from process.env.'
-                },
+                ...settingsThroughConfig,
                 {
                     selector: "CallExpression[callee.property.name='transaction']",
                     message:
@@ -23,14 +36,25 @@ export default [
     {
         files: ['src/data/transaction.runner.ts'],
         rules: {
-            'no-restricted-syntax': [
+            'no-restricted-syntax': ['error', ...settingsThroughConfig]
+        }
+    },
+    {
+        files: ['src/api/**/*.ts'],
+        rules: {
+            'no-restricted-imports': [
                 'error',
                 {
-                    selector: "MemberExpression[object.name='process'][property.name='env']",
-                    message: 'Read settings through AppConfig (src/config/app.config.ts), not from process.env.'
+                    patterns: [
+                        {
+                            group: ['typeorm', '@nestjs/typeorm'],
+                            message: 'api reaches the database only through the core services.'
+                        }
+                    ]
                 }
             ]
-        }
+        },
+        ignores: ['**/*.spec.ts']
     },
     {
         files: ['src/core/**/*.ts'],
@@ -39,11 +63,10 @@ export default [
                 'error',
                 {
                     patterns: [
-                        {
-                            group: ['**/api/**'],
-                            message:
-                                'core must not import from api: dependencies point inward (api, then core, then data).'
-                        }
+                        layer(
+                            ['api'],
+                            'core must not import from api: dependencies point inward (api, then core, then data).'
+                        )
                     ]
                 }
             ]
@@ -57,11 +80,10 @@ export default [
                 'error',
                 {
                     patterns: [
-                        {
-                            group: ['**/api/**', '**/core/**'],
-                            message:
-                                'data must not import from api or core: dependencies point inward (api, then core, then data).'
-                        }
+                        layer(
+                            ['api', 'core'],
+                            'data must not import from api or core: dependencies point inward (api, then core, then data).'
+                        )
                     ]
                 }
             ]
@@ -74,14 +96,21 @@ export default [
             'no-restricted-imports': [
                 'error',
                 {
-                    patterns: [
-                        {
-                            group: ['**/api/**', '**/core/**', '**/data/**'],
-                            message: 'config must not import from the layers that read it.'
-                        }
-                    ]
+                    patterns: [layer(['api', 'core', 'data'], 'config must not import from the layers that read it.')]
                 }
             ]
+        },
+        ignores: ['**/*.spec.ts']
+    },
+    {
+        files: [
+            'src/api/**/*.ts',
+            'src/core/services/**/*.ts',
+            'src/core/logging/**/*.ts',
+            'src/data/entities/**/*.ts'
+        ],
+        rules: {
+            'max-classes-per-file': ['error', 1]
         },
         ignores: ['**/*.spec.ts']
     },

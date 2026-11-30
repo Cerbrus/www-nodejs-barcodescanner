@@ -6,7 +6,6 @@ import { FakeStore, click, draft, entry, fakeStore, item, texts, type } from '..
 import { TranslateTesting } from '../../../testing/translate';
 import { ApiService } from '../../services/api.service';
 import { ShoppingStore } from '../../services/shopping.store';
-import { ToastService } from '../../services/toast.service';
 import { ListPage } from './list.page';
 
 const milk = item(1, 'Melk');
@@ -41,10 +40,6 @@ describe('ListPage', () => {
         type(page, 'input[type=search]', text);
         await settle();
     };
-    const toasts = (): Array<string> =>
-        TestBed.inject(ToastService)
-            .toasts()
-            .map((toast) => toast.text);
 
     beforeEach(() => {
         store = fakeStore(
