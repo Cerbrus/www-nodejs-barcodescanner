@@ -4,7 +4,9 @@ import { TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { NEVER, Observable, Subject, filter, of, throwError } from 'rxjs';
 
-import { CatalogItem, ListEntry, Recipe, RecipeInput, RecipeOffer, Section } from '../models';
+import { RecipeOffer } from '@barcodescanner/shared';
+
+import { CatalogItem, ListEntry, Recipe, RecipeInput, Section } from '../models';
 import { ApiService } from './api.service';
 import { AuthService } from './auth.service';
 import { EventsService } from './events.service';

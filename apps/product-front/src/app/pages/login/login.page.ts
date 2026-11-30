@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { IconComponent } from '../../components/icon/icon.component';
 import { AuthService } from '../../services/auth.service';
 
 const KNOWN_ERRORS = ['not_allowed', 'failed'];
@@ -8,7 +9,7 @@ const KNOWN_ERRORS = ['not_allowed', 'failed'];
 @Component({
     selector: 'app-login-page',
     standalone: true,
-    imports: [TranslatePipe],
+    imports: [TranslatePipe, IconComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './login.page.html',
     styleUrl: './login.page.scss'

@@ -19,7 +19,7 @@
     font-size: 0.85rem;
     font-weight: 600;
 
-    i {
+    app-icon {
         font-size: 18px;
     }
 }
@@ -34,7 +34,7 @@
     font-size: 0.9rem;
     font-weight: 600;
 
-    i {
+    app-icon {
         font-size: 20px;
     }
 }
@@ -151,8 +151,8 @@
     gap: 12px;
     padding: 12px 14px;
     border-radius: calc(12px * var(--corner));
-    background: #1f7a4d;
-    color: #fff;
+    background: var(--toast);
+    color: var(--toast-text);
     box-shadow: var(--shadow-float);
     font-size: 0.9rem;
     pointer-events: auto;
@@ -164,7 +164,7 @@
 
     &.error {
         background: var(--danger);
-        color: #fff;
+        color: var(--danger-text);
     }
 }
 
@@ -204,7 +204,7 @@
     position: relative;
     display: flex;
 
-    i {
+    app-icon {
         font-size: 26px;
     }
 }
@@ -217,7 +217,7 @@
     padding: 0 5px;
     border-radius: calc(9px * var(--corner));
     background: var(--danger);
-    color: #fff;
+    color: var(--danger-text);
     font-size: 0.7rem;
     line-height: 18px;
     text-align: center;

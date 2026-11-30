@@ -4,19 +4,22 @@ import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { tap } from 'rxjs';
 
+import { IconComponent } from '../../components/icon/icon.component';
 import { ItemIconComponent } from '../../components/item-icon/item-icon.component';
 import { NamingPromptComponent } from '../../components/naming-prompt/naming-prompt.component';
+import { DATE_FORMATS } from '../../date-formats';
 import { AuthService } from '../../services/auth.service';
 import { ShoppingStore } from '../../services/shopping.store';
 
 @Component({
     selector: 'app-inbox-page',
     standalone: true,
-    imports: [DatePipe, RouterLink, TranslatePipe, ItemIconComponent, NamingPromptComponent],
+    imports: [DatePipe, RouterLink, TranslatePipe, ItemIconComponent, NamingPromptComponent, IconComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './inbox.page.html'
 })
 export class InboxPage {
+    protected readonly dates = DATE_FORMATS;
     protected readonly store = inject(ShoppingStore);
     protected readonly namingCode = signal<string | undefined>(undefined);
 

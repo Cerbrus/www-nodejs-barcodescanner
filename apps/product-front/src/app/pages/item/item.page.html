@@ -1,6 +1,6 @@
 <div class="page">
     <a class="back-bar" [routerLink]="overview().path">
-        <i class="material-symbols-outlined">arrow_back</i>
+        <app-icon name="arrow_back" />
         {{ overview().label | translate }}
     </a>
 
@@ -8,20 +8,16 @@
         <div class="mt-2 flex items-center gap-3">
             <button
                 type="button"
-                class="icon-choice h-16 w-16 shrink-0 rounded-2xl p-2"
-                style="background: var(--tile-neutral); color: var(--tile-text)"
+                class="icon-choice neutral-tile h-16 w-16 shrink-0 rounded-2xl p-2"
                 [attr.aria-label]="'item.chooseIcon' | translate"
                 (click)="pickingIcon.set(true)"
             >
                 <app-item-icon [item]="preview()" />
-                <i class="material-symbols-outlined icon-choice-edit">edit</i>
+                <app-icon class="icon-choice-edit" name="edit" />
             </button>
             <h1 class="page-title m-0 min-w-0 grow">{{ item.name }}</h1>
             @if (item.draft) {
-                <span
-                    class="draft-mark muted shrink-0 rounded-lg px-2 text-sm font-semibold"
-                    style="border: var(--border-width) var(--border-style) var(--line)"
-                >
+                <span class="draft-mark muted shrink-0 rounded-lg px-2 text-sm font-semibold">
                     {{ 'item.draft' | translate }}
                 </span>
             }
@@ -44,7 +40,7 @@
                         [attr.aria-label]="'common.cancel' | translate"
                         (click)="replacing.set(false)"
                     >
-                        <i class="material-symbols-outlined">arrow_back</i>
+                        <app-icon name="arrow_back" />
                     </button>
                 } @else {
                     <button
@@ -53,7 +49,7 @@
                         [attr.aria-label]="'item.confirmDraft' | translate"
                         (click)="confirmDraft()"
                     >
-                        <i class="material-symbols-outlined">check</i>
+                        <app-icon name="check" />
                     </button>
                     <button
                         type="button"
@@ -61,7 +57,7 @@
                         [attr.aria-label]="'item.replaceDraft' | translate"
                         (click)="replacing.set(true); replaceSearch.set('')"
                     >
-                        <i class="material-symbols-outlined">swap_horiz</i>
+                        <app-icon name="swap_horiz" />
                     </button>
                 }
             </div>
@@ -73,7 +69,7 @@
                 id="item-name"
                 class="field"
                 type="text"
-                maxlength="80"
+                [attr.maxlength]="limits.name"
                 [ngModel]="name()"
                 (ngModelChange)="name.set($event)"
             />
@@ -104,7 +100,7 @@
                         [attr.aria-label]="'common.cancel' | translate"
                         (click)="confirmingDelete.set(false)"
                     >
-                        <i class="material-symbols-outlined">arrow_back</i>
+                        <app-icon name="arrow_back" />
                     </button>
                     @if (!item.recipeCount) {
                         <button
@@ -114,7 +110,7 @@
                             [attr.aria-label]="'item.delete' | translate"
                             (click)="delete()"
                         >
-                            <i class="material-symbols-outlined">check</i>
+                            <app-icon name="check" />
                         </button>
                     }
                 </div>
@@ -126,7 +122,7 @@
                             id="item-emoji"
                             class="field"
                             type="text"
-                            maxlength="8"
+                            [attr.maxlength]="limits.emoji"
                             [ngModel]="emoji()"
                             (ngModelChange)="emoji.set($event)"
                         />
@@ -138,7 +134,7 @@
                         [disabled]="!changed() || !name().trim()"
                         (click)="save()"
                     >
-                        <i class="material-symbols-outlined">save</i>
+                        <app-icon name="save" />
                     </button>
                     <button
                         type="button"
@@ -146,7 +142,7 @@
                         [attr.aria-label]="'item.delete' | translate"
                         (click)="confirmingDelete.set(true)"
                     >
-                        <i class="material-symbols-outlined">delete</i>
+                        <app-icon name="delete" />
                     </button>
                 </div>
             }
@@ -163,7 +159,7 @@
                     [attr.aria-label]="'item.searchBarcodes' | translate"
                     (click)="searchingBarcodes.set(true)"
                 >
-                    <i class="material-symbols-outlined">search</i>
+                    <app-icon name="search" />
                 </button>
             </div>
             <div class="flex flex-col gap-2">
@@ -190,7 +186,7 @@
                                     [attr.aria-label]="'item.move' | translate"
                                     (click)="movingCode.set(barcode.code); moveSearch.set('')"
                                 >
-                                    <i class="material-symbols-outlined">swap_horiz</i>
+                                    <app-icon name="swap_horiz" />
                                 </button>
                                 <button
                                     type="button"
@@ -198,7 +194,7 @@
                                     [attr.aria-label]="'item.detach' | translate"
                                     (click)="detach(barcode)"
                                 >
-                                    <i class="material-symbols-outlined">link_off</i>
+                                    <app-icon name="link_off" />
                                 </button>
                             }
                         </div>
@@ -206,7 +202,7 @@
                             <span class="font-mono">{{ barcode.code }}</span>
                             · {{ 'inbox.scans' | translate: { count: barcode.scanCount } }}
                             @if (barcode.lastScannedAt) {
-                                · {{ barcode.lastScannedAt | date: 'd MMM y HH:mm' }}
+                                · {{ barcode.lastScannedAt | date: dates.long }}
                             }
                         </p>
 
@@ -226,7 +222,7 @@
                                     [attr.aria-label]="'common.cancel' | translate"
                                     (click)="movingCode.set(undefined)"
                                 >
-                                    <i class="material-symbols-outlined">arrow_back</i>
+                                    <app-icon name="arrow_back" />
                                 </button>
                             </div>
                         }

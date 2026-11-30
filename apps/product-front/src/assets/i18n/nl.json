@@ -218,6 +218,7 @@
     },
     "log": {
         "title": "Systeemlog",
+        "window": "barcodescanner — log",
         "live": "live",
         "disconnected": "geen verbinding",
         "empty": "Nog geen regels"

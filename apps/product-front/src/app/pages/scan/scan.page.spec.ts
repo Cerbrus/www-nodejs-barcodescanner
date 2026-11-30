@@ -4,8 +4,9 @@ import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
 
+import { ScanOutcome } from '@barcodescanner/shared';
+
 import { TranslateTesting } from '../../../testing/translate';
-import { ScanOutcome } from '../../models';
 import { ApiService } from '../../services/api.service';
 import { ShoppingStore } from '../../services/shopping.store';
 import { ToastService } from '../../services/toast.service';

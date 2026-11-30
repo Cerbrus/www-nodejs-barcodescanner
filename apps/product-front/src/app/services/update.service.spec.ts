@@ -86,6 +86,37 @@ describe('UpdateService', () => {
         expect(reload).toHaveBeenCalledTimes(1);
     });
 
+    it('asks the service worker to keep the page and every file the page loaded', async () => {
+        const postMessage = vi.fn();
+        Object.defineProperty(navigator, 'serviceWorker', {
+            configurable: true,
+            value: { ready: Promise.resolve({ active: { postMessage } }) }
+        });
+        TestBed.resetTestingModule();
+        provide();
+
+        await start();
+        Reflect.deleteProperty(navigator, 'serviceWorker');
+
+        expect(postMessage).toHaveBeenCalledWith({
+            type: 'keep-files',
+            urls: expect.arrayContaining(['http://localhost/'])
+        });
+    });
+
+    it('knows a loaded file whose version has lower case letters, a hyphen or an underscore', async () => {
+        document.head.innerHTML = '<script src="/main-Ab_c-12d.js"></script>';
+        published = ['main-Ab_c-12d.js'];
+        await resume();
+
+        expect(reload).not.toHaveBeenCalled();
+
+        published = [NEWER];
+        await resume();
+
+        expect(reload).toHaveBeenCalledTimes(1);
+    });
+
     it('keeps the published page before it reloads, so the reload shows the newer one', async () => {
         await resume();
 

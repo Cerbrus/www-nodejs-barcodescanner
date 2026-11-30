@@ -17,7 +17,10 @@ export default tseslint.config(
     },
     {
         files: ['**/*.html'],
-        extends: [...angular.configs.templateRecommended]
+        extends: [...angular.configs.templateRecommended, ...angular.configs.templateAccessibility],
+        rules: {
+            '@angular-eslint/template/no-inline-styles': ['error', { allowNgStyle: false, allowBindToStyle: true }]
+        }
     },
     {
         files: ['**/*.spec.ts'],
@@ -28,6 +31,6 @@ export default tseslint.config(
         }
     },
     {
-        ignores: ['**/*.config.js', 'src/sw.js']
+        ignores: ['**/*.config.js']
     }
 );

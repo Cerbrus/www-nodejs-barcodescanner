@@ -3,31 +3,30 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
 import { filter, finalize, switchMap, tap } from 'rxjs';
 
-import { ProductSuggestion } from '@barcodescanner/shared';
+import { MAX_NOTE_LENGTH, ProductSuggestion } from '@barcodescanner/shared';
 
+import { CONNECTORS, sourceNames } from '../../connectors';
 import { Barcode, CatalogItem } from '../../models';
 import { ApiService } from '../../services/api.service';
 import { EventsService } from '../../services/events.service';
 import { ShoppingStore } from '../../services/shopping.store';
+import { IconComponent } from '../icon/icon.component';
 import { ItemAutocompleteComponent } from '../item-autocomplete/item-autocomplete.component';
 import { NewItemFormComponent } from '../new-item-form/new-item-form.component';
 import { SheetComponent } from '../sheet/sheet.component';
-
-export const CONNECTORS: Record<string, { name: string; logo: string }> = {
-    ah: { name: 'Albert Heijn', logo: 'assets/connectors/ah.svg' },
-    off: { name: 'Open Food Facts', logo: 'assets/connectors/off.svg' }
-};
 
 export type NamingOutcome = { kind: 'linked'; item: CatalogItem } | { kind: 'later' } | { kind: 'discarded' };
 
 @Component({
     selector: 'app-naming-prompt',
     standalone: true,
-    imports: [TranslatePipe, ItemAutocompleteComponent, NewItemFormComponent, SheetComponent],
+    imports: [TranslatePipe, ItemAutocompleteComponent, NewItemFormComponent, SheetComponent, IconComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
-    templateUrl: './naming-prompt.component.html'
+    templateUrl: './naming-prompt.component.html',
+    styleUrl: './naming-prompt.component.scss'
 })
 export class NamingPromptComponent {
+    protected readonly maxNoteLength = MAX_NOTE_LENGTH;
     public readonly code = input.required<string>();
     public readonly collecting = input(false);
     public readonly closed = output<NamingOutcome>();
@@ -51,9 +50,7 @@ export class NamingPromptComponent {
 
     protected readonly suggestions = computed(() => this.barcode()?.suggestions ?? []);
     protected readonly lookingUp = signal(false);
-    protected readonly failedSources = computed(() =>
-        (this.barcode()?.lookupFailed ?? []).map((connectorId) => this.connectors[connectorId]?.name ?? connectorId)
-    );
+    protected readonly failedSources = computed(() => sourceNames(this.barcode()?.lookupFailed));
 
     protected readonly lookupPending = computed(() => this.barcode() !== undefined && !this.barcode()?.suggestions);
     protected readonly suggestionText = computed(() =>
@@ -86,7 +83,7 @@ export class NamingPromptComponent {
         });
 
         this.events
-            .on<{ code: string }>('barcode')
+            .on('barcode')
             .pipe(
                 filter((event) => event.code === this.code()),
                 switchMap(() => this.api.getBarcode(this.code())),

@@ -19,21 +19,16 @@ import {
     timeout
 } from 'rxjs';
 
-import { RecipeContent, RecipeIngredient } from '@barcodescanner/shared';
+import {
+    CatalogItemInput,
+    ListEntryChange,
+    RecipeContent,
+    RecipeIngredient,
+    RecipeOffer
+} from '@barcodescanner/shared';
 
 import { withNote } from '../display-name';
-import {
-    Barcode,
-    CatalogItem,
-    CatalogItemInput,
-    ListEntry,
-    ListEntryChange,
-    Recipe,
-    RecipeInput,
-    RecipeOffer,
-    ScannedRecipeCode,
-    Section
-} from '../models';
+import { Barcode, CatalogItem, ListEntry, Recipe, RecipeInput, ScannedRecipeCode, Section } from '../models';
 import { ApiService } from './api.service';
 import { AuthService } from './auth.service';
 import { EventsService } from './events.service';

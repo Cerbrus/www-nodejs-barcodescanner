@@ -11,7 +11,7 @@
                     [attr.aria-pressed]="kind() === option"
                     (click)="kind.set(option)"
                 >
-                    <i class="material-symbols-outlined">{{ icons[option] }}</i>
+                    <app-icon [name]="icons[option]" />
                     {{ 'remark.kind.' + option | translate }}
                 </button>
             }
@@ -19,7 +19,7 @@
 
         @if (draft.target; as target) {
             <p class="about">
-                <i class="material-symbols-outlined">ads_click</i>
+                <app-icon name="ads_click" />
                 <span
                     >{{ 'remark.about' | translate }}:
                     {{ target.label || target.text || target.component || target.path }}</span
@@ -32,7 +32,7 @@
             id="remark-text"
             class="field"
             rows="5"
-            maxlength="2000"
+            [attr.maxlength]="maxTextLength"
             [ngModel]="text()"
             (ngModelChange)="text.set($event)"
             (keydown)="onKey($event)"
@@ -45,7 +45,7 @@
                 [attr.aria-label]="'remark.closeKeep' | translate"
                 (click)="close()"
             >
-                <i class="material-symbols-outlined">bottom_panel_close</i>
+                <app-icon name="bottom_panel_close" />
             </button>
             <button
                 type="button"
@@ -53,7 +53,7 @@
                 [attr.aria-label]="'remark.closeClear' | translate"
                 (click)="leave(true)"
             >
-                <i class="material-symbols-outlined">delete</i>
+                <app-icon name="delete" />
             </button>
             <button
                 type="button"
@@ -62,7 +62,7 @@
                 [disabled]="!canSend()"
                 (click)="send()"
             >
-                <i class="material-symbols-outlined">send</i>
+                <app-icon name="send" />
             </button>
         </div>
     </app-sheet>

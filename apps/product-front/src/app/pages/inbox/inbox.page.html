@@ -5,7 +5,7 @@
     <div class="flex flex-col gap-2">
         @for (offer of store.recipeOffers(); track offer.id) {
             <div class="card offer flex items-center gap-3">
-                <i class="material-symbols-outlined muted">menu_book</i>
+                <app-icon class="muted" name="menu_book" />
                 <span class="grow">
                     <span class="block font-semibold">{{ offer.name }}</span>
                     <span class="muted block text-xs">
@@ -13,7 +13,7 @@
                         @if (offer.unknown.length) {
                             · {{ 'inbox.recipeUnknown' | translate: { count: offer.unknown.length } }}
                         }
-                        · {{ offer.createdAt | date: 'd MMM HH:mm' }}
+                        · {{ offer.createdAt | date: dates.short }}
                     </span>
                     @if (offer.nameTaken) {
                         <span class="muted block text-xs">{{ 'inbox.recipeNameTaken' | translate }}</span>
@@ -26,7 +26,7 @@
                     [attr.aria-label]="'inbox.saveRecipe' | translate: { name: offer.name }"
                     (click)="saveRecipe(offer.id)"
                 >
-                    <i class="material-symbols-outlined">save</i>
+                    <app-icon name="save" />
                 </button>
                 <button
                     type="button"
@@ -34,21 +34,18 @@
                     [attr.aria-label]="'inbox.ignoreRecipe' | translate: { name: offer.name }"
                     (click)="ignoreRecipe(offer.id)"
                 >
-                    <i class="material-symbols-outlined">close</i>
+                    <app-icon name="close" />
                 </button>
             </div>
         }
         @for (row of drafts(); track row.item.id) {
             <a class="card draft flex items-center gap-3" [routerLink]="['/catalog', row.item.id]">
-                <span
-                    class="h-8 w-8 shrink-0 rounded-lg p-1"
-                    style="background: var(--tile-neutral); color: var(--tile-text)"
-                >
+                <span class="neutral-tile h-8 w-8 shrink-0 rounded-lg p-1">
                     <app-item-icon [item]="row.item" />
                 </span>
                 <span class="min-w-0 grow truncate font-semibold">{{ row.item.name }}</span>
                 <span class="muted shrink-0 text-sm">{{ row.section?.name }}</span>
-                <i class="material-symbols-outlined muted">chevron_right</i>
+                <app-icon class="muted" name="chevron_right" />
             </a>
         }
         @for (barcode of store.inbox(); track barcode.code) {
@@ -64,11 +61,11 @@
                     <span class="muted block text-xs">
                         {{ 'inbox.scans' | translate: { count: barcode.scanCount } }}
                         @if (barcode.lastScannedAt) {
-                            · {{ barcode.lastScannedAt | date: 'd MMM HH:mm' }}
+                            · {{ barcode.lastScannedAt | date: dates.short }}
                         }
                     </span>
                 </span>
-                <i class="material-symbols-outlined muted">chevron_right</i>
+                <app-icon class="muted" name="chevron_right" />
             </button>
         } @empty {
             @if (!store.recipeOffers().length && !drafts().length) {

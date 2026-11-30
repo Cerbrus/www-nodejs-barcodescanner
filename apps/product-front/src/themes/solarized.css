@@ -12,6 +12,7 @@
     --warning: #b58900;
     --warning-text: #002b36;
     --danger: light-dark(#dc322f, #e8605d);
+    --danger-text: light-dark(#fff, #000);
     --toast: light-dark(#073642, #eee8d5);
     --toast-text: light-dark(#eee8d5, #073642);
 }

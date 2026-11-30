@@ -12,4 +12,5 @@
     --warning: light-dark(#ff7900, #ff8f1f);
     --warning-text: #1f2d36;
     --danger: light-dark(#d6332a, #ff6b5e);
+    --danger-text: light-dark(#fff, #06131c);
 }

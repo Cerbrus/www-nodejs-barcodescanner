@@ -1,17 +1,33 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, model, output, signal } from '@angular/core';
+import {
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    inject,
+    input,
+    linkedSignal,
+    model,
+    output,
+    signal
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { productNameKey } from '@barcodescanner/shared';
+
 import { CatalogItem } from '../../models';
+import { hasExactName, matchesName } from '../../name-search';
 import { ShoppingStore } from '../../services/shopping.store';
+import { IconComponent } from '../icon/icon.component';
 import { ItemIconComponent } from '../item-icon/item-icon.component';
 
 const MAX_OPTIONS = 8;
 
+let listCount = 0;
+
 @Component({
     selector: 'app-item-autocomplete',
     standalone: true,
-    imports: [FormsModule, TranslatePipe, ItemIconComponent],
+    imports: [FormsModule, TranslatePipe, ItemIconComponent, IconComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './item-autocomplete.component.html',
     styleUrl: './item-autocomplete.component.scss'
@@ -26,35 +42,43 @@ export class ItemAutocompleteComponent {
     public readonly picked = output<CatalogItem>();
     public readonly create = output<string>();
 
+    protected readonly listId = `item-options-${++listCount}`;
     protected readonly focused = signal(false);
     protected readonly open = computed(() => this.focused() && this.text().trim().length > 0);
 
     protected readonly options = computed(() => {
-        const term = this.text().trim().toLowerCase();
+        const term = this.text().trim();
         if (!term) {
             return [];
         }
 
+        const key = productNameKey(term);
         return this.store
             .items()
             .filter(
                 (item) =>
                     item.id !== this.excludeId() &&
                     (this.includeDrafts() || !item.draft) &&
-                    item.name.toLowerCase().includes(term)
+                    matchesName(item.name, term)
             )
-            .sort((a, b) => this.rank(a, term) - this.rank(b, term) || a.name.localeCompare(b.name))
+            .sort((a, b) => this.rank(a, key) - this.rank(b, key) || a.name.localeCompare(b.name))
             .slice(0, MAX_OPTIONS);
     });
 
     protected readonly canCreate = computed(() => {
-        const term = this.text().trim().toLowerCase();
-        return (
-            this.allowCreate() &&
-            term.length > 0 &&
-            !this.store.items().some((item) => item.name.toLowerCase() === term)
-        );
+        const term = this.text().trim();
+        return this.allowCreate() && term.length && !hasExactName(this.store.items(), term);
     });
+
+    protected readonly choiceCount = computed(() => this.options().length + (this.canCreate() ? 1 : 0));
+    protected readonly active = linkedSignal({
+        source: () => ({ text: this.text(), open: this.open() }),
+        computation: () => 0
+    });
+
+    protected readonly activeId = computed(() =>
+        this.open() && this.choiceCount() ? this.optionId(this.active()) : null
+    );
 
     private readonly store = inject(ShoppingStore);
 
@@ -63,13 +87,25 @@ export class ItemAutocompleteComponent {
         this.picked.emit(item);
     }
 
-    protected pickFirst(): void {
-        const first = this.options()[0];
-        if (first) {
-            this.pick(first);
+    protected pickActive(): void {
+        const item = this.options()[this.active()];
+        if (item) {
+            this.pick(item);
         } else if (this.canCreate()) {
             this.createNew();
         }
+    }
+
+    protected move(step: number): void {
+        const count = this.choiceCount();
+        if (count) {
+            this.focused.set(true);
+            this.active.update((index) => (index + step + count) % count);
+        }
+    }
+
+    protected optionId(index: number): string {
+        return `${this.listId}-${index}`;
     }
 
     protected createNew(): void {
@@ -77,8 +113,8 @@ export class ItemAutocompleteComponent {
         this.create.emit(this.text().trim());
     }
 
-    private rank(item: CatalogItem, term: string): number {
-        const name = item.name.toLowerCase();
-        return name === term ? 0 : name.startsWith(term) ? 1 : 2;
+    private rank(item: CatalogItem, key: string): number {
+        const name = productNameKey(item.name);
+        return name === key ? 0 : name.startsWith(key) ? 1 : 2;
     }
 }

@@ -5,9 +5,7 @@
         <div class="frame" aria-hidden="true"></div>
     } @else {
         <div class="notice">
-            <i class="material-symbols-outlined">
-                {{ state() === 'starting' ? 'photo_camera' : 'no_photography' }}
-            </i>
+            <app-icon [name]="state() === 'starting' ? 'photo_camera' : 'no_photography'" />
             <p>{{ 'scan.camera.' + state() | translate }}</p>
         </div>
     }
@@ -21,7 +19,7 @@
         [title]="'scan.collect' | translate"
         (click)="collecting.set(!collecting())"
     >
-        <i class="material-symbols-outlined">{{ collecting() ? 'checklist' : 'add_shopping_cart' }}</i>
+        <app-icon [name]="collecting() ? 'checklist' : 'add_shopping_cart'" />
     </button>
 
     @if (lastOutcome(); as outcome) {
@@ -58,7 +56,7 @@
         <svg class="tab" viewBox="0 0 64 16" preserveAspectRatio="none" aria-hidden="true">
             <path d="M0 16 C13 16 7 0 20 0 L44 0 C57 0 51 16 64 16 Z" />
         </svg>
-        <i class="material-symbols-outlined">{{ manualOpen() ? 'expand_more' : 'expand_less' }}</i>
+        <app-icon [name]="manualOpen() ? 'expand_more' : 'expand_less'" />
     </button>
     <div class="fold" [class.open]="manualOpen()" [attr.inert]="manualOpen() ? null : ''">
         <div class="fold-inner">
@@ -75,7 +73,7 @@
                     (ngModelChange)="manualCode.set($event)"
                 />
                 <button type="submit" class="btn primary" [attr.aria-label]="'scan.manualSubmit' | translate">
-                    <i class="material-symbols-outlined">add</i>
+                    <app-icon name="add" />
                 </button>
             </form>
         </div>

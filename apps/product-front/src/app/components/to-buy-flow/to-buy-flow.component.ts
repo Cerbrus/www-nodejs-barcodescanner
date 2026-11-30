@@ -18,4 +18,8 @@ export class ToBuyFlowComponent {
     public readonly details = output<ListEntry>();
 
     protected readonly store = inject(ShoppingStore);
+
+    protected checkOff(entry: ListEntry): void {
+        this.store.checkOff(entry).subscribe();
+    }
 }

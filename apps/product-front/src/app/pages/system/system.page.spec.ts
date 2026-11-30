@@ -4,9 +4,10 @@ import { provideRouter } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
 
+import { AgentStatus, AuthState } from '@barcodescanner/shared';
+
 import { FakeEvents, FakeRemarks, click, fakeEvents, fakeRemarks, texts } from '../../../testing/fakes';
 import { TranslateTesting } from '../../../testing/translate';
-import { AgentStatus, AuthState } from '../../models';
 import { ApiService } from '../../services/api.service';
 import { AuthService } from '../../services/auth.service';
 import { EventsService } from '../../services/events.service';

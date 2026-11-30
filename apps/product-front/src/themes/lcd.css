@@ -16,6 +16,7 @@
     --warning: light-dark(#1d2419, #b7c0a9);
     --warning-text: light-dark(#c5cdb8, #1c2118);
     --danger: light-dark(#1d2419, #b7c0a9);
+    --danger-text: light-dark(#fff, #1c2118);
     --toast: light-dark(#1d2419, #b7c0a9);
     --toast-text: light-dark(#c5cdb8, #1c2118);
     --font: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;

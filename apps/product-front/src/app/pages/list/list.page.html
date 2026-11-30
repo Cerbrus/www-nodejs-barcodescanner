@@ -16,7 +16,7 @@
                 [attr.aria-label]="'common.clear' | translate"
                 (click)="search.set(''); field.focus()"
             >
-                <i class="material-symbols-outlined">close</i>
+                <app-icon name="close" />
             </button>
         }
     </div>
@@ -42,7 +42,7 @@
         </div>
         @if (canCreate()) {
             <button type="button" class="btn mt-3 w-full" (click)="creatingName.set(search().trim())">
-                <i class="material-symbols-outlined">add_circle</i>
+                <app-icon name="add_circle" />
                 {{ 'naming.newItem' | translate: { name: search().trim() } }}
             </button>
         }
@@ -85,7 +85,7 @@
                     class="btn"
                     [routerLink]="['/catalog', entry.catalogItemId]"
                 >
-                    <i class="material-symbols-outlined">edit</i>
+                    <app-icon name="edit" />
                 </a>
                 <button
                     [attr.aria-label]="'common.done' | translate"
@@ -93,7 +93,7 @@
                     class="btn primary"
                     (click)="saveNote(entry, entryNote()?.nativeElement?.value ?? entry.note); closeEntry()"
                 >
-                    <i class="material-symbols-outlined">check</i>
+                    <app-icon name="check" />
                 </button>
             }
         </div>
@@ -107,9 +107,7 @@
                     [attr.aria-label]="(entry.quantity <= 1 ? 'list.toRecent' : 'list.less') | translate"
                     (click)="decrease(entry)"
                 >
-                    <i class="material-symbols-outlined">{{
-                        entry.quantity <= 1 ? 'remove_shopping_cart' : 'remove'
-                    }}</i>
+                    <app-icon [name]="entry.quantity <= 1 ? 'remove_shopping_cart' : 'remove'" />
                 </button>
                 <span class="min-w-8 text-center text-xl font-bold">{{ entry.quantity }}</span>
                 <button
@@ -118,7 +116,7 @@
                     [attr.aria-label]="'list.more' | translate"
                     (click)="changeQuantity(entry, 1)"
                 >
-                    <i class="material-symbols-outlined">add</i>
+                    <app-icon name="add" />
                 </button>
             </div>
 
@@ -128,7 +126,7 @@
                 id="entry-note"
                 class="field"
                 type="text"
-                maxlength="200"
+                [attr.maxlength]="maxNoteLength"
                 [value]="entry.note"
                 (blur)="saveNote(entry, note.value)"
                 (keyup.enter)="saveNote(entry, note.value)"
@@ -142,7 +140,7 @@
                     [attr.aria-label]="'common.cancel' | translate"
                     (click)="confirmingRemove.set(false)"
                 >
-                    <i class="material-symbols-outlined">arrow_back</i>
+                    <app-icon name="arrow_back" />
                 </button>
                 <button
                     type="button"
@@ -151,7 +149,7 @@
                     [attr.aria-label]="'common.delete' | translate"
                     (click)="remove(entry)"
                 >
-                    <i class="material-symbols-outlined">check</i>
+                    <app-icon name="check" />
                 </button>
             </div>
         } @else {
@@ -162,14 +160,14 @@
                     class="btn primary basis-0 grow"
                     (click)="addAgain(entry); closeEntry()"
                 >
-                    <i class="material-symbols-outlined">add_shopping_cart</i>
+                    <app-icon name="add_shopping_cart" />
                 </button>
                 <a
                     [attr.aria-label]="'list.editItem' | translate"
                     class="btn basis-0 grow"
                     [routerLink]="['/catalog', entry.catalogItemId]"
                 >
-                    <i class="material-symbols-outlined">edit</i>
+                    <app-icon name="edit" />
                 </a>
                 <button
                     [attr.aria-label]="'list.remove' | translate"
@@ -177,7 +175,7 @@
                     class="btn danger basis-0 grow"
                     (click)="confirmingRemove.set(true)"
                 >
-                    <i class="material-symbols-outlined">delete</i>
+                    <app-icon name="delete" />
                 </button>
             </div>
         }

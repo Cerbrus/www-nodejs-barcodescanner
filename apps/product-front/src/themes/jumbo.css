@@ -16,5 +16,6 @@
     --warning: light-dark(#1a1a1a, #fdc513);
     --warning-text: light-dark(#fdc513, #1a1a1a);
     --danger: light-dark(#c62828, #ff6b5e);
+    --danger-text: light-dark(#fff, #141204);
     --toast: light-dark(#1a1a1a, #3a351c);
 }

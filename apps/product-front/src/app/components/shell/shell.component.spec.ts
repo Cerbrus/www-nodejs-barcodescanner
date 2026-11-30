@@ -330,7 +330,7 @@ describe('ShellComponent', () => {
 
         expect(page.querySelectorAll('main .pull-indicator svg.spinner line').length).toBe(12);
         expect(page.querySelector('main .pull-body router-outlet')).not.toBeNull();
-        expect(page.querySelector('main .pull-indicator i')).toBeNull();
+        expect(page.querySelector('main .pull-indicator app-icon')).toBeNull();
     });
 
     it('marks the content as refreshing until the reload is done', () => {

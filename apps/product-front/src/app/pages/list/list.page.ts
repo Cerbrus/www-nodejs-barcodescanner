@@ -3,6 +3,9 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { MAX_NOTE_LENGTH } from '@barcodescanner/shared';
+
+import { IconComponent } from '../../components/icon/icon.component';
 import { ItemTileComponent } from '../../components/item-tile/item-tile.component';
 import { NewItemFormComponent } from '../../components/new-item-form/new-item-form.component';
 import { SheetComponent } from '../../components/sheet/sheet.component';
@@ -10,6 +13,7 @@ import { ToBuyFlowComponent } from '../../components/to-buy-flow/to-buy-flow.com
 import { FocusOnShowDirective } from '../../directives/focus-on-show.directive';
 import { withNote } from '../../display-name';
 import { CatalogItem, ListEntry } from '../../models';
+import { hasExactName, matchesName } from '../../name-search';
 import { ShoppingStore } from '../../services/shopping.store';
 
 const MAX_SEARCH_RESULTS = 24;
@@ -31,12 +35,14 @@ interface SearchResult {
         NewItemFormComponent,
         SheetComponent,
         ToBuyFlowComponent,
-        FocusOnShowDirective
+        FocusOnShowDirective,
+        IconComponent
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './list.page.html'
 })
 export class ListPage {
+    protected readonly maxNoteLength = MAX_NOTE_LENGTH;
     protected readonly store = inject(ShoppingStore);
     protected readonly search = signal('');
 
@@ -47,8 +53,8 @@ export class ListPage {
     protected readonly entryNote = viewChild<ElementRef<HTMLInputElement>>('note');
 
     protected readonly canCreate = computed(() => {
-        const term = this.search().trim().toLowerCase();
-        return term.length && !this.store.items().some((item) => item.name.toLowerCase() === term);
+        const term = this.search().trim();
+        return term.length && !hasExactName(this.store.items(), term);
     });
 
     protected readonly openEntry = computed(() =>
@@ -56,7 +62,7 @@ export class ListPage {
     );
 
     protected readonly searchResults = computed(() => {
-        const term = this.search().trim().toLowerCase();
+        const term = this.search().trim();
         if (!term) {
             return [];
         }
@@ -64,7 +70,7 @@ export class ListPage {
         const toBuy = this.store.toBuy();
         return this.store
             .items()
-            .filter((item) => !item.draft && item.name.toLowerCase().includes(term))
+            .filter((item) => !item.draft && matchesName(item.name, term))
             .slice(0, MAX_SEARCH_RESULTS)
             .flatMap((item): Array<SearchResult> => {
                 const lines = toBuy

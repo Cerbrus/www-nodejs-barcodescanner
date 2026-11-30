@@ -3,37 +3,37 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import {
+    AgentStatus,
     BarcodeCandidate,
+    CatalogItemInput,
     IssueOptions,
     IssuePreview,
     IssueSending,
+    ListEntryChange,
+    LogLine,
+    PushResult,
     RecipeContent,
+    RecipeOffer,
     RecipePictureSize,
     RemarkKind,
+    ScanOutcome,
     SoundBlock
 } from '@barcodescanner/shared';
 
 import {
-    AgentStatus,
     Barcode,
     CatalogItem,
-    CatalogItemInput,
     FeedbackSettings,
     Health,
     ListEntry,
-    ListEntryChange,
-    LogLine,
-    PushResult,
     PushSubscriptionInput,
     Recipe,
     RecipeInput,
-    RecipeOffer,
     Release,
     Remark,
     RemarkInput,
     RemarkList,
     Scan,
-    ScanOutcome,
     ScannedRecipeCode,
     Section
 } from '../models';

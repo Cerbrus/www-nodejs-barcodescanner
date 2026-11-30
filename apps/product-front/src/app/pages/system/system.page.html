@@ -31,7 +31,7 @@
                 [title]="theme.season() ? ('skin.' + theme.season() | translate) : ('system.seasonal' | translate)"
                 (click)="theme.useSeasonal(!theme.seasonal())"
             >
-                <i class="material-symbols-outlined">celebration</i>
+                <app-icon name="celebration" />
             </button>
             <div class="segments">
                 @for (option of themeOptions; track option.theme) {
@@ -42,7 +42,7 @@
                         [class.chosen]="theme.theme() === option.theme"
                         (click)="theme.use(option.theme)"
                     >
-                        <i class="material-symbols-outlined">{{ option.icon }}</i>
+                        <app-icon [name]="option.icon" />
                         @if (theme.theme() === option.theme) {
                             {{ (option.theme === 'auto' ? 'theme.autoShort' : 'theme.' + option.theme) | translate }}
                         }
@@ -63,13 +63,13 @@
                     [disabled]="push.busy()"
                     (click)="enablePush()"
                 >
-                    <i class="material-symbols-outlined">notifications_active</i>
+                    <app-icon name="notifications_active" />
                 </button>
             } @else if (push.status() === 'on') {
                 <div class="flex gap-2">
                     @if (auth.owner()) {
                         <button type="button" class="btn" (click)="testPush()">
-                            <i class="material-symbols-outlined">send</i>
+                            <app-icon name="send" />
                             {{ 'push.test' | translate }}
                         </button>
                     }
@@ -79,7 +79,7 @@
                         [attr.aria-label]="'push.disable' | translate"
                         (click)="push.disable()"
                     >
-                        <i class="material-symbols-outlined">notifications_off</i>
+                        <app-icon name="notifications_off" />
                     </button>
                 </div>
             }
@@ -88,7 +88,7 @@
             <p class="note">{{ 'push.' + push.status() | translate }}</p>
         }
         <div class="row link stretched">
-            <i class="material-symbols-outlined">forum</i>
+            <app-icon name="forum" />
             <a class="label cover" routerLink="/remarks">
                 {{ (auth.owner() ? 'remark.listTitle' : 'remark.mine') | translate }}
                 @if (remarks.waiting(); as count) {
@@ -105,7 +105,7 @@
                     [attr.aria-label]="'remark.point' | translate"
                     (click)="remarks.startPointing()"
                 >
-                    <i class="material-symbols-outlined">ads_click</i>
+                    <app-icon name="ads_click" />
                 </button>
                 <button
                     type="button"
@@ -113,15 +113,15 @@
                     [attr.aria-label]="'remark.write' | translate"
                     (click)="remarks.write()"
                 >
-                    <i class="material-symbols-outlined">add_comment</i>
+                    <app-icon name="add_comment" />
                 </button>
             </div>
-            <i class="material-symbols-outlined muted">chevron_right</i>
+            <app-icon class="muted" name="chevron_right" />
         </div>
         <a class="row link" routerLink="/changelog">
-            <i class="material-symbols-outlined">new_releases</i>
+            <app-icon name="new_releases" />
             <span class="label">{{ 'changelog.title' | translate }}</span>
-            <i class="material-symbols-outlined muted">chevron_right</i>
+            <app-icon class="muted" name="chevron_right" />
         </a>
     </div>
 
@@ -129,7 +129,7 @@
         <h2 class="section-title">{{ 'login.account' | translate }}</h2>
         <div class="card group">
             <div class="row">
-                <i class="material-symbols-outlined muted">account_circle</i>
+                <app-icon class="muted" name="account_circle" />
                 <span class="label truncate">{{ auth.state()?.email }}</span>
                 @if (!confirmingLogout()) {
                     <button
@@ -138,7 +138,7 @@
                         [attr.aria-label]="'login.logout' | translate"
                         (click)="confirmingLogout.set(true)"
                     >
-                        <i class="material-symbols-outlined">logout</i>
+                        <app-icon name="logout" />
                     </button>
                 }
             </div>
@@ -151,7 +151,7 @@
                         class="btn basis-0 grow"
                         (click)="confirmingLogout.set(false)"
                     >
-                        <i class="material-symbols-outlined">arrow_back</i>
+                        <app-icon name="arrow_back" />
                     </button>
                     <button
                         [attr.aria-label]="'login.logout' | translate"
@@ -160,7 +160,7 @@
                         appFocusOnShow
                         (click)="logout()"
                     >
-                        <i class="material-symbols-outlined">check</i>
+                        <app-icon name="check" />
                     </button>
                 </div>
             }
@@ -184,16 +184,16 @@
                     </span>
                     @if (agent()?.lastHandheldScanAt; as lastScan) {
                         <span class="hint">
-                            {{ 'system.lastHandheldScan' | translate }}: {{ lastScan | date: 'd MMM HH:mm' }}
+                            {{ 'system.lastHandheldScan' | translate }}: {{ lastScan | date: dates.short }}
                         </span>
                     }
                 </span>
             </div>
             @for (link of managementLinks; track link.path) {
                 <a class="row link" [routerLink]="link.path">
-                    <i class="material-symbols-outlined">{{ link.icon }}</i>
+                    <app-icon [name]="link.icon" />
                     <span class="label">{{ link.title | translate }}</span>
-                    <i class="material-symbols-outlined muted">chevron_right</i>
+                    <app-icon class="muted" name="chevron_right" />
                 </a>
             }
         </div>
@@ -201,7 +201,7 @@
         <p class="version">
             {{ 'system.version' | translate }} <span class="font-mono">{{ version() }}</span>
             @if (health()?.builtAt; as builtAt) {
-                · {{ 'system.built' | translate | lowercase }} {{ builtAt | date: 'd MMM y HH:mm' }}
+                · {{ 'system.built' | translate | lowercase }} {{ builtAt | date: dates.long }}
             }
         </p>
     }

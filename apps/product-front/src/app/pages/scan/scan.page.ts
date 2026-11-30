@@ -15,13 +15,13 @@ import { IScannerControls } from '@zxing/browser';
 import { BarcodeFormat, DecodeHintType } from '@zxing/library';
 import { catchError, of, switchMap, tap } from 'rxjs';
 
-import { RecipeContent, isRecipeCode, readRecipeCode } from '@barcodescanner/shared';
+import { RecipeContent, ScanOutcome, isRecipeCode, readRecipeCode } from '@barcodescanner/shared';
 
+import { IconComponent } from '../../components/icon/icon.component';
 import { NamingOutcome, NamingPromptComponent } from '../../components/naming-prompt/naming-prompt.component';
 import { RecipeChoice, RecipeSheetComponent } from '../../components/recipe-sheet/recipe-sheet.component';
 import { ToBuyFlowComponent } from '../../components/to-buy-flow/to-buy-flow.component';
 import { withNote } from '../../display-name';
-import { ScanOutcome } from '../../models';
 import { ApiService } from '../../services/api.service';
 import { ShoppingStore } from '../../services/shopping.store';
 import { ToastService } from '../../services/toast.service';
@@ -43,7 +43,14 @@ interface ScannedRecipe {
 @Component({
     selector: 'app-scan-page',
     standalone: true,
-    imports: [FormsModule, TranslatePipe, NamingPromptComponent, RecipeSheetComponent, ToBuyFlowComponent],
+    imports: [
+        FormsModule,
+        TranslatePipe,
+        NamingPromptComponent,
+        RecipeSheetComponent,
+        ToBuyFlowComponent,
+        IconComponent
+    ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './scan.page.html',
     styleUrl: './scan.page.scss'

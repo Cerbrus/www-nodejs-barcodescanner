@@ -20,7 +20,7 @@
     border-radius: calc(14px * var(--corner));
     filter: var(--photo-filter);
 }
-.category i {
+.category app-icon {
     font-size: 18px;
 }
 .source {
@@ -36,7 +36,7 @@
 .source:not(:first-child) {
     margin-top: 10px;
 }
-.source i {
+.source app-icon {
     font-size: 18px;
 }
 .ingredients {
@@ -55,8 +55,6 @@
 }
 .draft-mark {
     color: var(--danger);
-}
-.draft-mark i {
     font-size: 1.2em;
     vertical-align: text-bottom;
 }

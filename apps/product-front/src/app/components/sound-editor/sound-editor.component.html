@@ -21,7 +21,7 @@
             [title]="'sound.tune' | translate"
             (click)="tune.set(!tune())"
         >
-            <i class="material-symbols-outlined">music_note</i>
+            <app-icon name="music_note" />
         </button>
     </div>
 
@@ -56,7 +56,7 @@
                         [attr.aria-label]="'sound.moveUp' | translate"
                         (click)="move(index, -1)"
                     >
-                        <i class="material-symbols-outlined">arrow_upward</i>
+                        <app-icon name="arrow_upward" />
                     </button>
                     <button
                         type="button"
@@ -65,7 +65,7 @@
                         [attr.aria-label]="'sound.moveDown' | translate"
                         (click)="move(index, 1)"
                     >
-                        <i class="material-symbols-outlined">arrow_downward</i>
+                        <app-icon name="arrow_downward" />
                     </button>
                     <button
                         type="button"
@@ -73,7 +73,7 @@
                         [attr.aria-label]="'sound.remove' | translate"
                         (click)="remove(index)"
                     >
-                        <i class="material-symbols-outlined">close</i>
+                        <app-icon name="close" />
                     </button>
                 </div>
                 <label class="slider">
@@ -164,7 +164,7 @@
                 [attr.aria-label]="'common.cancel' | translate"
                 (click)="confirmingDelete.set(false)"
             >
-                <i class="material-symbols-outlined">arrow_back</i>
+                <app-icon name="arrow_back" />
             </button>
             <button
                 type="button"
@@ -173,7 +173,7 @@
                 [disabled]="busy()"
                 (click)="delete()"
             >
-                <i class="material-symbols-outlined">check</i>
+                <app-icon name="check" />
             </button>
         </div>
     } @else {
@@ -185,7 +185,7 @@
                 [disabled]="problem() !== undefined"
                 (click)="play()"
             >
-                <i class="material-symbols-outlined">volume_up</i>
+                <app-icon name="volume_up" />
             </button>
             <button
                 type="button"
@@ -194,7 +194,7 @@
                 [disabled]="!canSave() || busy()"
                 (click)="save(false)"
             >
-                <i class="material-symbols-outlined">save</i>
+                <app-icon name="save" />
             </button>
             @if (sound()) {
                 <button
@@ -204,7 +204,7 @@
                     [disabled]="!canSave() || busy()"
                     (click)="save(true)"
                 >
-                    <i class="material-symbols-outlined">content_copy</i>
+                    <app-icon name="content_copy" />
                 </button>
                 <button
                     type="button"
@@ -214,7 +214,7 @@
                     [disabled]="inUse() || busy()"
                     (click)="confirmingDelete.set(true)"
                 >
-                    <i class="material-symbols-outlined">delete</i>
+                    <app-icon name="delete" />
                 </button>
             }
         </div>

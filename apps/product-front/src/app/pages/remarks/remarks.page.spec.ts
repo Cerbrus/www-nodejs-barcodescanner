@@ -4,11 +4,11 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Subject, of, throwError } from 'rxjs';
 
-import { IssuePreview } from '@barcodescanner/shared';
+import { AuthState, IssuePreview } from '@barcodescanner/shared';
 
 import { FakeEvents, FakeRemarks, fakeEvents, fakeRemarks, texts } from '../../../testing/fakes';
 import { TranslateTesting } from '../../../testing/translate';
-import { AuthState, Remark } from '../../models';
+import { Remark } from '../../models';
 import { ApiService } from '../../services/api.service';
 import { AuthService } from '../../services/auth.service';
 import { EventsService } from '../../services/events.service';
@@ -516,7 +516,7 @@ describe('RemarksPage', () => {
         await open(OWNER, [remark(1, { issueNumber: 12, issueUrl: 'u', progress: { stage: 'notABug' } })]);
 
         expect(texts(page, 'article .progress span')).toEqual(['remark.stage.notABug']);
-        expect(texts(page, 'article .progress i')).toEqual(['fact_check']);
+        expect(texts(page, 'article .progress app-icon')).toEqual(['fact_check']);
     });
 
     it('shows whether a merged fix is released, and only marks it done when it is live', async () => {

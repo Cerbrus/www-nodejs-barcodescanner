@@ -1,10 +1,10 @@
 @if (store.settled() && !store.online()) {
     <div class="offline" role="status">
-        <i class="material-symbols-outlined">cloud_off</i>
+        <app-icon name="cloud_off" />
         <span>
             {{ 'common.offline' | translate }}
             @if (store.updatedAt(); as updatedAt) {
-                · {{ 'common.listFrom' | translate: { time: (updatedAt | date: 'd MMM HH:mm') } }}
+                · {{ 'common.listFrom' | translate: { time: (updatedAt | date: dates.short) } }}
             }
             @if (store.pending().length; as count) {
                 · {{ 'offline.waiting' | translate: { count } }}
@@ -15,7 +15,7 @@
 
 @if (remarks.pointing()) {
     <div class="pointing" role="status">
-        <i class="material-symbols-outlined">ads_click</i>
+        <app-icon name="ads_click" />
         <span class="grow">{{ 'remark.pointing' | translate }}</span>
         <button
             type="button"
@@ -23,7 +23,7 @@
             [attr.aria-label]="'common.cancel' | translate"
             (click)="remarks.cancel()"
         >
-            <i class="material-symbols-outlined">arrow_back</i>
+            <app-icon name="arrow_back" />
         </button>
     </div>
 }
@@ -38,18 +38,18 @@
 >
     <div class="pull-indicator" role="status" [attr.aria-label]="'common.refreshing' | translate">
         <svg class="spinner" viewBox="0 0 24 24" aria-hidden="true">
-            <line x1="12" y1="3" x2="12" y2="7" transform="rotate(0 12 12)" style="--spoke: 0" />
-            <line x1="12" y1="3" x2="12" y2="7" transform="rotate(30 12 12)" style="--spoke: 1" />
-            <line x1="12" y1="3" x2="12" y2="7" transform="rotate(60 12 12)" style="--spoke: 2" />
-            <line x1="12" y1="3" x2="12" y2="7" transform="rotate(90 12 12)" style="--spoke: 3" />
-            <line x1="12" y1="3" x2="12" y2="7" transform="rotate(120 12 12)" style="--spoke: 4" />
-            <line x1="12" y1="3" x2="12" y2="7" transform="rotate(150 12 12)" style="--spoke: 5" />
-            <line x1="12" y1="3" x2="12" y2="7" transform="rotate(180 12 12)" style="--spoke: 6" />
-            <line x1="12" y1="3" x2="12" y2="7" transform="rotate(210 12 12)" style="--spoke: 7" />
-            <line x1="12" y1="3" x2="12" y2="7" transform="rotate(240 12 12)" style="--spoke: 8" />
-            <line x1="12" y1="3" x2="12" y2="7" transform="rotate(270 12 12)" style="--spoke: 9" />
-            <line x1="12" y1="3" x2="12" y2="7" transform="rotate(300 12 12)" style="--spoke: 10" />
-            <line x1="12" y1="3" x2="12" y2="7" transform="rotate(330 12 12)" style="--spoke: 11" />
+            <line x1="12" y1="3" x2="12" y2="7" transform="rotate(0 12 12)" [style.--spoke]="0" />
+            <line x1="12" y1="3" x2="12" y2="7" transform="rotate(30 12 12)" [style.--spoke]="1" />
+            <line x1="12" y1="3" x2="12" y2="7" transform="rotate(60 12 12)" [style.--spoke]="2" />
+            <line x1="12" y1="3" x2="12" y2="7" transform="rotate(90 12 12)" [style.--spoke]="3" />
+            <line x1="12" y1="3" x2="12" y2="7" transform="rotate(120 12 12)" [style.--spoke]="4" />
+            <line x1="12" y1="3" x2="12" y2="7" transform="rotate(150 12 12)" [style.--spoke]="5" />
+            <line x1="12" y1="3" x2="12" y2="7" transform="rotate(180 12 12)" [style.--spoke]="6" />
+            <line x1="12" y1="3" x2="12" y2="7" transform="rotate(210 12 12)" [style.--spoke]="7" />
+            <line x1="12" y1="3" x2="12" y2="7" transform="rotate(240 12 12)" [style.--spoke]="8" />
+            <line x1="12" y1="3" x2="12" y2="7" transform="rotate(270 12 12)" [style.--spoke]="9" />
+            <line x1="12" y1="3" x2="12" y2="7" transform="rotate(300 12 12)" [style.--spoke]="10" />
+            <line x1="12" y1="3" x2="12" y2="7" transform="rotate(330 12 12)" [style.--spoke]="11" />
         </svg>
     </div>
     <div class="pull-body">
@@ -73,7 +73,7 @@
                     (click)="action(); toasts.dismiss(toast.id)"
                 >
                     @if (toast.actionIcon; as icon) {
-                        <i class="material-symbols-outlined">{{ icon }}</i>
+                        <app-icon [name]="icon" />
                     } @else {
                         {{ toast.actionLabel }}
                     }
@@ -87,7 +87,7 @@
     @for (link of links; track link.route) {
         <a class="tab" [routerLink]="link.route" routerLinkActive="active">
             <span class="tab-icon">
-                <i class="material-symbols-outlined">{{ link.icon }}</i>
+                <app-icon [name]="link.icon" />
                 @if (link.route === '/inbox' && inboxCount()) {
                     <span class="tab-badge">{{ inboxCount() }}</span>
                 }

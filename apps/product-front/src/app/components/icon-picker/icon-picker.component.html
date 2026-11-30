@@ -2,7 +2,7 @@
     <div class="flex items-start gap-2">
         <h2 class="page-title min-w-0 grow">{{ 'icons.title' | translate }}</h2>
         <button type="button" class="btn" [attr.aria-label]="'common.close' | translate" (click)="closed.emit()">
-            <i class="material-symbols-outlined">close</i>
+            <app-icon name="close" />
         </button>
     </div>
     <div class="clearable">
@@ -23,14 +23,14 @@
                 [attr.aria-label]="'common.clear' | translate"
                 (click)="search.set(''); field.focus()"
             >
-                <i class="material-symbols-outlined">close</i>
+                <app-icon name="close" />
             </button>
         }
     </div>
 
     <div class="grid">
         <button type="button" class="icon none" [class.selected]="!selected()" (click)="picked.emit('')">
-            <i class="material-symbols-outlined">block</i>
+            <app-icon name="block" />
             <span>{{ 'icons.none' | translate }}</span>
         </button>
         @if (suggested(); as name) {

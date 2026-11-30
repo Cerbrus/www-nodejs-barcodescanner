@@ -5,7 +5,10 @@ import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Observable, debounceTime, startWith, switchMap, tap } from 'rxjs';
 
-import { CONNECTORS, NamingPromptComponent } from '../../components/naming-prompt/naming-prompt.component';
+import { IconComponent } from '../../components/icon/icon.component';
+import { NamingPromptComponent } from '../../components/naming-prompt/naming-prompt.component';
+import { sourceNames } from '../../connectors';
+import { DATE_FORMATS } from '../../date-formats';
 import { withNote } from '../../display-name';
 import { Scan, ScanChange } from '../../models';
 import { ApiService } from '../../services/api.service';
@@ -18,12 +21,13 @@ const REFRESH_DELAY_MILLISECONDS = 200;
 @Component({
     selector: 'app-history-page',
     standalone: true,
-    imports: [DatePipe, NamingPromptComponent, RouterLink, TranslatePipe],
+    imports: [DatePipe, NamingPromptComponent, RouterLink, TranslatePipe, IconComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './history.page.html',
     styleUrl: './history.page.scss'
 })
 export class HistoryPage {
+    protected readonly dates = DATE_FORMATS;
     protected readonly scans = signal<Array<Scan>>([]);
     protected readonly loaded = signal(false);
     protected readonly namingCode = signal<string | undefined>(undefined);
@@ -51,10 +55,7 @@ export class HistoryPage {
     protected failedSources(scan: Scan): string | undefined {
         const barcode = this.store.inbox().find((unnamed) => unnamed.code === scan.code);
 
-        return (
-            barcode?.lookupFailed?.map((connectorId) => CONNECTORS[connectorId]?.name ?? connectorId).join(', ') ||
-            undefined
-        );
+        return sourceNames(barcode?.lookupFailed).join(', ') || undefined;
     }
 
     protected itemName(scan: Scan): string | undefined {

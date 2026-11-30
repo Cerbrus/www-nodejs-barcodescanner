@@ -16,6 +16,7 @@
     --warning: light-dark(#000, #fff);
     --warning-text: light-dark(#fff, #000);
     --danger: light-dark(#d00000, #ff5c5c);
+    --danger-text: light-dark(#fff, #0a0a0a);
     --toast: light-dark(#000, #fff);
     --toast-text: light-dark(#fff, #000);
     --ink: var(--line);

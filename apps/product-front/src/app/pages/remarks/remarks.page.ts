@@ -7,10 +7,19 @@ import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Observable, catchError, finalize, interval, merge, of, startWith, switchMap, tap } from 'rxjs';
 
-import { IssueOptions, IssuePreview, IssueStage, REMARK_KINDS, RemarkKind } from '@barcodescanner/shared';
+import {
+    IssueOptions,
+    IssuePreview,
+    IssueStage,
+    MAX_REMARK_TEXT_LENGTH,
+    REMARK_KINDS,
+    RemarkKind
+} from '@barcodescanner/shared';
 
+import { IconComponent } from '../../components/icon/icon.component';
 import { MarkdownComponent } from '../../components/markdown/markdown.component';
 import { SheetComponent } from '../../components/sheet/sheet.component';
+import { DATE_FORMATS } from '../../date-formats';
 import { FocusOnShowDirective } from '../../directives/focus-on-show.directive';
 import { IconName } from '../../icon-names';
 import { Remark, RemarkList } from '../../models';
@@ -67,13 +76,16 @@ const DEFAULT_OPTIONS: IssueOptions = { includeDevice: false, includeAccount: fa
         TranslatePipe,
         MarkdownComponent,
         SheetComponent,
-        FocusOnShowDirective
+        FocusOnShowDirective,
+        IconComponent
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './remarks.page.html',
     styleUrl: './remarks.page.scss'
 })
 export class RemarksPage {
+    protected readonly dates = DATE_FORMATS;
+    protected readonly maxTextLength = MAX_REMARK_TEXT_LENGTH;
     protected readonly remarks = inject(RemarkService);
     protected readonly auth = inject(AuthService);
     protected readonly actionIcons = ACTION_ICONS;

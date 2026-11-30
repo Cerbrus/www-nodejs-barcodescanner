@@ -12,9 +12,12 @@ import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { finalize, tap } from 'rxjs';
 
+import { MAX_EMOJI_LENGTH, MAX_PRODUCT_NAME_LENGTH, cleanProductName } from '@barcodescanner/shared';
+
 import { IconName } from '../../icon-names';
 import { CatalogItem } from '../../models';
 import { ShoppingStore } from '../../services/shopping.store';
+import { IconComponent } from '../icon/icon.component';
 import { IconPickerComponent } from '../icon-picker/icon-picker.component';
 import { ItemIconComponent } from '../item-icon/item-icon.component';
 
@@ -106,11 +109,12 @@ const SECTION_KEYWORDS: Record<string, Array<string>> = {
 @Component({
     selector: 'app-new-item-form',
     standalone: true,
-    imports: [FormsModule, TranslatePipe, IconPickerComponent, ItemIconComponent],
+    imports: [FormsModule, TranslatePipe, IconPickerComponent, ItemIconComponent, IconComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './new-item-form.component.html'
 })
 export class NewItemFormComponent {
+    protected readonly limits = { name: MAX_PRODUCT_NAME_LENGTH, emoji: MAX_EMOJI_LENGTH };
     public readonly initialName = input.required<string>();
     public readonly hint = input('');
     public readonly preferredSectionId = input<string>();
@@ -156,7 +160,7 @@ export class NewItemFormComponent {
         this.busy.set(true);
         this.store
             .createItem({
-                name: this.name().trim(),
+                name: cleanProductName(this.name()),
                 sectionId: this.sectionId(),
                 icon: this.icon() || undefined,
                 emoji: this.emoji().trim() || undefined

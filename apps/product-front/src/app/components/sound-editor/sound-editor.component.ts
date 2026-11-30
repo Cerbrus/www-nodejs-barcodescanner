@@ -21,6 +21,7 @@ import {
     DEFAULT_NOTE_HZ,
     DEFAULT_SLIDE_TO_HZ,
     MAX_SOUND_MILLISECONDS,
+    MAX_SOUND_NAME_LENGTH,
     PITCHED_KINDS,
     SOUND_NOTES,
     SOUND_RATES,
@@ -31,6 +32,7 @@ import {
 import { FeedbackSettings } from '../../models';
 import { ApiService } from '../../services/api.service';
 import { SoundPlayerService } from '../../services/sound-player.service';
+import { IconComponent } from '../icon/icon.component';
 import { SheetComponent } from '../sheet/sheet.component';
 import { SoundStaffComponent } from '../sound-staff/sound-staff.component';
 
@@ -39,8 +41,6 @@ export interface SoundSaved {
     soundId?: string;
     copy?: boolean;
 }
-
-const MAX_NAME_LENGTH = 40;
 
 const DURATIONS = [
     10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 120, 140, 160, 180, 200, 250, 300, 350, 400, 450, 500, 600, 700, 800, 900,
@@ -76,7 +76,7 @@ function pitchOf(kind: SoundBlock['kind'], kept: SoundBlock): Partial<SoundBlock
 @Component({
     selector: 'app-sound-editor',
     standalone: true,
-    imports: [TranslatePipe, SheetComponent, SoundStaffComponent],
+    imports: [TranslatePipe, SheetComponent, SoundStaffComponent, IconComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './sound-editor.component.html',
     styleUrl: './sound-editor.component.scss'
@@ -95,7 +95,7 @@ export class SoundEditorComponent {
     protected readonly maxMilliseconds = MAX_SOUND_MILLISECONDS;
     protected readonly durations = DURATIONS;
     protected readonly notes = SOUND_NOTES;
-    protected readonly maxNameLength = MAX_NAME_LENGTH;
+    protected readonly maxNameLength = MAX_SOUND_NAME_LENGTH;
     protected readonly name = linkedSignal(() => this.shownName());
     protected readonly tune = linkedSignal(() => this.sound()?.tune ?? false);
     protected readonly blocks = linkedSignal<Array<SoundBlock>>(() => this.sound()?.blocks ?? [NEW_BLOCK.beep]);
@@ -189,7 +189,7 @@ export class SoundEditorComponent {
             this.finish(this.api.createSound(name, this.blocks(), this.tune()), true);
         } else if (asNew) {
             const suffix = this.translate.instant('sound.copySuffix') as string;
-            const copyName = `${name.slice(0, MAX_NAME_LENGTH - suffix.length - 1)} ${suffix}`;
+            const copyName = `${name.slice(0, MAX_SOUND_NAME_LENGTH - suffix.length - 1)} ${suffix}`;
             this.finish(this.api.createSound(copyName, this.blocks(), this.tune()), true, true);
         } else {
             const keepName = !sound.name && name === this.shownName();

@@ -25,7 +25,7 @@
                     </span>
                 </span>
                 @if (search() === suggestion.title) {
-                    <i class="material-symbols-outlined" style="color: var(--accent)">check_circle</i>
+                    <app-icon class="accent" name="check_circle" />
                 }
                 @if (connectors[suggestion.connectorId]; as connector) {
                     <img
@@ -47,10 +47,10 @@
 
     @if (failedSources().length) {
         <div class="card mt-2 flex items-center gap-3 text-sm" role="status">
-            <i class="material-symbols-outlined" style="color: var(--warning)">cloud_off</i>
+            <app-icon class="warning" name="cloud_off" />
             <span class="grow">{{ 'naming.noAnswer' | translate: { sources: failedSources().join(', ') } }}</span>
             <button type="button" class="btn" [disabled]="lookingUp()" (click)="lookUpAgain()">
-                <i class="material-symbols-outlined">refresh</i>
+                <app-icon name="refresh" />
                 {{ 'naming.tryAgain' | translate }}
             </button>
         </div>
@@ -60,9 +60,11 @@
     @let proposing = barcode()?.proposing;
     @if (proposal || proposing) {
         <div class="card proposal mt-3 flex items-center gap-3" [attr.aria-busy]="proposing ? true : null">
-            <i class="material-symbols-outlined" [class.spinning]="proposing" style="color: var(--accent)">
-                {{ proposing ? 'progress_activity' : 'lightbulb' }}
-            </i>
+            <app-icon
+                class="accent"
+                [name]="proposing ? 'progress_activity' : 'lightbulb'"
+                [class.spinning]="proposing"
+            />
             <span class="grow">
                 <span class="muted block text-xs">{{ 'naming.proposal' | translate }}</span>
                 @if (proposal) {
@@ -80,11 +82,11 @@
                     [disabled]="busy()"
                     (click)="choose(item, typedVariant() ?? proposal?.note)"
                 >
-                    <i class="material-symbols-outlined">add_link</i>
+                    <app-icon name="add_link" />
                 </button>
             } @else if (proposal && !proposal.catalogItemId) {
                 <button type="button" class="btn primary" (click)="createProposed(proposal.name)">
-                    <i class="material-symbols-outlined">add_circle</i>
+                    <app-icon name="add_circle" />
                     {{ 'naming.create' | translate }}
                 </button>
             }
@@ -112,7 +114,7 @@
             id="naming-variant"
             class="field min-w-0 grow"
             type="text"
-            maxlength="200"
+            [attr.maxlength]="maxNoteLength"
             autocomplete="off"
             [placeholder]="'naming.variantPlaceholder' | translate"
             [value]="variant()"
@@ -127,9 +129,7 @@
             [title]="'naming.linkOnly' | translate"
             (click)="store.linkOnly.set(!store.linkOnly())"
         >
-            <i class="material-symbols-outlined">{{
-                store.linkOnly() ? 'remove_shopping_cart' : 'add_shopping_cart'
-            }}</i>
+            <app-icon [name]="store.linkOnly() ? 'remove_shopping_cart' : 'add_shopping_cart'" />
         </button>
     </div>
 
@@ -159,11 +159,11 @@
 
     <div class="mt-4 flex gap-2">
         <button type="button" class="btn basis-0 grow" [disabled]="busy()" (click)="closed.emit({ kind: 'later' })">
-            <i class="material-symbols-outlined">schedule</i>
+            <app-icon name="schedule" />
             {{ 'naming.later' | translate }}
         </button>
         <button type="button" class="btn danger basis-0 grow" [disabled]="busy()" (click)="discard()">
-            <i class="material-symbols-outlined">undo</i>
+            <app-icon name="undo" />
             {{ 'naming.discard' | translate }}
         </button>
     </div>

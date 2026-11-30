@@ -29,7 +29,7 @@
                     }
                     @if (item.stocked) {
                         <span class="choice-stocked" role="img" [attr.aria-label]="'item.stocked' | translate">
-                            <i class="material-symbols-outlined">inventory_2</i>
+                            <app-icon name="inventory_2" />
                         </span>
                     }
                 </label>
@@ -60,11 +60,11 @@
             [disabled]="!chosen().length"
             (click)="confirmed.emit({ ingredients: chosen(), save: savable() && save() })"
         >
-            <i class="material-symbols-outlined">add_shopping_cart</i>
+            <app-icon name="add_shopping_cart" />
             {{ 'recipe.products' | translate: { count: chosen().length } }}
         </button>
         <button type="button" class="btn" [attr.aria-label]="'common.cancel' | translate" (click)="closed.emit()">
-            <i class="material-symbols-outlined">close</i>
+            <app-icon name="close" />
         </button>
     </div>
 </app-sheet>

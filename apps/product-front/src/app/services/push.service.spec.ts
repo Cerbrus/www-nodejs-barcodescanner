@@ -107,13 +107,12 @@ describe('PushService', () => {
         expect(register).not.toHaveBeenCalled();
     });
 
-    it('registers the service worker, asks it to keep the app files, and is off without a subscription', async () => {
+    it('registers the service worker and is off without a subscription', async () => {
         offerServiceWorker();
         await service.start();
         await settle();
 
         expect(register).toHaveBeenCalledWith('/sw.js');
-        expect(postMessage).toHaveBeenCalledWith(expect.objectContaining({ type: 'keep-files' }));
         expect(service.status()).toBe('off');
     });
 

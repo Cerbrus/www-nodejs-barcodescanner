@@ -7,6 +7,7 @@ import { NO_SOUND, RANDOM_TUNE, Sound } from '@barcodescanner/shared';
 import { FeedbackSettings } from '../../models';
 import { ApiService } from '../../services/api.service';
 import { SoundPlayerService } from '../../services/sound-player.service';
+import { IconComponent } from '../icon/icon.component';
 import { SheetComponent } from '../sheet/sheet.component';
 import { SoundEditorComponent, SoundSaved } from '../sound-editor/sound-editor.component';
 import { SoundStaffComponent } from '../sound-staff/sound-staff.component';
@@ -22,7 +23,7 @@ interface Editing {
 @Component({
     selector: 'app-sound-settings',
     standalone: true,
-    imports: [TranslatePipe, SheetComponent, SoundEditorComponent, SoundStaffComponent],
+    imports: [TranslatePipe, SheetComponent, SoundEditorComponent, SoundStaffComponent, IconComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './sound-settings.component.html',
     styleUrl: './sound-settings.component.scss'

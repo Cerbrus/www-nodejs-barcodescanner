@@ -14,9 +14,11 @@ import {
     recipeCategoryOf
 } from '@barcodescanner/shared';
 
+import { IconComponent } from '../../components/icon/icon.component';
 import { RecipeSheetComponent } from '../../components/recipe-sheet/recipe-sheet.component';
 import { SheetComponent } from '../../components/sheet/sheet.component';
 import { Recipe } from '../../models';
+import { matchesName } from '../../name-search';
 import { RECIPE_CATEGORY_ICONS } from '../../recipe-categories';
 import { ApiService } from '../../services/api.service';
 import { AuthService } from '../../services/auth.service';
@@ -26,7 +28,15 @@ import { ShoppingStore } from '../../services/shopping.store';
 @Component({
     selector: 'app-recipes-page',
     standalone: true,
-    imports: [FormsModule, NgTemplateOutlet, RouterLink, TranslatePipe, RecipeSheetComponent, SheetComponent],
+    imports: [
+        FormsModule,
+        NgTemplateOutlet,
+        RouterLink,
+        TranslatePipe,
+        RecipeSheetComponent,
+        SheetComponent,
+        IconComponent
+    ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './recipes.page.html',
     styleUrl: './recipes.page.scss'
@@ -61,12 +71,12 @@ export class RecipesPage {
     );
 
     protected readonly groups = computed(() => {
-        const term = this.search().trim().toLowerCase();
+        const term = this.search().trim();
         const only = this.shownCategory();
         const failed = this.failedPictures();
         const rows = this.store
             .recipes()
-            .filter((recipe) => recipe.name.toLowerCase().includes(term))
+            .filter((recipe) => matchesName(recipe.name, term))
             .sort((a, b) => a.name.localeCompare(b.name))
             .map((recipe) => ({
                 recipe,

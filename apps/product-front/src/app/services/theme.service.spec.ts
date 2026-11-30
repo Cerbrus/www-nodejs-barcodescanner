@@ -14,6 +14,12 @@ const BOOT_RULE = /html\[data-skin='([a-z]+)'\] \{([^}]*)\}/g;
 const SKIN_COLOUR = /--(page|surface|line): ([^;]+);/g;
 const BOOT_COLOUR = /--boot-(page|surface|line): ([^;]+);/g;
 
+const READABLE_CONTRAST = 4.5;
+const COLOUR_PAIRS = [
+    ['toast', 'toast-text'],
+    ['danger', 'danger-text']
+] as const;
+
 function source(file: string): string {
     return readFileSync(join(SOURCE_FOLDER, file), 'utf-8');
 }
@@ -25,6 +31,30 @@ function colours(content: string, rule: RegExp, colour: RegExp): Record<string, 
             Object.fromEntries(Array.from(body.matchAll(colour), ([, name, value]) => [name, value]))
         ])
     );
+}
+
+function variable(content: string, name: string): [string, string] | undefined {
+    const value = new RegExp(`--${name}: ([^;]+);`).exec(content)?.[1];
+    const [, light, dark] = /^light-dark\((#[0-9a-f]+), (#[0-9a-f]+)\)$/i.exec(value ?? '') ?? [];
+
+    return value === undefined ? undefined : [light ?? value, dark ?? value];
+}
+
+function luminance(colour: string): number {
+    const hex = colour.length === 4 ? colour.replace(/[0-9a-f]/gi, (digit) => digit + digit) : colour;
+    const [red, green, blue] = [1, 3, 5].map((start) => {
+        const channel = parseInt(hex.slice(start, start + 2), 16) / 255;
+
+        return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+    });
+
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+}
+
+function contrast(first: string, second: string): number {
+    const [darker, lighter] = [luminance(first), luminance(second)].sort((a, b) => a - b);
+
+    return (lighter + 0.05) / (darker + 0.05);
 }
 
 describe('ThemeService', () => {
@@ -139,5 +169,22 @@ describe('ThemeService', () => {
             expect(Object.keys(texts.skin)).toEqual([...SKINS]);
             expect(Object.keys(texts.skinGroup)).toEqual(SKIN_GROUPS.map((group) => group.name));
         }
+    });
+
+    it('writes the text on toasts and danger marks readably in every theme, light and dark', () => {
+        const standard = source('styles.css');
+        const unreadable = readdirSync(join(SOURCE_FOLDER, 'themes')).flatMap((file) =>
+            COLOUR_PAIRS.flatMap(([background, text]) => {
+                const theme = source(`themes/${file}`);
+                const backgrounds = variable(theme, background) ?? variable(standard, background);
+                const texts = variable(theme, text) ?? variable(standard, text);
+
+                return [0, 1]
+                    .filter((mode) => !(contrast(backgrounds?.[mode] ?? '', texts?.[mode] ?? '') >= READABLE_CONTRAST))
+                    .map((mode) => `${file} ${background} ${mode ? 'dark' : 'light'}`);
+            })
+        );
+
+        expect(unreadable).toEqual([]);
     });
 });

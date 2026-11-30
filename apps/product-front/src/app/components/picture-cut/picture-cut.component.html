@@ -47,10 +47,10 @@
             [disabled]="!size() || failed()"
             (click)="confirm()"
         >
-            <i class="material-symbols-outlined">check</i>
+            <app-icon name="check" />
         </button>
         <button type="button" class="btn" [attr.aria-label]="'common.cancel' | translate" (click)="cancelled.emit()">
-            <i class="material-symbols-outlined">close</i>
+            <app-icon name="close" />
         </button>
     </div>
 </app-sheet>

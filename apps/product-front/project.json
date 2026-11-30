@@ -6,8 +6,23 @@
     "sourceRoot": "apps/product-front/src",
     "tags": [],
     "targets": {
+        "service-worker": {
+            "executor": "nx:run-commands",
+            "cache": true,
+            "inputs": [
+                "{projectRoot}/src/sw/**/*.ts",
+                "!{projectRoot}/src/sw/**/*.spec.ts",
+                "{projectRoot}/src/app/offline-files.ts",
+                "{workspaceRoot}/tools/build-service-worker.mjs"
+            ],
+            "outputs": ["{workspaceRoot}/dist/apps/product-front-sw"],
+            "options": {
+                "command": "node tools/build-service-worker.mjs dist/apps/product-front-sw/sw.js"
+            }
+        },
         "build": {
             "executor": "@angular/build:application",
+            "dependsOn": ["^build", "service-worker"],
             "inputs": ["production", "^production", { "runtime": "node tools/changelog.mjs --hash" }],
             "outputs": ["{options.outputPath}"],
             "defaultConfiguration": "production",
@@ -21,7 +36,7 @@
                     "apps/product-front/src/favicon.ico",
                     {
                         "glob": "sw.js",
-                        "input": "apps/product-front/src",
+                        "input": "dist/apps/product-front-sw",
                         "output": "/"
                     },
                     "apps/product-front/src/assets"
@@ -55,6 +70,7 @@
         },
         "serve": {
             "executor": "@angular/build:dev-server",
+            "dependsOn": ["service-worker"],
             "defaultConfiguration": "development",
             "continuous": true,
             "configurations": {

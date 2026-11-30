@@ -40,10 +40,12 @@ describe('ItemAutocompleteComponent', () => {
             (element) => element.textContent?.trim() ?? ''
         );
     const createOption = (): HTMLElement | null => fixture.nativeElement.querySelector('.option.create');
-    const pressEnter = (): void => {
-        fixture.nativeElement.querySelector('input').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    const press = (key: string): void => {
+        fixture.nativeElement.querySelector('input').dispatchEvent(new KeyboardEvent('keydown', { key }));
         fixture.detectChanges();
     };
+    const pressEnter = (): void => press('Enter');
+    const field = (): HTMLInputElement => fixture.nativeElement.querySelector('input');
 
     beforeEach(() => {
         picked.length = 0;
@@ -116,6 +118,45 @@ describe('ItemAutocompleteComponent', () => {
 
         expect(picked).toEqual(['Kaas']);
         expect(created).toEqual(['Kwark']);
+    });
+
+    it('finds a product whatever the accents or case', () => {
+        type('BLAUWE KÄAS');
+
+        expect(options()).toEqual(['Blauwe kaas']);
+    });
+
+    it('moves through the matches and the create option with the arrow keys, and picks the active one on Enter', () => {
+        fixture.componentRef.setInput('allowCreate', true);
+        type('kaas');
+        press('ArrowDown');
+        pressEnter();
+
+        type('kaas');
+        press('ArrowUp');
+        pressEnter();
+
+        expect(picked).toEqual(['Kaasschaaf', 'Roomkaas']);
+        expect(created).toEqual([]);
+        expect(options()).toEqual([]);
+    });
+
+    it('tells a screen reader which list it controls and which option is active, and keeps the options out of the tab order', () => {
+        type('kaas');
+        press('ArrowDown');
+        const list = fixture.nativeElement.querySelector('[role="listbox"]') as HTMLElement;
+        const choices = Array.from(list.querySelectorAll('[role="option"]')) as Array<HTMLElement>;
+
+        expect(field().getAttribute('aria-controls')).toBe(list.id);
+        expect(field().getAttribute('aria-autocomplete')).toBe('list');
+        expect(field().getAttribute('aria-activedescendant')).toBe(choices[1].id);
+        expect(choices.map((choice) => choice.getAttribute('aria-selected'))).toEqual([
+            'false',
+            'true',
+            'false',
+            'false'
+        ]);
+        expect(choices.every((choice) => choice.tabIndex === -1)).toBe(true);
     });
 
     it('closes the list after a pick', () => {

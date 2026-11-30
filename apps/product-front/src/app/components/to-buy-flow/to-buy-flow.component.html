@@ -15,7 +15,7 @@
                     [note]="entry.note"
                     [showDetails]="showDetails()"
                     [detailsLabel]="'list.details' | translate"
-                    (selected)="store.checkOff(entry).subscribe()"
+                    (selected)="checkOff(entry)"
                     (details)="details.emit(entry)"
                 />
             </div>

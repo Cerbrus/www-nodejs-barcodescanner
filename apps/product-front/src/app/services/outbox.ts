@@ -1,6 +1,6 @@
-import { RecipeContent } from '@barcodescanner/shared';
+import { ListEntryChange, RecipeContent } from '@barcodescanner/shared';
 
-import { ListEntryChange, ScannedRecipeCode } from '../models';
+import { ScannedRecipeCode } from '../models';
 
 export interface PendingChange extends ListEntryChange {
     id?: string;

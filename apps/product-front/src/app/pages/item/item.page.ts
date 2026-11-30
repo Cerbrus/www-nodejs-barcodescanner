@@ -14,11 +14,15 @@ import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Observable, switchMap, tap } from 'rxjs';
 
+import { MAX_EMOJI_LENGTH, MAX_PRODUCT_NAME_LENGTH, cleanProductName } from '@barcodescanner/shared';
+
 import { BarcodeComponent } from '../../components/barcode';
 import { BarcodeSearchComponent } from '../../components/barcode-search/barcode-search.component';
+import { IconComponent } from '../../components/icon/icon.component';
 import { IconPickerComponent } from '../../components/icon-picker/icon-picker.component';
 import { ItemAutocompleteComponent } from '../../components/item-autocomplete/item-autocomplete.component';
 import { ItemIconComponent } from '../../components/item-icon/item-icon.component';
+import { DATE_FORMATS } from '../../date-formats';
 import { FocusOnShowDirective } from '../../directives/focus-on-show.directive';
 import { Barcode, CatalogItem } from '../../models';
 import { ApiService } from '../../services/api.service';
@@ -39,12 +43,16 @@ import { ToastService } from '../../services/toast.service';
         ItemIconComponent,
         IconPickerComponent,
         ItemAutocompleteComponent,
-        FocusOnShowDirective
+        FocusOnShowDirective,
+        IconComponent
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
-    templateUrl: './item.page.html'
+    templateUrl: './item.page.html',
+    styleUrl: './item.page.scss'
 })
 export class ItemPage {
+    protected readonly dates = DATE_FORMATS;
+    protected readonly limits = { name: MAX_PRODUCT_NAME_LENGTH, emoji: MAX_EMOJI_LENGTH };
     public readonly id = input.required({ transform: numberAttribute });
 
     protected readonly store = inject(ShoppingStore);
@@ -84,7 +92,7 @@ export class ItemPage {
         const item = this.item();
         return (
             item !== undefined &&
-            (this.name().trim() !== item.name ||
+            (cleanProductName(this.name()) !== item.name ||
                 this.sectionId() !== item.sectionId ||
                 this.emoji().trim() !== (item.emoji ?? '') ||
                 this.icon().trim() !== (item.icon ?? '') ||
@@ -107,7 +115,7 @@ export class ItemPage {
     protected save(): void {
         this.api
             .updateCatalogItem(this.id(), {
-                name: this.name().trim(),
+                name: cleanProductName(this.name()),
                 sectionId: this.sectionId(),
                 emoji: this.emoji().trim(),
                 icon: this.icon().trim(),

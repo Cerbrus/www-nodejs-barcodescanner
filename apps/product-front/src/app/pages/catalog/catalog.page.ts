@@ -3,16 +3,19 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { IconComponent } from '../../components/icon/icon.component';
 import { ItemTileComponent } from '../../components/item-tile/item-tile.component';
 import { CatalogItem } from '../../models';
+import { matchesName } from '../../name-search';
 import { ShoppingStore } from '../../services/shopping.store';
 
 @Component({
     selector: 'app-catalog-page',
     standalone: true,
-    imports: [FormsModule, RouterLink, TranslatePipe, ItemTileComponent],
+    imports: [FormsModule, RouterLink, TranslatePipe, ItemTileComponent, IconComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
-    templateUrl: './catalog.page.html'
+    templateUrl: './catalog.page.html',
+    styleUrl: './catalog.page.scss'
 })
 export class CatalogPage {
     protected readonly store = inject(ShoppingStore);
@@ -20,12 +23,12 @@ export class CatalogPage {
     protected readonly openSections = signal<ReadonlySet<string>>(new Set());
 
     protected readonly groups = computed(() => {
-        const term = this.search().trim().toLowerCase();
+        const term = this.search().trim();
         return this.store
             .itemGroups()
             .map((group) => ({
                 section: group.section,
-                rows: term ? group.rows.filter((item) => item.name.toLowerCase().includes(term)) : group.rows
+                rows: term ? group.rows.filter((item) => matchesName(item.name, term)) : group.rows
             }))
             .filter((group) => group.rows.length);
     });

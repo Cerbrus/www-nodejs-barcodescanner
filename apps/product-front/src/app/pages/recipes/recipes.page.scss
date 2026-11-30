@@ -2,7 +2,7 @@
     min-width: 0;
     padding-inline: 0;
 }
-.section-title i {
+.section-title app-icon {
     font-size: 18px;
 }
 .recipe-grid {
@@ -55,7 +55,7 @@
     color: var(--tile-text);
     filter: none;
 }
-.recipe-picture.none i {
+.recipe-picture.none app-icon {
     font-size: 48px;
     opacity: 0.45;
 }
@@ -133,7 +133,7 @@ input.recipe-mark {
     background: var(--warning);
     color: var(--warning-text);
 }
-.recipe-mark.warning i {
+.recipe-mark.warning app-icon {
     font-size: 20px;
 }
 .recipe-mark.warning + input {

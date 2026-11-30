@@ -4,7 +4,8 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
 import { Observable } from 'rxjs';
 
-import { AuthState } from '../models';
+import { AuthState } from '@barcodescanner/shared';
+
 import { AuthService, redirectOnUnauthorized, requireLogin, requireOwner } from './auth.service';
 import { EventsService } from './events.service';
 import { loadOutbox, saveOutbox } from './outbox';

@@ -248,7 +248,7 @@ describe('the smaller pages', () => {
             await open(HistoryPage);
 
             expect(texts(page, '.card .font-semibold')).toEqual(['Melk (vol)', 'inbox.unknownProduct', 'Melk']);
-            expect(texts(page, '.card > i')).toEqual(['smartphone', 'barcode_reader', 'barcode_reader']);
+            expect(texts(page, '.card > app-icon')).toEqual(['smartphone', 'barcode_reader', 'barcode_reader']);
             expect(texts(page, '.result')).toEqual([
                 'history.result.added',
                 'history.result.needs_name',
@@ -274,7 +274,7 @@ describe('the smaller pages', () => {
             const fixture = await open(HistoryPage);
 
             expect(texts(page, '.recipe-line .font-semibold')).toEqual(['Pannenkoeken', 'Soep']);
-            expect(texts(page, '.recipe-line > i:first-child')).toEqual(['menu_book', 'barcode_reader']);
+            expect(texts(page, '.recipe-line > app-icon:first-child')).toEqual(['menu_book', 'barcode_reader']);
             expect(texts(page, '.result')).toEqual(['history.result.recipe', 'history.result.undone']);
             expect(page.querySelector('.changes')).toBeNull();
 
@@ -351,6 +351,7 @@ describe('the smaller pages', () => {
             const fixture = await open(LogPage);
             expect(texts(page, '.message')).toEqual(['started']);
             expect(texts(page, '.status')).toEqual(['log.live']);
+            expect(texts(page, '.title')).toEqual(['log.window']);
 
             events.emit('log', {
                 id: 2,

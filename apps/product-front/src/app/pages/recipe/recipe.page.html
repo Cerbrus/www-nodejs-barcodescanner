@@ -1,6 +1,6 @@
 <div class="page">
     <a class="back-bar" routerLink="/recipes">
-        <i class="material-symbols-outlined">arrow_back</i>
+        <app-icon name="arrow_back" />
         {{ 'recipe.title' | translate }}
     </a>
 
@@ -58,7 +58,7 @@
                     <img class="picture-preview h-[60px] w-20 rounded-lg object-cover" alt="" [src]="shown" />
                 }
                 <label class="btn">
-                    <i class="material-symbols-outlined">photo_camera</i>
+                    <app-icon name="photo_camera" />
                     <input
                         #file
                         id="recipe-picture"
@@ -76,7 +76,7 @@
                         [attr.aria-label]="'recipe.pictureRemove' | translate"
                         (click)="removePicture()"
                     >
-                        <i class="material-symbols-outlined">no_photography</i>
+                        <app-icon name="no_photography" />
                     </button>
                 }
             </div>
@@ -101,7 +101,7 @@
                     [disabled]="fetchingPicture() || !pictureLink().trim()"
                     (click)="fetchPicture()"
                 >
-                    <i class="material-symbols-outlined">{{ fetchingPicture() ? 'schedule' : 'add_link' }}</i>
+                    <app-icon [name]="fetchingPicture() ? 'schedule' : 'add_link'" />
                 </button>
             </div>
         </div>
@@ -148,7 +148,7 @@
                                     [attr.aria-label]="'recipe.removeProduct' | translate: { name: row.item?.name }"
                                     (click)="removeIngredient($index)"
                                 >
-                                    <i class="material-symbols-outlined">delete</i>
+                                    <app-icon name="delete" />
                                 </button>
                             } @else {
                                 <button
@@ -157,7 +157,7 @@
                                     [attr.aria-label]="'recipe.less' | translate"
                                     (click)="changeQuantity($index, -1)"
                                 >
-                                    <i class="material-symbols-outlined">remove</i>
+                                    <app-icon name="remove" />
                                 </button>
                             }
                             <span class="quantity">{{ row.ingredient.quantity }}</span>
@@ -168,7 +168,7 @@
                                 [attr.aria-label]="'recipe.more' | translate"
                                 (click)="changeQuantity($index, 1)"
                             >
-                                <i class="material-symbols-outlined">add</i>
+                                <app-icon name="add" />
                             </button>
                         </span>
                         <input
@@ -214,7 +214,7 @@
                     [attr.aria-label]="'common.cancel' | translate"
                     (click)="confirmingDelete.set(false)"
                 >
-                    <i class="material-symbols-outlined">arrow_back</i>
+                    <app-icon name="arrow_back" />
                 </button>
                 <button
                     type="button"
@@ -223,7 +223,7 @@
                     [attr.aria-label]="'recipe.delete' | translate"
                     (click)="delete()"
                 >
-                    <i class="material-symbols-outlined">check</i>
+                    <app-icon name="check" />
                 </button>
             </div>
         } @else {
@@ -234,7 +234,7 @@
                     [attr.aria-label]="'common.cancel' | translate"
                     (click)="cancel()"
                 >
-                    <i class="material-symbols-outlined">arrow_back</i>
+                    <app-icon name="arrow_back" />
                 </button>
                 <button
                     type="button"
@@ -243,7 +243,7 @@
                     [disabled]="!canSave()"
                     (click)="save()"
                 >
-                    <i class="material-symbols-outlined">save</i>
+                    <app-icon name="save" />
                 </button>
                 @if (recipe()) {
                     <button
@@ -252,7 +252,7 @@
                         [attr.aria-label]="'recipe.delete' | translate"
                         (click)="confirmingDelete.set(true)"
                     >
-                        <i class="material-symbols-outlined">delete</i>
+                        <app-icon name="delete" />
                     </button>
                 }
             </div>
@@ -267,14 +267,14 @@
                 [attr.aria-label]="'recipe.print' | translate"
                 (click)="printing.print([recipe])"
             >
-                <i class="material-symbols-outlined">print</i>
+                <app-icon name="print" />
             </button>
             <button type="button" class="btn" [attr.aria-label]="'recipe.edit' | translate" (click)="startEdit()">
-                <i class="material-symbols-outlined">edit</i>
+                <app-icon name="edit" />
             </button>
         </div>
         <p class="category">
-            <i class="material-symbols-outlined">{{ categoryIcons[shownCategory()] }}</i>
+            <app-icon [name]="categoryIcons[shownCategory()]" />
             {{ 'recipe.categories.' + shownCategory() | translate }}
         </p>
         @if (picture(); as picture) {
@@ -296,13 +296,11 @@
                                 <li>
                                     {{ row.ingredient.text || row.fallback }}
                                     @if (row.item?.draft) {
-                                        <span
+                                        <app-icon
                                             class="draft-mark"
-                                            role="img"
-                                            [attr.aria-label]="'item.draft' | translate"
-                                        >
-                                            <i class="material-symbols-outlined" aria-hidden="true">warning</i>
-                                        </span>
+                                            name="warning"
+                                            [label]="'item.draft' | translate"
+                                        />
                                     }
                                 </li>
                             }
@@ -317,7 +315,7 @@
                 }
                 @if (source(); as source) {
                     <a class="source" target="_blank" rel="noopener noreferrer" [href]="source.url">
-                        <i class="material-symbols-outlined">open_in_new</i>
+                        <app-icon name="open_in_new" />
                         {{ source.host }}
                     </a>
                 }
@@ -331,7 +329,7 @@
             [disabled]="!shown().length"
             (click)="adding.set(true)"
         >
-            <i class="material-symbols-outlined">add_shopping_cart</i>
+            <app-icon name="add_shopping_cart" />
         </button>
 
         <app-recipe-code class="code" [recipe]="recipe" [unprintable]="holdsDraft()" />

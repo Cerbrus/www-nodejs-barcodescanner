@@ -23,6 +23,7 @@
     --warning: light-dark(#0f380f, #9bbc0f);
     --warning-text: light-dark(#9bbc0f, #0f380f);
     --danger: light-dark(#0f380f, #9bbc0f);
+    --danger-text: light-dark(#fff, #0f380f);
     --toast: light-dark(#0f380f, #9bbc0f);
     --toast-text: light-dark(#9bbc0f, #0f380f);
     --font: 'Pixelify Sans', ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;

@@ -12,6 +12,7 @@
     --warning: #ebcb8b;
     --warning-text: #2e3440;
     --danger: light-dark(#b04a55, #e0868f);
+    --danger-text: light-dark(#fff, #2e3440);
     --toast: light-dark(#3b4252, #4c566a);
     --toast-text: #eceff4;
 }

@@ -1,0 +1,9 @@
+export const WORKER_URL = '/sw.js';
+export const APP_CACHE = 'app-files-v1';
+export const STATE_CACHE = 'notification-state';
+export const PAGE_KEY = '/';
+export const PENDING_KEY = '/pending-navigation';
+export const FILE_LIST = '/app-files.json';
+export const VERSIONED_FILE = /^\/(?:media\/)?[^/]+-[A-Za-z0-9_-]{8}\.[a-z0-9]+$/;
+export const KEEP_FILES_MESSAGE = 'keep-files';
+export const NAVIGATE_MESSAGE = 'navigate';

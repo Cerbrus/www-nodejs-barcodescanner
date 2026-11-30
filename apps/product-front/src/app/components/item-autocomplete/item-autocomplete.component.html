@@ -7,12 +7,17 @@
             autocomplete="off"
             autocapitalize="sentences"
             role="combobox"
+            aria-autocomplete="list"
+            [attr.aria-controls]="listId"
             [attr.aria-expanded]="open()"
+            [attr.aria-activedescendant]="activeId()"
             [placeholder]="placeholder()"
             [ngModel]="text()"
             (ngModelChange)="text.set($event); focused.set(true)"
             (focus)="focused.set(true)"
-            (keydown.enter)="$event.preventDefault(); pickFirst()"
+            (keydown.enter)="$event.preventDefault(); pickActive()"
+            (keydown.arrowdown)="$event.preventDefault(); move(1)"
+            (keydown.arrowup)="$event.preventDefault(); move(-1)"
             (keydown.escape)="focused.set(false)"
         />
         @if (text()) {
@@ -22,25 +27,43 @@
                 [attr.aria-label]="'common.clear' | translate"
                 (click)="text.set(''); field.focus()"
             >
-                <i class="material-symbols-outlined">close</i>
+                <app-icon name="close" />
             </button>
         }
     </div>
     @if (open()) {
-        <div class="options" role="listbox">
+        <div class="options" role="listbox" [id]="listId">
             @for (item of options(); track item.id) {
-                <button type="button" class="option" role="option" (click)="pick(item)">
+                <button
+                    type="button"
+                    class="option"
+                    role="option"
+                    tabindex="-1"
+                    [id]="optionId($index)"
+                    [class.active]="active() === $index"
+                    [attr.aria-selected]="active() === $index"
+                    (click)="pick(item)"
+                >
                     <span class="option-icon"><app-item-icon [item]="item" /></span>
                     <span class="grow">{{ item.name }}</span>
                 </button>
             }
             @if (canCreate()) {
-                <button type="button" class="option create" role="option" (click)="createNew()">
-                    <i class="material-symbols-outlined">add_circle</i>
+                <button
+                    type="button"
+                    class="option create"
+                    role="option"
+                    tabindex="-1"
+                    [id]="optionId(options().length)"
+                    [class.active]="active() === options().length"
+                    [attr.aria-selected]="active() === options().length"
+                    (click)="createNew()"
+                >
+                    <app-icon name="add_circle" />
                     <span class="grow">{{ 'naming.newItem' | translate: { name: text().trim() } }}</span>
                 </button>
             }
-            @if (!options().length && !canCreate()) {
+            @if (!choiceCount()) {
                 <p class="none">{{ 'naming.noMatches' | translate }}</p>
             }
         </div>

@@ -12,6 +12,7 @@
     --warning: light-dark(#1a1a1a, #ece8df);
     --warning-text: light-dark(#fbf9f4, #161514);
     --danger: light-dark(#a61b1b, #e8605d);
+    --danger-text: light-dark(#fff, #161514);
     --toast: light-dark(#1a1a1a, #ece8df);
     --toast-text: light-dark(#fbf9f4, #161514);
     --font: Georgia, 'Times New Roman', serif;

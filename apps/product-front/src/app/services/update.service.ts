@@ -2,13 +2,10 @@ import { Injectable, inject } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { EMPTY, Observable, catchError, filter, from, map, merge, of, startWith, switchMap, tap } from 'rxjs';
 
+import { APP_CACHE, FILE_LIST, KEEP_FILES_MESSAGE, PAGE_KEY, VERSIONED_FILE } from '../offline-files';
 import { EventsService } from './events.service';
 
-const FILE_LIST_URL = '/app-files.json';
-const PAGE_URL = '/';
-const APP_CACHE = 'app-files-v1';
 const RELOADED_FOR_KEY = 'reloaded-for';
-const VERSIONED_FILE = /-[A-Z0-9]{8}\.(?:js|css)$/;
 const ENTRY_FILES = 'script[src], link[rel="stylesheet"][href]';
 const BUSY_FIELD = 'input, textarea, select';
 const OPEN_DIALOG = 'dialog[open]';
@@ -26,6 +23,7 @@ export class UpdateService {
             return;
         }
         this.started = true;
+        void this.keepLoadedFiles();
 
         const pageChanged = this.router.events.pipe(filter((event) => event instanceof NavigationEnd));
 
@@ -45,7 +43,7 @@ export class UpdateService {
 
     private publishedFiles(): Observable<Array<string>> {
         return from(
-            fetch(FILE_LIST_URL, { cache: 'no-store' }).then((response) => (response.ok ? response.json() : []))
+            fetch(FILE_LIST, { cache: 'no-store' }).then((response) => (response.ok ? response.json() : []))
         ).pipe(
             map((files: unknown) => (Array.isArray(files) ? files.filter((file) => typeof file === 'string') : [])),
             catchError(() => EMPTY)
@@ -78,14 +76,24 @@ export class UpdateService {
     }
 
     private keepPublishedPage(): Observable<void> {
-        return from(fetch(PAGE_URL, { cache: 'no-store' })).pipe(
+        return from(fetch(PAGE_KEY, { cache: 'no-store' })).pipe(
             switchMap((page) =>
                 page.ok
-                    ? from(caches.open(APP_CACHE)).pipe(switchMap((cache) => cache.put(PAGE_URL, page)))
+                    ? from(caches.open(APP_CACHE)).pipe(switchMap((cache) => cache.put(PAGE_KEY, page)))
                     : of(undefined)
             ),
             catchError(() => of(undefined))
         );
+    }
+
+    private async keepLoadedFiles(): Promise<void> {
+        if (!('serviceWorker' in navigator)) {
+            return;
+        }
+
+        const worker = (await navigator.serviceWorker.ready).active;
+        const loaded = performance.getEntriesByType('resource').map((entry) => entry.name);
+        worker?.postMessage({ type: KEEP_FILES_MESSAGE, urls: [`${window.location.origin}${PAGE_KEY}`, ...loaded] });
     }
 
     private loadedFiles(): Array<string> {

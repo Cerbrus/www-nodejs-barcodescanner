@@ -1,9 +1,9 @@
 import { Signal, WritableSignal, computed, signal } from '@angular/core';
 import { Observable, Subject, of } from 'rxjs';
 
-import { RecipeContent, RemarkTarget } from '@barcodescanner/shared';
+import { RecipeContent, RecipeOffer, RemarkTarget } from '@barcodescanner/shared';
 
-import { Barcode, CatalogItem, ListEntry, Recipe, RecipeOffer, Section } from '../app/models';
+import { Barcode, CatalogItem, ListEntry, Recipe, Section } from '../app/models';
 
 export const SECTIONS: Array<Section> = [
     { id: 'brood-gebak', name: 'Brood', sortOrder: 1, emoji: '🍞' },

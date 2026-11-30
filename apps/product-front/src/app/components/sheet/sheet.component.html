@@ -1,10 +1,4 @@
-<dialog
-    #dialog
-    class="sheet-dialog"
-    [class.full]="full()"
-    (cancel)="$event.preventDefault(); closed.emit()"
-    (click)="onClick($event)"
->
+<dialog #dialog class="sheet-dialog" [class.full]="full()" (cancel)="$event.preventDefault(); closed.emit()">
     <div class="sheet">
         <ng-content />
     </div>

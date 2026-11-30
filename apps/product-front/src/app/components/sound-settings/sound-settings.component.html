@@ -19,7 +19,7 @@
                     @if (soundOf(row.soundId); as sound) {
                         <app-sound-staff [blocks]="sound.blocks" />
                     }
-                    <i class="material-symbols-outlined muted">chevron_right</i>
+                    <app-icon class="muted" name="chevron_right" />
                 </button>
                 <button
                     type="button"
@@ -29,14 +29,14 @@
                     [attr.aria-label]="'sound.play' | translate"
                     (click)="play(row.soundId)"
                 >
-                    <i class="material-symbols-outlined">volume_up</i>
+                    <app-icon name="volume_up" />
                 </button>
             </div>
         }
     </div>
 
     <button type="button" class="btn new my-3 w-full" (click)="startNew()">
-        <i class="material-symbols-outlined">add</i>
+        <app-icon name="add" />
         {{ 'sound.new' | translate }}
     </button>
 
@@ -61,7 +61,7 @@
                     {{ sound.name ?? ('sound.name.' + sound.id | translate) }}
                 </span>
                 @if (sound.tune) {
-                    <i class="material-symbols-outlined muted tune-mark" aria-hidden="true">music_note</i>
+                    <app-icon class="muted tune-mark" name="music_note" />
                 } @else {
                     <app-sound-staff [blocks]="sound.blocks" />
                 }
@@ -71,7 +71,7 @@
                     [attr.aria-label]="'sound.play' | translate"
                     (click)="play(sound.id)"
                 >
-                    <i class="material-symbols-outlined">volume_up</i>
+                    <app-icon name="volume_up" />
                 </button>
                 <button
                     type="button"
@@ -79,7 +79,7 @@
                     [attr.aria-label]="'sound.edit' | translate"
                     (click)="editing.set({ sound })"
                 >
-                    <i class="material-symbols-outlined">edit</i>
+                    <app-icon name="edit" />
                 </button>
                 @if (sound.tune) {
                     <app-sound-staff class="below" size="full" [blocks]="sound.blocks" />
@@ -103,12 +103,7 @@
             (click)="choose(event, noSound)"
         >
             <span class="grow font-semibold">{{ 'sound.none' | translate }}</span>
-            <i
-                class="material-symbols-outlined check"
-                aria-hidden="true"
-                [class.invisible]="chosenFor(event) !== noSound"
-                >check</i
-            >
+            <app-icon class="check" name="check" [class.invisible]="chosenFor(event) !== noSound" />
         </button>
         <button
             type="button"
@@ -117,12 +112,7 @@
             (click)="choose(event, randomTune)"
         >
             <span class="grow font-semibold">{{ 'sound.random' | translate }}</span>
-            <i
-                class="material-symbols-outlined check"
-                aria-hidden="true"
-                [class.invisible]="chosenFor(event) !== randomTune"
-                >check</i
-            >
+            <app-icon class="check" name="check" [class.invisible]="chosenFor(event) !== randomTune" />
         </button>
         @for (group of pickerGroups(); track group.key) {
             <h3 class="field-label group">{{ group.label | translate }}</h3>
@@ -140,12 +130,7 @@
                     @if (!sound.tune) {
                         <app-sound-staff [blocks]="sound.blocks" />
                     }
-                    <i
-                        class="material-symbols-outlined check"
-                        aria-hidden="true"
-                        [class.invisible]="chosenFor(event) !== sound.id"
-                        >check</i
-                    >
+                    <app-icon class="check" name="check" [class.invisible]="chosenFor(event) !== sound.id" />
                     @if (sound.tune) {
                         <app-sound-staff class="below" size="full" [blocks]="sound.blocks" />
                     }
@@ -153,7 +138,7 @@
             }
         }
         <button type="button" class="btn new mt-3 w-full" (click)="startNew(event)">
-            <i class="material-symbols-outlined">add</i>
+            <app-icon name="add" />
             {{ 'sound.new' | translate }}
         </button>
     </app-sheet>

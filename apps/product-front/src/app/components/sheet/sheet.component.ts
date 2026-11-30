@@ -14,7 +14,8 @@ import {
     selector: 'app-sheet',
     standalone: true,
     changeDetection: ChangeDetectionStrategy.OnPush,
-    templateUrl: './sheet.component.html'
+    templateUrl: './sheet.component.html',
+    host: { '(click)': 'closeOnBackdrop($event)' }
 })
 export class SheetComponent {
     public readonly full = input(false);
@@ -28,7 +29,7 @@ export class SheetComponent {
         inject(DestroyRef).onDestroy(() => this.dialog().nativeElement.close());
     }
 
-    protected onClick(event: MouseEvent): void {
+    protected closeOnBackdrop(event: MouseEvent): void {
         if (event.target === this.dialog().nativeElement) {
             this.closed.emit();
         }

@@ -303,7 +303,7 @@ describe('NamingPromptComponent', () => {
 
     it('spins while the AI is asked, with the proposal so far, until its answer comes in', async () => {
         await open(known({ proposing: true }));
-        const icon = (): HTMLElement => page.querySelector('.proposal i') as HTMLElement;
+        const icon = (): HTMLElement => page.querySelector('.proposal app-icon') as HTMLElement;
 
         expect(page.querySelector('.proposal')?.getAttribute('aria-busy')).toBe('true');
         expect([icon().textContent?.trim(), icon().classList.contains('spinning')]).toEqual([

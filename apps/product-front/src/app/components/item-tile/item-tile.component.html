@@ -11,10 +11,10 @@
     </span>
 </button>
 @if (pending()) {
-    <i class="material-symbols-outlined waiting" aria-hidden="true">schedule</i>
+    <app-icon class="waiting" name="schedule" />
 }
 @if (showDetails()) {
     <button type="button" class="details" [attr.aria-label]="detailsLabel()" (click)="details.emit()">
-        <i class="material-symbols-outlined">more_horiz</i>
+        <app-icon name="more_horiz" />
     </button>
 }

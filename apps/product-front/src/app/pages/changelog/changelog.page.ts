@@ -5,18 +5,21 @@ import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, of } from 'rxjs';
 
+import { IconComponent } from '../../components/icon/icon.component';
+import { DATE_FORMATS } from '../../date-formats';
 import { Release } from '../../models';
 import { ApiService } from '../../services/api.service';
 
 @Component({
     selector: 'app-changelog-page',
     standalone: true,
-    imports: [DatePipe, RouterLink, TranslatePipe],
+    imports: [DatePipe, RouterLink, TranslatePipe, IconComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './changelog.page.html',
     styleUrl: './changelog.page.scss'
 })
 export class ChangelogPage {
+    protected readonly dates = DATE_FORMATS;
     protected readonly releases = toSignal(
         inject(ApiService)
             .getChangelog()

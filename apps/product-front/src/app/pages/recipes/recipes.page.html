@@ -9,11 +9,11 @@
                 [attr.aria-label]="'recipe.print' | translate"
                 (click)="print()"
             >
-                <i class="material-symbols-outlined">print</i>
+                <app-icon name="print" />
                 {{ selected().size }}
             </button>
             <button type="button" class="btn" [attr.aria-label]="'common.cancel' | translate" (click)="stopSelecting()">
-                <i class="material-symbols-outlined">arrow_back</i>
+                <app-icon name="arrow_back" />
             </button>
         } @else {
             <button
@@ -23,7 +23,7 @@
                 [attr.aria-label]="'recipe.select' | translate"
                 (click)="selecting.set(true)"
             >
-                <i class="material-symbols-outlined">checklist</i>
+                <app-icon name="checklist" />
             </button>
             @if (importable()) {
                 <button
@@ -32,11 +32,11 @@
                     [attr.aria-label]="'recipe.import' | translate"
                     (click)="openImport()"
                 >
-                    <i class="material-symbols-outlined">add_link</i>
+                    <app-icon name="add_link" />
                 </button>
             }
             <a class="btn primary" routerLink="/recipes/new" [attr.aria-label]="'recipe.new' | translate">
-                <i class="material-symbols-outlined">add</i>
+                <app-icon name="add" />
             </a>
         }
     </div>
@@ -58,7 +58,7 @@
                 [attr.aria-label]="'common.clear' | translate"
                 (click)="search.set(''); field.focus()"
             >
-                <i class="material-symbols-outlined">close</i>
+                <app-icon name="close" />
             </button>
         }
     </div>
@@ -74,7 +74,7 @@
                 [title]="'recipe.allCategories' | translate"
                 (click)="category.set(undefined)"
             >
-                <i class="material-symbols-outlined">apps</i>
+                <app-icon name="apps" />
             </button>
             @for (option of usedCategories(); track option) {
                 <button
@@ -86,7 +86,7 @@
                     [title]="'recipe.categories.' + option | translate"
                     (click)="choose(option)"
                 >
-                    <i class="material-symbols-outlined">{{ categoryIcons[option] }}</i>
+                    <app-icon [name]="categoryIcons[option]" />
                 </button>
             }
         </div>
@@ -94,7 +94,7 @@
 
     @for (group of groups(); track group.category) {
         <h2 class="section-title">
-            <i class="material-symbols-outlined">{{ categoryIcons[group.category] }}</i>
+            <app-icon [name]="categoryIcons[group.category]" />
             {{ 'recipe.categories.' + group.category | translate }}
         </h2>
         <div class="recipe-grid">
@@ -112,7 +112,7 @@
                                 role="img"
                                 [attr.aria-label]="'recipe.holdsDraft' | translate"
                             >
-                                <i class="material-symbols-outlined">warning</i>
+                                <app-icon name="warning" />
                             </span>
                         }
                         <input
@@ -136,7 +136,7 @@
                             [attr.aria-label]="'recipe.addAll' | translate: { name: row.recipe.name }"
                             (click)="add(row.recipe)"
                         >
-                            <i class="material-symbols-outlined">add_shopping_cart</i>
+                            <app-icon name="add_shopping_cart" />
                         </button>
                     </div>
                 }
@@ -157,7 +157,7 @@
         <img class="recipe-picture" alt="" loading="lazy" [src]="picture" (error)="pictureFailed(row.recipe.id)" />
     } @else {
         <span class="recipe-picture none">
-            <i class="material-symbols-outlined">{{ row.categoryIcon }}</i>
+            <app-icon [name]="row.categoryIcon" />
         </span>
     }
     <span class="recipe-band" [class.plain]="!row.picture">
@@ -202,7 +202,7 @@
                 [disabled]="busy() || !source().trim()"
                 (click)="importRecipe()"
             >
-                <i class="material-symbols-outlined">{{ busy() ? 'schedule' : 'add_link' }}</i>
+                <app-icon [name]="busy() ? 'schedule' : 'add_link'" />
             </button>
             <button
                 type="button"
@@ -211,7 +211,7 @@
                 [disabled]="busy()"
                 (click)="closeImport()"
             >
-                <i class="material-symbols-outlined">close</i>
+                <app-icon name="close" />
             </button>
         </div>
     </app-sheet>

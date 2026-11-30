@@ -84,7 +84,7 @@ describe('RecipeCodeComponent', () => {
         fixture.detectChanges();
 
         expect(code.querySelector('.unprintable')?.getAttribute('aria-label')).toBe('recipe.holdsDraft');
-        expect(code.querySelector('.unprintable i')?.textContent).toBe('warning');
+        expect(code.querySelector('.unprintable app-icon')?.textContent).toBe('warning');
         expect(code.querySelector('svg path')).not.toBeNull();
     });
 });

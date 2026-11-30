@@ -3,13 +3,11 @@ import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 
+import { NAVIGATE_MESSAGE, PENDING_KEY, STATE_CACHE, WORKER_URL } from '../offline-files';
 import { ApiService } from './api.service';
 
 export type PushStatus = 'unsupported' | 'off' | 'on' | 'denied';
 
-const WORKER_URL = '/sw.js';
-const STATE_CACHE = 'notification-state';
-const PENDING_KEY = '/pending-navigation';
 const PENDING_CHECK_MILLISECONDS = 1500;
 
 @Injectable({ providedIn: 'root' })
@@ -28,7 +26,7 @@ export class PushService {
         }
 
         navigator.serviceWorker.addEventListener('message', (event: MessageEvent<{ type?: string }>) => {
-            if (event.data.type === 'navigate') {
+            if (event.data.type === NAVIGATE_MESSAGE) {
                 void this.followPendingNavigation();
             }
         });
@@ -47,7 +45,6 @@ export class PushService {
 
         try {
             this.registration = await navigator.serviceWorker.register(WORKER_URL);
-            void this.keepLoadedFiles();
             if (!('PushManager' in window) || !('Notification' in window)) {
                 return;
             }
@@ -93,12 +90,6 @@ export class PushService {
             await subscription.unsubscribe();
         }
         this.status.set(this.statusFor(undefined));
-    }
-
-    private async keepLoadedFiles(): Promise<void> {
-        const worker = (await navigator.serviceWorker.ready).active;
-        const loaded = performance.getEntriesByType('resource').map((entry) => entry.name);
-        worker?.postMessage({ type: 'keep-files', urls: [`${window.location.origin}/`, ...loaded] });
     }
 
     private async followPendingNavigation(): Promise<void> {

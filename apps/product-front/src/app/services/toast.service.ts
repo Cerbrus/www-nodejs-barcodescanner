@@ -1,11 +1,13 @@
 import { Injectable, signal } from '@angular/core';
 
+import { IconName } from '../icon-names';
+
 export interface Toast {
     id: number;
     text: string;
     kind: 'ok' | 'attention' | 'error';
     actionLabel?: string;
-    actionIcon?: string;
+    actionIcon?: IconName;
     action?: () => void;
 }
 

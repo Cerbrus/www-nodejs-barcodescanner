@@ -3,11 +3,12 @@ import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { catchError, finalize, of, tap } from 'rxjs';
 
-import { REMARK_KINDS, RemarkKind } from '@barcodescanner/shared';
+import { MAX_REMARK_TEXT_LENGTH, REMARK_KINDS, RemarkKind } from '@barcodescanner/shared';
 
 import { IconName } from '../../icon-names';
 import { RemarkService } from '../../services/remark.service';
 import { ToastService } from '../../services/toast.service';
+import { IconComponent } from '../icon/icon.component';
 import { SheetComponent } from '../sheet/sheet.component';
 
 const KIND_ICONS: Record<RemarkKind, IconName> = { bug: 'bug_report', wish: 'lightbulb', note: 'sticky_note_2' };
@@ -15,12 +16,13 @@ const KIND_ICONS: Record<RemarkKind, IconName> = { bug: 'bug_report', wish: 'lig
 @Component({
     selector: 'app-remark-sheet',
     standalone: true,
-    imports: [FormsModule, TranslatePipe, SheetComponent],
+    imports: [FormsModule, TranslatePipe, SheetComponent, IconComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './remark-sheet.component.html',
     styleUrl: './remark-sheet.component.scss'
 })
 export class RemarkSheetComponent {
+    protected readonly maxTextLength = MAX_REMARK_TEXT_LENGTH;
     protected readonly remarks = inject(RemarkService);
     protected readonly kinds = REMARK_KINDS;
     protected readonly icons = KIND_ICONS;

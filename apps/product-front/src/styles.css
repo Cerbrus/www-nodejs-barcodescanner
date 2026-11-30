@@ -87,7 +87,8 @@ layer(base);
     --warning: #fbbf24;
     --warning-text: #1c2330;
     --danger: #dc2626;
-    --toast: #1f2937;
+    --danger-text: #fff;
+    --toast: #1f7a4d;
     --toast-text: #fff;
     --font:
         ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
@@ -285,6 +286,11 @@ app-recipe-print {
         position: relative;
     }
 
+    .neutral-tile {
+        background: var(--tile-neutral);
+        color: var(--tile-text);
+    }
+
     .icon-choice-edit {
         position: absolute;
         right: 2px;
@@ -329,7 +335,7 @@ app-recipe-print {
             color: var(--danger);
         }
 
-        i {
+        app-icon {
             font-size: 20px;
         }
     }
@@ -470,7 +476,7 @@ app-recipe-print {
         font-size: 0.85rem;
         font-weight: 600;
 
-        i {
+        app-icon {
             font-size: 18px;
         }
 
@@ -497,7 +503,7 @@ app-recipe-print {
         transform: translateY(-50%);
         color: var(--text-muted);
 
-        i {
+        app-icon {
             font-size: 20px;
         }
     }

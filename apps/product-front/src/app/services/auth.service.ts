@@ -3,7 +3,8 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { EMPTY, Observable, catchError, map, of, tap, throwError, timeout } from 'rxjs';
 
-import { AuthState } from '../models';
+import { AuthState } from '@barcodescanner/shared';
+
 import { EventsService } from './events.service';
 import { saveOutbox } from './outbox';
 import { SettingsService } from './settings/settings.service';

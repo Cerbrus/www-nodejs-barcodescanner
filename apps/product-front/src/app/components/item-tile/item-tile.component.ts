@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 
 import { CatalogItem } from '../../models';
+import { IconComponent } from '../icon/icon.component';
 import { ItemIconComponent } from '../item-icon/item-icon.component';
 
 @Component({
     selector: 'app-item-tile',
     standalone: true,
-    imports: [ItemIconComponent],
+    imports: [ItemIconComponent, IconComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './item-tile.component.html',
     styleUrl: './item-tile.component.scss'

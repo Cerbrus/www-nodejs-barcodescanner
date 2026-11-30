@@ -1,12 +1,12 @@
 <div class="page">
     <a class="back-bar" routerLink="/system">
-        <i class="material-symbols-outlined">arrow_back</i>
+        <app-icon name="arrow_back" />
         {{ 'nav.system' | translate }}
     </a>
     <div class="flex items-center justify-between gap-3">
         <h1 class="page-title">{{ 'remark.listTitle' | translate }}</h1>
         <button [attr.aria-label]="'remark.write' | translate" type="button" class="btn" (click)="remarks.write()">
-            <i class="material-symbols-outlined">add_comment</i>
+            <app-icon name="add_comment" />
         </button>
     </div>
 
@@ -31,7 +31,7 @@
             [attr.aria-expanded]="showHandled()"
             (click)="showHandled.set(!showHandled())"
         >
-            <i class="material-symbols-outlined">{{ showHandled() ? 'expand_less' : 'expand_more' }}</i>
+            <app-icon [name]="showHandled() ? 'expand_less' : 'expand_more'" />
             <span class="grow text-left">{{ 'remark.closed' | translate }}</span>
             <span class="state">{{ handled().length }}</span>
         </button>
@@ -48,13 +48,13 @@
 <ng-template #card let-remark>
     <article class="card" [class.opacity-60]="remark.state === 'closed'">
         <div class="flex items-center gap-2 text-sm">
-            <i class="material-symbols-outlined kind" [class]="remark.kind">{{ icon(remark.kind) }}</i>
+            <app-icon class="kind" [name]="icon(remark.kind)" [class]="remark.kind" />
             <span class="font-semibold">{{ 'remark.kind.' + remark.kind | translate }}</span>
-            <span class="muted grow">{{ remark.createdAt | date: 'd MMM HH:mm' }}</span>
+            <span class="muted grow">{{ remark.createdAt | date: dates.short }}</span>
             @let actions = actionsFor(remark);
             @if (actions.length === 1) {
                 <button type="button" class="btn small" (click)="run(remark, actions[0])">
-                    <i class="material-symbols-outlined">{{ actionIcons[actions[0]] }}</i>
+                    <app-icon [name]="actionIcons[actions[0]]" />
                     {{ actionTexts[actions[0]] | translate }}
                 </button>
             } @else if (actions.length) {
@@ -66,7 +66,7 @@
                         [attr.aria-label]="'remark.actions' | translate"
                         (click)="menu.set(menu() === remark.id ? undefined : remark.id)"
                     >
-                        <i class="material-symbols-outlined">more_vert</i>
+                        <app-icon name="more_vert" />
                     </button>
                     @if (menu() === remark.id) {
                         <button
@@ -79,7 +79,7 @@
                         <div class="menu" role="menu">
                             @for (action of actions; track action) {
                                 <button type="button" role="menuitem" (click)="run(remark, action)">
-                                    <i class="material-symbols-outlined">{{ actionIcons[action] }}</i>
+                                    <app-icon [name]="actionIcons[action]" />
                                     {{ actionTexts[action] | translate }}
                                 </button>
                             }
@@ -98,7 +98,7 @@
                         [attr.aria-pressed]="draftKind() === option"
                         (click)="draftKind.set(option)"
                     >
-                        <i class="material-symbols-outlined">{{ icons[option] }}</i>
+                        <app-icon [name]="icons[option]" />
                         {{ 'remark.kind.' + option | translate }}
                     </button>
                 }
@@ -106,7 +106,7 @@
             <textarea
                 class="field mt-2"
                 rows="5"
-                maxlength="2000"
+                [attr.maxlength]="maxTextLength"
                 [attr.aria-label]="'remark.edit' | translate"
                 [ngModel]="draftText()"
                 (ngModelChange)="draftText.set($event)"
@@ -119,7 +119,7 @@
                     class="btn basis-0 grow"
                     (click)="editing.set(undefined)"
                 >
-                    <i class="material-symbols-outlined">arrow_back</i>
+                    <app-icon name="arrow_back" />
                 </button>
                 <button
                     [attr.aria-label]="'remark.save' | translate"
@@ -128,7 +128,7 @@
                     [disabled]="busy() || !draftText().trim()"
                     (click)="saveEdit(remark)"
                 >
-                    <i class="material-symbols-outlined">save</i>
+                    <app-icon name="save" />
                 </button>
             </div>
         } @else {
@@ -146,19 +146,19 @@
 
         @if (remark.issueUrl) {
             <a class="issue" target="_blank" rel="noopener" [href]="remark.issueUrl">
-                <i class="material-symbols-outlined">open_in_new</i>
+                <app-icon name="open_in_new" />
                 {{ 'remark.onGitHub' | translate: { number: remark.issueNumber } }}
             </a>
         }
 
         @if (remark.progress; as progress) {
             <p class="progress" [class.done]="progress.stage === 'live'">
-                <i class="material-symbols-outlined">{{ stageIcon(progress.stage) }}</i>
+                <app-icon [name]="stageIcon(progress.stage)" />
                 <span>{{ 'remark.stage.' + progress.stage | translate: { version: progress.version } }}</span>
             </p>
             @if (progress.pullRequest; as pull) {
                 <a class="issue" target="_blank" rel="noopener" [href]="pull.url">
-                    <i class="material-symbols-outlined">merge_type</i>
+                    <app-icon name="merge_type" />
                     #{{ pull.number }} {{ pull.title }}
                 </a>
             }
@@ -173,7 +173,7 @@
                     [attr.aria-label]="'common.cancel' | translate"
                     (click)="rejecting.set(undefined)"
                 >
-                    <i class="material-symbols-outlined">arrow_back</i>
+                    <app-icon name="arrow_back" />
                 </button>
                 <button
                     type="button"
@@ -182,7 +182,7 @@
                     [attr.aria-label]="'remark.reject' | translate"
                     (click)="reject(remark)"
                 >
-                    <i class="material-symbols-outlined">check</i>
+                    <app-icon name="check" />
                 </button>
             </div>
         }
@@ -200,7 +200,7 @@
                 [attr.aria-label]="'common.cancel' | translate"
                 (click)="closing.set(undefined)"
             >
-                <i class="material-symbols-outlined">arrow_back</i>
+                <app-icon name="arrow_back" />
             </button>
             <button
                 [attr.aria-label]="'remark.close' | translate"
@@ -209,7 +209,7 @@
                 appFocusOnShow
                 (click)="close(remark)"
             >
-                <i class="material-symbols-outlined">check</i>
+                <app-icon name="check" />
             </button>
         </div>
     </app-sheet>
@@ -245,7 +245,7 @@
                 class="btn"
                 (click)="sending.set(undefined)"
             >
-                <i class="material-symbols-outlined">arrow_back</i>
+                <app-icon name="arrow_back" />
             </button>
             <button
                 type="button"
@@ -253,7 +253,7 @@
                 [disabled]="busy() || !draft()"
                 (click)="sendToGitHub(remark)"
             >
-                <i class="material-symbols-outlined">send</i>
+                <app-icon name="send" />
                 {{ 'remark.sendToGitHub' | translate }}
             </button>
         </div>

@@ -33,6 +33,7 @@ import {
     recipeCategoryOf
 } from '@barcodescanner/shared';
 
+import { IconComponent } from '../../components/icon/icon.component';
 import { ItemAutocompleteComponent } from '../../components/item-autocomplete/item-autocomplete.component';
 import { ItemIconComponent } from '../../components/item-icon/item-icon.component';
 import { MarkdownComponent } from '../../components/markdown/markdown.component';
@@ -81,7 +82,8 @@ const written = (ingredient: RecipeIngredient): RecipeIngredient => ({
         RecipeCodeComponent,
         RecipeSheetComponent,
         SheetComponent,
-        FocusOnShowDirective
+        FocusOnShowDirective,
+        IconComponent
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './recipe.page.html',

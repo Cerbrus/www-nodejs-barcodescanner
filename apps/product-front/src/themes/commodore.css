@@ -17,6 +17,7 @@
     --tile-recent: light-dark(#6a5fc4, #2a1f66);
     --tile-neutral: #50459b;
     --danger: light-dark(#8a1f2e, #ff9aa8);
+    --danger-text: light-dark(#fff, #352879);
     --toast: light-dark(#352879, #b3a9ff);
     --toast-text: light-dark(#a5a5ff, #352879);
     --font: 'Pixelify Sans', ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;

@@ -16,7 +16,7 @@
             [attr.aria-label]="'barcodeSearch.search' | translate"
             [disabled]="!words().trim()"
         >
-            <i class="material-symbols-outlined">search</i>
+            <app-icon name="search" />
         </button>
     </form>
 
@@ -24,15 +24,22 @@
         <div class="hits">
             @for (row of rows; track row.candidate.code) {
                 <div class="hit" [class.taken]="row.candidate.catalogItem" [class.shop-code]="row.candidate.shopCode">
-                    <label class="hit-row">
-                        @if (!row.candidate.catalogItem) {
+                    @if (row.candidate.catalogItem) {
+                        <div class="hit-row">
+                            <ng-container *ngTemplateOutlet="hitText" />
+                        </div>
+                    } @else {
+                        <label class="hit-row">
                             <input
                                 type="checkbox"
                                 [id]="'barcode-hit-' + row.candidate.code"
                                 [checked]="notes().has(row.candidate.code)"
                                 (change)="toggle(row.candidate)"
                             />
-                        }
+                            <ng-container *ngTemplateOutlet="hitText" />
+                        </label>
+                    }
+                    <ng-template #hitText>
                         <span class="hit-text">
                             <span class="hit-title">{{ row.title }}</span>
                             <span class="hit-detail">{{ row.detail }}</span>
@@ -52,12 +59,12 @@
                                 />
                             }
                         }
-                    </label>
+                    </ng-template>
                     @if (notes().has(row.candidate.code)) {
                         <input
                             class="field hit-note"
                             type="text"
-                            maxlength="200"
+                            [attr.maxlength]="maxNoteLength"
                             [id]="'barcode-note-' + row.candidate.code"
                             [placeholder]="'naming.variantLabel' | translate"
                             [attr.aria-label]="'naming.variantLabel' | translate"
@@ -76,11 +83,11 @@
 
     <div class="mt-4 flex gap-2">
         <button type="button" class="btn primary basis-0 grow" [disabled]="!notes().size || saving()" (click)="link()">
-            <i class="material-symbols-outlined">add_link</i>
+            <app-icon name="add_link" />
             {{ 'barcodeSearch.link' | translate: { count: notes().size } }}
         </button>
         <button type="button" class="btn" [attr.aria-label]="'common.cancel' | translate" (click)="closed.emit()">
-            <i class="material-symbols-outlined">close</i>
+            <app-icon name="close" />
         </button>
     </div>
 </app-sheet>

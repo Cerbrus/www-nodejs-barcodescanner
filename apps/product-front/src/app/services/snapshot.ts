@@ -1,4 +1,6 @@
-import { Barcode, CatalogItem, ListEntry, Recipe, RecipeOffer, Section } from '../models';
+import { RecipeOffer } from '@barcodescanner/shared';
+
+import { Barcode, CatalogItem, ListEntry, Recipe, Section } from '../models';
 
 export interface Snapshot {
     savedAt: string;

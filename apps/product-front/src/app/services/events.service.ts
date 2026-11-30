@@ -1,9 +1,9 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { Observable, Subject, filter, map } from 'rxjs';
 
-import { ApiService } from './api.service';
+import { AppEventType, AppEvents } from '@barcodescanner/shared';
 
-export type AppEventType = 'scan' | 'list' | 'barcode' | 'catalog' | 'log' | 'agent' | 'remark' | 'recipe';
+import { ApiService } from './api.service';
 
 interface AppEvent {
     type: AppEventType;
@@ -34,12 +34,12 @@ export class EventsService {
         return this.resumed$.asObservable();
     }
 
-    public on<T>(...types: Array<AppEventType>): Observable<T> {
+    public on<K extends AppEventType>(...types: Array<K>): Observable<AppEvents[K]> {
         this.start();
 
         return this.events$.pipe(
-            filter((event) => types.includes(event.type)),
-            map((event) => event.data as T)
+            filter((event): event is AppEvent & { type: K } => types.some((type) => type === event.type)),
+            map((event) => event.data as AppEvents[K])
         );
     }
 

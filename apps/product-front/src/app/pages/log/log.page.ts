@@ -5,7 +5,10 @@ import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { tap } from 'rxjs';
 
-import { LogLine } from '../../models';
+import { LogLine } from '@barcodescanner/shared';
+
+import { IconComponent } from '../../components/icon/icon.component';
+import { DATE_FORMATS } from '../../date-formats';
 import { ApiService } from '../../services/api.service';
 import { EventsService } from '../../services/events.service';
 
@@ -15,12 +18,13 @@ const STICK_TO_BOTTOM_PIXELS = 40;
 @Component({
     selector: 'app-log-page',
     standalone: true,
-    imports: [DatePipe, RouterLink, TranslatePipe],
+    imports: [DatePipe, RouterLink, TranslatePipe, IconComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './log.page.html',
     styleUrl: './log.page.scss'
 })
 export class LogPage {
+    protected readonly dates = DATE_FORMATS;
     protected readonly events = inject(EventsService);
     protected readonly lines = signal<Array<LogLine>>([]);
 
@@ -37,7 +41,7 @@ export class LogPage {
             .subscribe();
 
         this.events
-            .on<LogLine>('log')
+            .on('log')
             .pipe(
                 tap((line) => this.lines.update((lines) => [...lines, line].slice(-MAX_LINES))),
                 takeUntilDestroyed()

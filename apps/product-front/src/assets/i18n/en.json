@@ -218,6 +218,7 @@
     },
     "log": {
         "title": "System log",
+        "window": "barcodescanner — log",
         "live": "live",
         "disconnected": "disconnected",
         "empty": "No lines yet"

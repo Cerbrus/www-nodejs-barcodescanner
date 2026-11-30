@@ -1,8 +1,6 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { WorkerScope, startServiceWorker } from './service-worker';
 
 const SITE = 'https://shop.example';
-const SOURCE = readFileSync(join(process.cwd(), 'apps/product-front/src/sw.js'), 'utf-8');
 
 type Handler = (event: Record<string, unknown>) => void;
 type CacheKey = string | { url: string };
@@ -18,6 +16,14 @@ class FakeCache {
         this.entries.set(nameOf(key), response);
 
         return Promise.resolve();
+    }
+
+    public keys(): Promise<Array<{ url: string }>> {
+        return Promise.resolve([...this.entries.keys()].map((name) => ({ url: new URL(name, SITE).href })));
+    }
+
+    public delete(key: CacheKey): Promise<boolean> {
+        return Promise.resolve(this.entries.delete(nameOf(key)));
     }
 }
 
@@ -113,7 +119,7 @@ describe('service worker', () => {
             }
         };
 
-        new Function('self', SOURCE)(scope);
+        startServiceWorker(scope as unknown as WorkerScope);
     });
 
     it('takes over at once and removes caches it does not know', async () => {
@@ -275,6 +281,40 @@ describe('service worker', () => {
         expect(fetched).not.toContain('/api/v1/list');
     });
 
+    it('drops the files of an earlier release, but keeps the page, fonts and files that carry no version', async () => {
+        for (const name of [
+            '/',
+            `${SITE}/main-OLDOLDOL.js`,
+            `${SITE}/chunk-OLDOLDOL.js`,
+            `${SITE}/media/OCRB%20Regular-SXUUEP2X.otf`,
+            `${SITE}/assets/i18n/nl.json`,
+            'https://fonts.gstatic.com/s/font.woff2'
+        ]) {
+            appFiles().entries.set(name, new Response('older'));
+        }
+
+        await fire('message', { data: { type: 'keep-files', urls: [`${SITE}/chunk-CCCCCCCC.js`] } });
+
+        expect([...appFiles().entries.keys()].sort()).toEqual([
+            '/',
+            'https://fonts.gstatic.com/s/font.woff2',
+            `${SITE}/assets/i18n/nl.json`,
+            `${SITE}/chunk-CCCCCCCC.js`,
+            `${SITE}/main-AAAAAAAA.js`,
+            `${SITE}/media/OCRB%20Regular-SXUUEP2X.otf`,
+            `${SITE}/styles-BBBBBBBB.css`
+        ]);
+    });
+
+    it('drops nothing when the list of published files cannot be read', async () => {
+        appFiles().entries.set(`${SITE}/main-OLDOLDOL.js`, new Response('older'));
+        online = false;
+
+        await fire('message', { data: { type: 'keep-files', urls: [] } });
+
+        expect([...appFiles().entries.keys()]).toEqual([`${SITE}/main-OLDOLDOL.js`]);
+    });
+
     it('ignores messages it does not know', async () => {
         await fire('message', { data: { type: 'other' } });
         await fire('message', { data: { type: 'keep-files' } });
@@ -303,10 +343,10 @@ describe('service worker', () => {
         expect(setAppBadge).toHaveBeenCalledWith(3);
     });
 
-    it('clears the number on the app icon when the inbox is empty, and shows a title of its own when none is sent', async () => {
+    it('clears the number on the app icon when the inbox is empty, and adds no title of its own when none is sent', async () => {
         await fire('push', { data: { json: () => ({ body: 'x', badge: 0 }) } });
 
-        expect(showNotification).toHaveBeenCalledWith('Boodschappen', expect.objectContaining({ data: { url: '/' } }));
+        expect(showNotification).toHaveBeenCalledWith('', expect.objectContaining({ data: { url: '/' } }));
         expect(clearAppBadge).toHaveBeenCalledTimes(1);
     });
 

@@ -5,23 +5,22 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Observable, filter, finalize, tap } from 'rxjs';
 
-import { AppEvents, ScanSource } from '@barcodescanner/shared';
+import { ScanEvent } from '@barcodescanner/shared';
 
+import { DATE_FORMATS } from '../../date-formats';
 import { PullRefreshDirective } from '../../directives/pull-refresh.directive';
 import { withNote } from '../../display-name';
 import { IconName } from '../../icon-names';
-import { ScanOutcome } from '../../models';
 import { AuthService } from '../../services/auth.service';
 import { EventsService } from '../../services/events.service';
 import { PullRefreshService } from '../../services/pull-refresh.service';
 import { RemarkService } from '../../services/remark.service';
 import { ShoppingStore } from '../../services/shopping.store';
 import { ToastService } from '../../services/toast.service';
+import { IconComponent } from '../icon/icon.component';
 import { RecipePrintComponent } from '../recipe-print/recipe-print.component';
 import { RemarkPointerDirective } from '../remark-sheet/remark-pointer.directive';
 import { RemarkSheetComponent } from '../remark-sheet/remark-sheet.component';
-
-type ScanEvent = ScanOutcome & { source?: ScanSource; undone?: boolean };
 
 interface NavLink {
     route: string;
@@ -41,13 +40,15 @@ interface NavLink {
         PullRefreshDirective,
         RecipePrintComponent,
         RemarkPointerDirective,
-        RemarkSheetComponent
+        RemarkSheetComponent,
+        IconComponent
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './shell.component.html',
     styleUrl: './shell.component.scss'
 })
 export class ShellComponent {
+    protected readonly dates = DATE_FORMATS;
     protected readonly store = inject(ShoppingStore);
     protected readonly toasts = inject(ToastService);
     protected readonly remarks = inject(RemarkService);
@@ -96,7 +97,7 @@ export class ShellComponent {
         this.remarks.start();
 
         events
-            .on<AppEvents['remark']>('remark')
+            .on('remark')
             .pipe(
                 filter((remark) => 'fromOwner' in remark && !remark.fromOwner && this.auth.owner()),
                 tap(() =>
@@ -112,7 +113,7 @@ export class ShellComponent {
             .subscribe();
 
         events
-            .on<ScanEvent>('scan')
+            .on('scan')
             .pipe(
                 filter((scan) => scan.source === 'handheld' && !scan.undone),
                 tap((scan) => this.announce(scan)),

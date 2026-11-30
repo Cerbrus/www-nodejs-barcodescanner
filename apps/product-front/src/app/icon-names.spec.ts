@@ -4,7 +4,8 @@ import { join } from 'node:path';
 import { ICON_NAMES } from './icon-names';
 
 const SOURCE_FOLDER = join(process.cwd(), 'apps/product-front/src');
-const ICON_ELEMENT = /<i\b[^>]*\bmaterial-symbols-outlined\b[^>]*>([\s\S]*?)<\/i>/g;
+const ICON_ELEMENT = /<app-icon\b[^>]*?\s(?:name="([a-z0-9_]+)"|\[name\]="([^"]*)")/g;
+const ICON_FONT_CLASS = 'material-symbols-outlined';
 const ICON_ATTRIBUTE = /\bsubmitIcon="([a-z0-9_]+)"/g;
 const QUOTED_NAME = /'([a-z0-9_]+)'/g;
 const COMPARED_VALUE = /[!=]==\s*'[^']*'/g;
@@ -16,24 +17,25 @@ function sourceFiles(extension: string): Array<string> {
         .map((file) => readFileSync(join(SOURCE_FOLDER, file), 'utf-8'));
 }
 
-function namesIn(content: string): Array<string> {
-    const text = content.trim();
-    if (!text.includes('{{')) {
-        return [text];
-    }
-
-    return Array.from(text.replace(COMPARED_VALUE, '').matchAll(QUOTED_NAME), (match) => match[1]);
+function namesIn(expression: string): Array<string> {
+    return Array.from(expression.replace(COMPARED_VALUE, '').matchAll(QUOTED_NAME), (match) => match[1]);
 }
 
 function namesInTemplates(): Array<string> {
     return sourceFiles('.html').flatMap((template) => [
-        ...Array.from(template.matchAll(ICON_ELEMENT)).flatMap((match) => namesIn(match[1])),
+        ...Array.from(template.matchAll(ICON_ELEMENT)).flatMap(([, name, expression]) =>
+            name ? [name] : namesIn(expression)
+        ),
         ...Array.from(template.matchAll(ICON_ATTRIBUTE), (match) => match[1])
     ]);
 }
 
 describe('the icons in the font request', () => {
     const listed: ReadonlyArray<string> = ICON_NAMES;
+
+    it('shows every icon through app-icon, so no icon name ends up in what a screen reader says', () => {
+        expect(sourceFiles('.html').filter((template) => template.includes(ICON_FONT_CLASS))).toEqual([]);
+    });
 
     it('lists every icon a template shows', () => {
         const missing = namesInTemplates().filter((name) => !listed.includes(name));

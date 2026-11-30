@@ -4,6 +4,8 @@ import qrcode from 'qrcode-generator';
 
 import { RecipeContent, writeRecipeCode } from '@barcodescanner/shared';
 
+import { IconComponent } from '../icon/icon.component';
+
 const QUIET_ZONE = 4;
 
 export function recipeCodeModules(recipe: RecipeContent): Array<Array<boolean>> {
@@ -20,7 +22,7 @@ export function recipeCodeModules(recipe: RecipeContent): Array<Array<boolean>> 
 @Component({
     selector: 'app-recipe-code',
     standalone: true,
-    imports: [TranslatePipe],
+    imports: [TranslatePipe, IconComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './recipe-code.component.html',
     styleUrl: './recipe-code.component.scss'

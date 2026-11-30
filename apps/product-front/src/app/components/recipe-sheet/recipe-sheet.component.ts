@@ -13,6 +13,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { RecipeIngredient } from '@barcodescanner/shared';
 
 import { ShoppingStore } from '../../services/shopping.store';
+import { IconComponent } from '../icon/icon.component';
 import { ItemIconComponent } from '../item-icon/item-icon.component';
 import { SheetComponent } from '../sheet/sheet.component';
 
@@ -24,7 +25,7 @@ export interface RecipeChoice {
 @Component({
     selector: 'app-recipe-sheet',
     standalone: true,
-    imports: [TranslatePipe, ItemIconComponent, SheetComponent],
+    imports: [TranslatePipe, ItemIconComponent, SheetComponent, IconComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './recipe-sheet.component.html',
     styleUrl: './recipe-sheet.component.scss'

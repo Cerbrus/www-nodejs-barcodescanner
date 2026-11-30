@@ -14,8 +14,6 @@ import {
     Sound
 } from '@barcodescanner/shared';
 
-export type LogLevel = 'debug' | 'info' | 'warning' | 'error';
-
 export interface Section {
     id: string;
     name: string;
@@ -90,15 +88,6 @@ export interface Recipe {
     ingredients: Array<RecipeIngredient>;
 }
 
-export interface RecipeOffer {
-    id: number;
-    name: string;
-    createdAt: string;
-    products: number;
-    unknown: Array<number>;
-    nameTaken: boolean;
-}
-
 export interface ScannedRecipeCode {
     code: string;
     save: boolean;
@@ -110,27 +99,6 @@ export interface RecipeInput {
     category: RecipeCategory;
     sourceUrl: string;
     ingredients: Array<RecipeIngredient>;
-}
-
-export interface ScanOutcome {
-    scanId: number;
-    code: string;
-    result: ScanResult;
-    catalogItemId?: number;
-    itemName?: string;
-    note?: string;
-    quantity?: number;
-    title?: string;
-    added?: number;
-    unknown?: Array<number>;
-}
-
-export interface LogLine {
-    id: number;
-    time: string;
-    source: 'app' | 'agent' | 'phone';
-    level: LogLevel;
-    message: string;
 }
 
 export interface Release {
@@ -155,44 +123,9 @@ export interface PushSubscriptionInput {
     origin?: string;
 }
 
-export interface PushResult {
-    sent: number;
-    failed: number;
-}
-
 export interface FeedbackSettings {
     events: Array<EventSound>;
     sounds: Array<Sound>;
-}
-
-export interface AuthState {
-    enabled: boolean;
-    authenticated: boolean;
-    owner: boolean;
-    email?: string;
-}
-
-export interface AgentStatus {
-    agentOnline: boolean;
-    agentSeenAt?: string;
-    scanner?: 'connected' | 'waiting';
-    device?: string;
-    lastHandheldScanAt?: string;
-}
-
-export interface CatalogItemInput {
-    name?: string;
-    sectionId?: string;
-    icon?: string;
-    emoji?: string;
-    stocked?: boolean;
-}
-
-export interface ListEntryChange {
-    catalogItemId?: number;
-    state?: ListState;
-    quantity?: number;
-    note?: string;
 }
 
 export interface RemarkInput {

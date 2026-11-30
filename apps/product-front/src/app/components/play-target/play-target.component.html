@@ -10,14 +10,14 @@
             [attr.title]="'sound.playOn.' + target | translate"
             (click)="choose(target)"
         >
-            <i class="material-symbols-outlined">{{ icons[target] }}</i>
+            <app-icon [name]="icons[target]" />
         </button>
     }
 </div>
 
 @if (volumeOpen()) {
     <div class="volume card" role="dialog" [attr.aria-label]="'sound.volume' | translate">
-        <i class="material-symbols-outlined muted" aria-hidden="true">volume_up</i>
+        <app-icon class="muted" name="volume_up" />
         <input
             #volumeField
             type="range"

@@ -110,6 +110,8 @@ describe('BarcodeSearchComponent', () => {
 
         expect(boxes().map((box) => box.id)).toEqual(['barcode-hit-8718906716230', 'barcode-hit-0000210066210']);
         expect(texts(sheet, '.hit.taken .hit-owner')).toEqual(['barcodeSearch.belongsTo']);
+        expect(sheet.querySelectorAll('.hit.taken label').length).toBe(0);
+        expect(sheet.querySelectorAll('label.hit-row').length).toBe(2);
         expect(sheet.querySelectorAll('.hit.shop-code').length).toBe(1);
     });
 
