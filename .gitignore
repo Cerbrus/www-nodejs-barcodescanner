@@ -41,3 +41,6 @@ apps/product-front/src/assets/changelog.json
 *.pcapng
 __pycache__/
 *.pyc
+
+# Coverage reports
+/coverage/

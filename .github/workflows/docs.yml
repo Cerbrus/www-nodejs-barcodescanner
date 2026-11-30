@@ -1,0 +1,50 @@
+name: Docs
+
+on:
+    push:
+        branches: [master]
+        paths:
+            - 'docs/**'
+            - '**.md'
+            - '.github/workflows/docs.yml'
+    pull_request:
+        paths:
+            - 'docs/**'
+            - '**.md'
+            - '.github/workflows/docs.yml'
+
+permissions:
+    contents: read
+
+concurrency:
+    group: docs-${{ github.event.pull_request.number || github.run_id }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+    docs:
+        name: docs
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 26
+                  cache: yarn
+            - run: yarn install --immutable
+            - name: Check the formatting, Markdown included
+              run: yarn format:check
+            - name: Check the links between the docs
+              uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+              with:
+                  args: --offline --no-progress 'docs/**/*.md' README.md CLAUDE.md '.github/*.md'
+                  fail: true
+                  jobSummary: true
+            - name: Find links to the decisions stub
+              run: |
+                  if git grep -n 'decisions\.md' -- ':!docs/archive/' ':!docs/decisions.md'; then
+                      echo "::error title=Decisions::Link to docs/decisions/README.md or a record in docs/decisions/, not to the old stub of the decisions."
+                      exit 1
+                  fi

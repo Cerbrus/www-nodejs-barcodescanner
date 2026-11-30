@@ -1,0 +1,27 @@
+{
+    "$schema": "https://unpkg.com/knip@6/schema.json",
+    "entry": [
+        "apps/product-api/src/main.ts",
+        "apps/product-api/src/**/*.spec.ts",
+        "apps/product-api/src/data/migrations/*.ts",
+        "apps/product-front/src/**/*.spec.ts",
+        "libs/shared/src/**/*.spec.ts",
+        "e2e/*.ts",
+        "e2e/*.mjs",
+        "tools/*.mjs",
+        "apps/*/eslint.config.mjs",
+        "libs/*/eslint.config.mjs"
+    ],
+    "project": [
+        "apps/product-api/src/**/*.ts",
+        "apps/product-front/src/**/*.ts",
+        "libs/shared/src/**/*.ts",
+        "e2e/**/*.{ts,mjs}",
+        "tools/**/*.mjs"
+    ],
+    "paths": {
+        "@barcodescanner/shared": ["libs/shared/src/index.ts"]
+    },
+    "ignoreExportsUsedInFile": true,
+    "ignoreDependencies": ["@angular/language-service", "@nx/angular"]
+}

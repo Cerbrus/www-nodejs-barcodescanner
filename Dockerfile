@@ -11,6 +11,9 @@ RUN yarn product-api:build && yarn product-front:build
 RUN printf '{"api":{"core":"/api"}}' > dist/apps/product-front/browser/assets/appsettings.json
 RUN node -e "const fs = require('fs'); const folder = 'dist/apps/product-front/browser'; fs.writeFileSync(folder + '/app-files.json', JSON.stringify(fs.readdirSync(folder).filter((file) => /\\.(js|css)$/.test(file) && file !== 'sw.js')))"
 
+WORKDIR /repo/dist/apps/product
+RUN yarn install --immutable && npm rebuild better-sqlite3
+
 
 FROM node:26-slim
 WORKDIR /app
@@ -21,7 +24,7 @@ ENV NODE_ENV=production \
     FRONTEND_PATH=/app/public
 
 COPY --from=build /repo/dist/apps/product/package.json ./
-RUN npm install --omit=dev --no-audit --no-fund && npm cache clean --force
+COPY --from=build /repo/dist/apps/product/node_modules ./node_modules
 
 COPY --from=build /repo/dist/apps/product/main.js ./
 COPY --from=build /repo/dist/apps/product-front/browser ./public

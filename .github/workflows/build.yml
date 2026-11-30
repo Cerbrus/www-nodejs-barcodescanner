@@ -8,6 +8,7 @@ on:
             - '**.md'
             - '.github/dependabot.yml'
             - '.github/workflows/dependabot-helper.yml'
+            - '.github/workflows/docs.yml'
             - '.github/workflows/issue-investigator.yml'
             - '.github/workflows/pull-request-labels.yml'
             - '.github/workflows/registry-cleanup.yml'
@@ -38,7 +39,7 @@ permissions:
     contents: read
 
 concurrency:
-    group: build-${{ github.event.pull_request.number || github.run_id }}
+    group: ${{ github.event_name == 'push' && 'build-master' || format('build-{0}', github.event.pull_request.number || github.run_id) }}
     cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -48,6 +49,7 @@ env:
 jobs:
     plan:
         runs-on: ubuntu-latest
+        timeout-minutes: 5
         permissions:
             contents: read
             packages: read
@@ -106,10 +108,32 @@ jobs:
                       echo "::notice title=Release train::The train checked ${COMMIT::7} and built its images; they are published as they are."
                   fi
 
-    checks:
+    lint:
         needs: plan
         if: needs.plan.outputs.promote != 'true'
         runs-on: ubuntu-latest
+        timeout-minutes: 20
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  ref: ${{ inputs.ref }}
+                  persist-credentials: false
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 26
+                  cache: yarn
+            - run: yarn install --immutable
+            - run: yarn lint:all
+            - name: Look for unused files, exports and packages
+              run: yarn knip --include exports,types,dependencies
+            - name: Look for circular imports in the API and the shared library
+              run: yarn madge --circular --extensions ts --ts-config tsconfig.base.json --exclude 'data/entities/' apps/product-api/src libs/shared/src
+
+    api:
+        needs: plan
+        if: needs.plan.outputs.promote != 'true'
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
         steps:
             - uses: actions/checkout@v7
               with:
@@ -121,26 +145,135 @@ jobs:
                   node-version: 26
                   cache: yarn
             - run: yarn install --immutable
-            - run: yarn lint:all
-            - run: yarn product-api:test
-            - run: yarn product-api:test:integration
-            - run: yarn product-front:test
-            - run: yarn shared:test
+            - run: yarn product-api:test:coverage
+            - run: yarn product-api:test:integration:coverage
+            - run: yarn shared:test:coverage
+            - name: Compare the coverage with the baseline
+              run: node tools/coverage-ratchet.mjs check api-unit api-integration shared
+
+    web:
+        needs: plan
+        if: needs.plan.outputs.promote != 'true'
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  ref: ${{ inputs.ref }}
+                  persist-credentials: false
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 26
+                  cache: yarn
+            - run: yarn install --immutable
+            - run: yarn product-front:test:coverage
+            - name: Compare the coverage with the baseline
+              run: node tools/coverage-ratchet.mjs check web
+
+    e2e:
+        needs: plan
+        if: needs.plan.outputs.promote != 'true'
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  fetch-depth: 0
+                  ref: ${{ inputs.ref }}
+                  persist-credentials: false
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 26
+                  cache: yarn
+            - run: yarn install --immutable
             - name: Run the built app in a browser
-              run: yarn e2e
+              env:
+                  NX_TASKS_RUNNER_DYNAMIC_OUTPUT: 'false'
+              run: |
+                  set -o pipefail
+                  yarn e2e 2>&1 | tee "$RUNNER_TEMP/e2e.log"
+            - name: Fail on a build over its budget
+              run: |
+                  if grep 'exceeded maximum budget' "$RUNNER_TEMP/e2e.log"; then
+                      echo "::error title=Budget::The web app's build exceeded a budget in apps/product-front/project.json."
+                      exit 1
+                  fi
             - name: Show the page of a failed browser test
               if: failure()
               run: cat /tmp/barcodescanner-e2e-results/*/error-context.md | head -200
+            - name: Keep the results of a failed browser test
+              if: failure()
+              uses: actions/upload-artifact@v7
+              with:
+                  name: e2e-results
+                  path: /tmp/barcodescanner-e2e-results
+                  retention-days: 7
+                  if-no-files-found: ignore
+
+    agent:
+        name: agent and scripts
+        needs: plan
+        if: needs.plan.outputs.promote != 'true'
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  ref: ${{ inputs.ref }}
+                  persist-credentials: false
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 26
+                  cache: yarn
+            - run: yarn install --immutable
             - name: Test the hardware agent
-              run: python3 -m unittest discover -s apps/hardware-agent -p "test_*.py"
+              run: |
+                  pipx install coverage==7.13.0
+                  yarn hardware-agent:test:coverage
+            - name: Compare the coverage with the baseline
+              run: node tools/coverage-ratchet.mjs check agent
             - name: Check the shell scripts
               run: shellcheck deployment/*.sh .github/scripts/*.sh
             - name: Test that an approval carries over only an unchanged rebase
               run: bash .github/scripts/release-train.test.sh
 
+    audit:
+        needs: plan
+        if: needs.plan.outputs.promote != 'true'
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  ref: ${{ inputs.ref }}
+                  persist-credentials: false
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 26
+                  cache: yarn
+            - run: yarn install --immutable
+            - name: Build the API, which writes the lockfile of the image
+              run: yarn product-api:build
+            - name: Audit the packages the app image installs
+              working-directory: dist/apps/product
+              run: yarn npm audit --environment production --recursive --severity high
+            - name: List the advisories of every package, build tooling included
+              if: ${{ !cancelled() }}
+              run: |
+                  {
+                      echo "## Advisories in all packages"
+                      echo
+                      echo '```'
+                      yarn npm audit --all --recursive || true
+                      echo '```'
+                  } >> "$GITHUB_STEP_SUMMARY"
+
     workflows:
         name: workflow audit
+        needs: plan
+        if: needs.plan.outputs.promote != 'true'
         runs-on: ubuntu-latest
+        timeout-minutes: 5
         steps:
             - uses: actions/checkout@v7
               with:
@@ -153,11 +286,29 @@ jobs:
             - name: Lint the workflows with actionlint
               run: docker run --rm --volume "$PWD:/repo" --workdir /repo rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -color
 
+    checks:
+        needs: [plan, lint, api, web, e2e, agent, audit, workflows]
+        if: "!cancelled() && needs.plan.outputs.promote != 'true'"
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        steps:
+            - name: Every check passed
+              env:
+                  RESULTS: ${{ join(needs.*.result, ' ') }}
+              run: |
+                  for RESULT in $RESULTS; do
+                      if [ "$RESULT" != success ]; then
+                          echo "::error::Not every check passed: $RESULTS"
+                          exit 1
+                      fi
+                  done
+
     images:
         name: ${{ matrix.name }} image ${{ needs.plan.outputs.version }}
         needs: plan
         if: needs.plan.outputs.promote != 'true'
         runs-on: ubuntu-24.04-arm
+        timeout-minutes: 30
         permissions:
             contents: read
             packages: write
@@ -171,6 +322,8 @@ jobs:
                     - name: agent
                       context: apps/hardware-agent
                       file: apps/hardware-agent/Dockerfile
+        env:
+            IMAGE: ${{ format('{0}-{1}:unchecked-{2}', 'ghcr.io/cerbrus/barcodescanner', matrix.name, needs.plan.outputs.commit) }}
         steps:
             - uses: actions/checkout@v7
               with:
@@ -207,14 +360,35 @@ jobs:
                   file: ${{ matrix.file }}
                   platforms: linux/arm64
                   push: ${{ github.event_name == 'push' || inputs.publish_commit == true }}
+                  load: true
                   provenance: false
                   build-args: |
                       APP_VERSION=${{ needs.plan.outputs.version }}
                       APP_COMMIT=${{ needs.plan.outputs.commit }}
                       APP_BUILT=${{ needs.plan.outputs.built }}
-                  tags: ${{ env.IMAGE_PREFIX }}-${{ matrix.name }}:unchecked-${{ needs.plan.outputs.commit }}
+                  tags: ${{ env.IMAGE }}
                   cache-from: type=gha,scope=${{ matrix.name }}
                   cache-to: type=gha,mode=max,scope=${{ matrix.name }}
+
+            - name: Start the app image and wait for its health
+              if: matrix.name == 'app'
+              run: |
+                  docker run --detach --name smoke --publish 127.0.0.1:3020:3020 \
+                      --env DATABASE_PATH=/tmp/app.db --env GOOGLE_CLIENT_ID= --env CONNECTORS=none "$IMAGE"
+                  for _ in $(seq 60); do
+                      if curl --silent --fail http://127.0.0.1:3020/api/v1/health; then
+                          docker rm --force smoke >/dev/null
+                          exit 0
+                      fi
+                      sleep 1
+                  done
+                  docker logs smoke
+                  echo "::error title=Smoke test::The app image did not answer on /api/v1/health within 60 seconds."
+                  exit 1
+
+            - name: Load evdev in the agent image
+              if: matrix.name == 'agent'
+              run: docker run --rm --entrypoint python3 "$IMAGE" -c 'import evdev'
 
     publish:
         name: publish the images
@@ -225,6 +399,7 @@ jobs:
             (needs.plan.outputs.promote == 'true' ||
             (needs.checks.result == 'success' && needs.images.result == 'success'))
         runs-on: ubuntu-latest
+        timeout-minutes: 5
         permissions:
             contents: read
             packages: write
@@ -248,7 +423,13 @@ jobs:
                       TAGS=()
                   fi
                   if [ "$GITHUB_EVENT_NAME" = push ]; then
-                      TAGS+=("$VERSION" latest)
+                      TAGS+=("$VERSION")
+                      MASTER=$(git ls-remote "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" refs/heads/master | cut -f1)
+                      if [ "$MASTER" = "$COMMIT" ]; then
+                          TAGS+=(latest)
+                      else
+                          echo "::warning title=latest stays::master moved on to ${MASTER::7} while ${COMMIT::7} was built, so latest stays for the build of the newer commit."
+                      fi
                   fi
 
                   for NAME in app agent; do
@@ -267,6 +448,7 @@ jobs:
         needs: [plan, publish]
         if: "!cancelled() && github.event_name == 'push' && needs.publish.result == 'success'"
         runs-on: ubuntu-latest
+        timeout-minutes: 5
         permissions:
             contents: write
             pull-requests: write
