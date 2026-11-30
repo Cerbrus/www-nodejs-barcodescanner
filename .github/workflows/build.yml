@@ -120,14 +120,10 @@ jobs:
                   persist-credentials: false
             - uses: actions/setup-node@v7
               with:
-                  node-version: 26
+                  node-version-file: .nvmrc
                   cache: yarn
             - run: yarn install --immutable
-            - run: yarn lint:all
-            - name: Look for unused files, exports and packages
-              run: yarn knip --include exports,types,dependencies
-            - name: Look for circular imports in the API and the shared library
-              run: yarn madge --circular --extensions ts --ts-config tsconfig.base.json --exclude 'data/entities/' apps/product-api/src libs/shared/src
+            - run: yarn check:lint
 
     api:
         needs: plan
@@ -142,14 +138,10 @@ jobs:
                   persist-credentials: false
             - uses: actions/setup-node@v7
               with:
-                  node-version: 26
+                  node-version-file: .nvmrc
                   cache: yarn
             - run: yarn install --immutable
-            - run: yarn product-api:test:coverage
-            - run: yarn product-api:test:integration:coverage
-            - run: yarn shared:test:coverage
-            - name: Compare the coverage with the baseline
-              run: node tools/coverage-ratchet.mjs check api-unit api-integration shared
+            - run: yarn check:api
 
     web:
         needs: plan
@@ -163,12 +155,10 @@ jobs:
                   persist-credentials: false
             - uses: actions/setup-node@v7
               with:
-                  node-version: 26
+                  node-version-file: .nvmrc
                   cache: yarn
             - run: yarn install --immutable
-            - run: yarn product-front:test:coverage
-            - name: Compare the coverage with the baseline
-              run: node tools/coverage-ratchet.mjs check web
+            - run: yarn check:web
 
     e2e:
         needs: plan
@@ -183,7 +173,7 @@ jobs:
                   persist-credentials: false
             - uses: actions/setup-node@v7
               with:
-                  node-version: 26
+                  node-version-file: .nvmrc
                   cache: yarn
             - run: yarn install --immutable
             - name: Run the built app in a browser
@@ -191,7 +181,7 @@ jobs:
                   NX_TASKS_RUNNER_DYNAMIC_OUTPUT: 'false'
               run: |
                   set -o pipefail
-                  yarn e2e 2>&1 | tee "$RUNNER_TEMP/e2e.log"
+                  yarn check:e2e 2>&1 | tee "$RUNNER_TEMP/e2e.log"
             - name: Fail on a build over its budget
               run: |
                   if grep 'exceeded maximum budget' "$RUNNER_TEMP/e2e.log"; then
@@ -223,19 +213,13 @@ jobs:
                   persist-credentials: false
             - uses: actions/setup-node@v7
               with:
-                  node-version: 26
+                  node-version-file: .nvmrc
                   cache: yarn
             - run: yarn install --immutable
             - name: Test the hardware agent
-              run: |
-                  pipx install coverage==7.13.0
-                  yarn hardware-agent:test:coverage
-            - name: Compare the coverage with the baseline
-              run: node tools/coverage-ratchet.mjs check agent
-            - name: Check the shell scripts
-              run: shellcheck deployment/*.sh .github/scripts/*.sh
-            - name: Test that an approval carries over only an unchanged rebase
-              run: bash .github/scripts/release-train.test.sh
+              run: yarn check:agent
+            - name: Check and test the shell scripts
+              run: yarn check:scripts
 
     audit:
         needs: plan
@@ -249,14 +233,11 @@ jobs:
                   persist-credentials: false
             - uses: actions/setup-node@v7
               with:
-                  node-version: 26
+                  node-version-file: .nvmrc
                   cache: yarn
             - run: yarn install --immutable
-            - name: Build the API, which writes the lockfile of the image
-              run: yarn product-api:build
             - name: Audit the packages the app image installs
-              working-directory: dist/apps/product
-              run: yarn npm audit --environment production --recursive --severity high
+              run: yarn check:audit
             - name: List the advisories of every package, build tooling included
               if: ${{ !cancelled() }}
               run: |
@@ -273,18 +254,21 @@ jobs:
         needs: plan
         if: needs.plan.outputs.promote != 'true'
         runs-on: ubuntu-latest
-        timeout-minutes: 5
+        timeout-minutes: 10
         steps:
             - uses: actions/checkout@v7
               with:
                   ref: ${{ inputs.ref }}
                   persist-credentials: false
-            - name: Audit the workflows with zizmor
+            - uses: actions/setup-node@v7
+              with:
+                  node-version-file: .nvmrc
+                  cache: yarn
+            - run: yarn install --immutable
+            - name: Audit the workflows with zizmor and lint them with actionlint
               env:
                   GH_TOKEN: ${{ github.token }}
-              run: pipx run zizmor==1.33.1 --format=github .github/workflows
-            - name: Lint the workflows with actionlint
-              run: docker run --rm --volume "$PWD:/repo" --workdir /repo rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -color
+              run: yarn check:workflows
 
     checks:
         needs: [plan, lint, api, web, e2e, agent, audit, workflows]
@@ -334,7 +318,7 @@ jobs:
             - uses: actions/setup-node@v7
               if: matrix.name == 'app'
               with:
-                  node-version: 26
+                  node-version-file: .nvmrc
                   package-manager-cache: false
 
             - name: Write the changelog into the web app

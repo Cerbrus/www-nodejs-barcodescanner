@@ -25,14 +25,7 @@ The build workflow ran lint, tests and both arm64 image builds, without publishi
 
 ## Install and checks
 
-Install with `yarn install --immutable`; if the lock file is out of date, `yarn install`. Then run what the build runs:
-
-- `yarn lint:all`
-- `yarn product-api:test`
-- `yarn product-api:test:integration`
-- `yarn hardware-agent:test`
-- `yarn product-api:build`
-- `yarn product-front:build`
+Install with `yarn install --immutable`; if the lock file is out of date, `yarn install`. Then run what the build runs: `yarn check:all`. Its parts run on their own as `yarn check:lint`, `check:api`, `check:web`, `check:e2e`, `check:agent`, `check:scripts`, `check:audit` and `check:workflows`.
 
 ## Off limits
 

@@ -23,11 +23,6 @@
                 ]
             }
         ],
-        "@angular-devkit/build-angular:browser": {
-            "cache": true,
-            "dependsOn": ["^build"],
-            "inputs": ["production", "^production"]
-        },
         "@angular/build:application": {
             "cache": true,
             "dependsOn": ["^build"],
@@ -121,8 +116,6 @@
             "plugin": "@nx/webpack/plugin",
             "options": {
                 "buildTargetName": "build",
-                "previewTargetName": "preview",
-                "serveStaticTargetName": "serve-static",
                 "serveTargetName": "serve"
             },
             "include": ["apps/product-api/**/*"]

@@ -23,6 +23,28 @@
                     "buildTarget": "product-api:build:production"
                 }
             }
+        },
+        "test": {
+            "executor": "nx:run-commands",
+            "cache": true,
+            "inputs": ["default", "^default", "{workspaceRoot}/tsconfig.base.json"],
+            "options": {
+                "command": "yarn product-api:test"
+            }
+        },
+        "test-integration": {
+            "executor": "nx:run-commands",
+            "cache": true,
+            "inputs": [
+                "default",
+                "^default",
+                "{workspaceRoot}/tsconfig.base.json",
+                "{workspaceRoot}/data/seed-items.json",
+                "{workspaceRoot}/data/icons/**/*"
+            ],
+            "options": {
+                "command": "yarn product-api:test:integration"
+            }
         }
     }
 }

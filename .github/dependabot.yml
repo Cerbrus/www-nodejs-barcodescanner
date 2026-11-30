@@ -14,8 +14,6 @@ updates:
             versions: ['>=22.3.0']
           - dependency-name: '@angular/cli'
             versions: ['>=22.3.0']
-          - dependency-name: '@angular-devkit/build-angular'
-            versions: ['>=22.3.0']
       groups:
           angular:
               patterns:
@@ -25,16 +23,7 @@ updates:
           nestjs:
               patterns: ['@nestjs/*']
           linting:
-              patterns:
-                  [
-                      'eslint',
-                      'eslint-*',
-                      '@eslint/*',
-                      'typescript-eslint',
-                      '@typescript-eslint/*',
-                      'jsonc-eslint-parser',
-                      'prettier'
-                  ]
+              patterns: ['eslint', 'eslint-*', '@eslint/*', 'typescript-eslint', '@typescript-eslint/*', 'prettier']
           minor-and-patch:
               update-types: [minor, patch]
 

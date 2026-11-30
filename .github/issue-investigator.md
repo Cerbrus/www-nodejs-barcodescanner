@@ -26,11 +26,11 @@ The workflow only starts when the repository's owner sets the label. He may set 
     - **not a bug**: the issue reports a bug and you showed that the report does not hold (see "Verifying a bug"). No branch and no pull request.
 7. **Implement**: make the change on a branch named `issue/<number>-<two-or-three-words>`.
     - Follow `CLAUDE.md`: its layers, its code style, "a table has one owning service", migrations for schema changes, every visible text in both language files.
-    - Every change comes with its tests: next to the file as `*.spec.ts` for the web app, in `apps/product-api/src/core/rules/*.spec.ts` or `apps/product-api/src/test/` for the API. Update tests that describe the old behaviour; do not delete a test to get rid of a failure.
+    - Every change comes with its tests: next to the file as `*.spec.ts` for the web app, in `apps/product-api/src/core/rules/*.spec.ts` or `apps/product-api/src/test/` for the API. The test commands find spec files by name: an API unit test is a `*.spec.ts` under `apps/product-api/src/` outside `src/test/`, an API integration test is `apps/product-api/src/test/*.integration.spec.ts`, and a shared library test is a `*.spec.ts` under `libs/shared/src/`. Update tests that describe the old behaviour; do not delete a test to get rid of a failure.
     - Update `docs/use-cases.md`, `docs/architecture.md` and `README.md` where they describe what you changed, and `docs/decisions.md` when a decision changed. Mark it in `docs/plan.md` only if the plan lists it.
-    - Run and note each result: `yarn lint:all`, `yarn product-api:test`, `yarn product-api:test:integration`, `yarn product-front:test`, `yarn product-api:build`, `yarn product-front:build`, `yarn e2e`. All must pass before you open the pull request. If one fails and you cannot repair it, the verdict becomes **needs answers** and you say what failed.
+    - Run `yarn check:all` and note the result. It runs what the build checks run: lint, type checks and formatting, every test with its coverage, both builds and the browser tests, the hardware agent, the shell scripts, and the package and workflow audits. Its parts run on their own as `yarn check:lint`, `check:api`, `check:web`, `check:e2e`, `check:agent`, `check:scripts`, `check:audit` and `check:workflows`. It must pass before you open the pull request. If it fails and you cannot repair it, the verdict becomes **needs answers** and you say what failed.
     - Commit with a message that says what changes for the user. Push the branch. Open the pull request ready for review, not as a draft: `gh pr create --base master`. Its title starts with the issue in square brackets and then says what changes for the user: `[Issue #<number>] Pull down to refresh`. The owner is the code owner and is asked to review it by itself. Its body has a fixed form, see "The body of the pull request".
-    - Before you commit, run `yarn prettier --write` on every file you made or changed under `apps/`, `e2e/` and `tools/`, and then `yarn lint:all` once more: it also checks the formatting, and one unformatted file fails the whole build.
+    - Before you commit, run `yarn prettier --write` on every file you made or changed, Markdown included, and then `yarn lint:all` once more: it also checks the formatting, and one unformatted file fails the whole build.
     - After you finish, the workflow waits for the build checks of your pull request. When they fail it calls you once more to repair them, see "When the checks fail".
 8. Post exactly one comment on the issue (see "The comment").
 9. Stop. You set no labels and assign nobody: the workflow reads the verdict and the estimate from your comment and does both (see "The verdict").
@@ -162,7 +162,7 @@ One short paragraph.
 - No decision changed.
 
 ## Ran
-- All passing: `yarn lint:all`, `yarn product-api:test`, `yarn product-api:test:integration`, `yarn product-front:test`, `yarn product-api:build`, `yarn product-front:build`, `yarn e2e`.
+- All passing: `yarn check:all`.
 - Not checked on a real phone.
 
 Closes #<number>

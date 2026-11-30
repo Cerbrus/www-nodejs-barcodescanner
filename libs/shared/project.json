@@ -4,5 +4,23 @@
     "sourceRoot": "libs/shared/src",
     "projectType": "library",
     "tags": [],
-    "targets": {}
+    "targets": {
+        "test": {
+            "executor": "nx:run-commands",
+            "cache": true,
+            "inputs": ["default", "{workspaceRoot}/tsconfig.base.json"],
+            "options": {
+                "command": "yarn shared:test"
+            }
+        },
+        "typecheck": {
+            "executor": "nx:run-commands",
+            "cache": true,
+            "inputs": ["default", "{workspaceRoot}/tsconfig.base.json"],
+            "options": {
+                "commands": ["tsc -p libs/shared/tsconfig.lib.json", "tsc -p libs/shared/tsconfig.spec.json"],
+                "parallel": false
+            }
+        }
+    }
 }

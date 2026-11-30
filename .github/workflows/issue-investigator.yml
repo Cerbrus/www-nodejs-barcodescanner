@@ -55,7 +55,7 @@ jobs:
                   fetch-depth: 0
             - uses: actions/setup-node@v7
               with:
-                  node-version: 26
+                  node-version-file: .nvmrc
                   cache: yarn
             - run: yarn install --immutable
             - name: Take the scripts out of the checkout
@@ -202,7 +202,7 @@ jobs:
                   fetch-depth: 0
             - uses: actions/setup-node@v7
               with:
-                  node-version: 26
+                  node-version-file: .nvmrc
                   cache: yarn
             - run: yarn install --immutable
             - uses: actions/download-artifact@v8

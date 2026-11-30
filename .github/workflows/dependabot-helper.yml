@@ -20,7 +20,23 @@ concurrency:
     cancel-in-progress: false
 
 jobs:
+    node:
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        outputs:
+            version: ${{ steps.nvmrc.outputs.version }}
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+                  sparse-checkout: .nvmrc
+                  sparse-checkout-cone-mode: false
+            - name: Read the Node version
+              id: nvmrc
+              run: echo "version=$(cat .nvmrc)" >> "$GITHUB_OUTPUT"
+
     review:
+        needs: node
         uses: Cerbrus/workflows/.github/workflows/dependabot-helper.yml@v1
         permissions:
             contents: write
@@ -33,6 +49,6 @@ jobs:
         with:
             minimum_age_hours: ${{ inputs.minimum_age_hours || '24' }}
             pull_request: ${{ inputs.pull_request }}
-            node_version: '26'
+            node_version: ${{ needs.node.outputs.version }}
         secrets:
             CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}

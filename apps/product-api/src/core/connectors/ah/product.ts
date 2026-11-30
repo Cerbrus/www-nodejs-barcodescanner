@@ -1,4 +1,4 @@
-import { AHImage } from '.';
+import { AHImage } from './image';
 
 export interface AHProduct {
     webshopId: number;
