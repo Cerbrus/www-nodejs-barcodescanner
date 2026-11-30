@@ -88,6 +88,7 @@
             "options": {
                 "buildTarget": "product-front:build:development",
                 "tsConfig": "apps/product-front/tsconfig.spec.json",
+                "isolate": true,
                 "watch": false
             }
         },
