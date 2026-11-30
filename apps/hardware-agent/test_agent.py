@@ -1,4 +1,6 @@
+import io
 import json
+import logging
 import os
 import shutil
 import socket
@@ -8,6 +10,7 @@ import threading
 import time
 import types
 import unittest
+import urllib.error
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 KEYS = {f'KEY_{digit}': 100 + digit for digit in range(10)}
@@ -58,28 +61,46 @@ def keys(text):
 
 
 class FakeDevice:
+    name = 'Fake scanner'
+
     def __init__(self):
         self.reader, self.writer = socket.socketpair()
         self.fd = self.reader.fileno()
         self.batches = []
+        self.closed = False
+
+    def grab(self):
+        pass
 
     def feed(self, events):
         self.batches.append(events)
         self.writer.send(b'x')
 
+    def fail(self, error):
+        self.feed(error)
+
     def read(self):
         self.reader.recv(1)
-        return self.batches.pop(0)
+        batch = self.batches.pop(0)
+        if isinstance(batch, Exception):
+            raise batch
+        return batch
 
     def close(self):
+        self.closed = True
         self.reader.close()
         self.writer.close()
+
+
+def refuse(*args):
+    raise urllib.error.URLError('connection refused')
 
 
 class FakeApi:
     def __init__(self):
         self.requests = []
         self.answers = {}
+        self.streams = {}
         api = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -87,10 +108,13 @@ class FakeApi:
                 length = int(self.headers.get('Content-Length') or 0)
                 body = json.loads(self.rfile.read(length)) if length else None
                 api.requests.append((self.command, self.path, self.headers.get('X-Agent-Token'), body))
-                status, answer = api.answers.get(self.path, (404, {'message': 'not found'}))
-                payload = json.dumps(answer).encode()
+                if self.path in api.streams:
+                    status, kind, payload = 200, 'text/event-stream', api.streams[self.path].encode()
+                else:
+                    status, answer = api.answers.get(self.path, (404, {'message': 'not found'}))
+                    kind, payload = 'application/json', json.dumps(answer).encode()
                 self.send_response(status)
-                self.send_header('Content-Type', 'application/json')
+                self.send_header('Content-Type', kind)
                 self.send_header('Content-Length', str(len(payload)))
                 self.end_headers()
                 self.wfile.write(payload)
@@ -102,7 +126,7 @@ class FakeApi:
 
         self.server = HTTPServer(('127.0.0.1', 0), Handler)
         self.base = f'http://127.0.0.1:{self.server.server_port}/api/v1'
-        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        threading.Thread(target=self.server.serve_forever, kwargs={'poll_interval': 0.05}, daemon=True).start()
 
     def close(self):
         self.server.shutdown()
@@ -115,6 +139,22 @@ class RecordingFeedback:
 
     def signal(self, name):
         self.signals.append(name)
+
+
+class RecordingStatus:
+    def __init__(self):
+        self.reports = []
+
+    def report(self, scanner, device=None):
+        self.reports.append((scanner, device))
+
+
+class RecordingSender:
+    def __init__(self):
+        self.received = []
+
+    def receive(self, text, readable):
+        self.received.append((text, readable))
 
 
 class ReadScans(unittest.TestCase):
@@ -153,6 +193,12 @@ class ReadScans(unittest.TestCase):
         started = time.monotonic()
         self.assertEqual(next(self.scans), ('12345670', True))
         self.assertGreaterEqual(time.monotonic() - started, agent.IDLE_SECONDS * 0.8)
+
+    def test_the_scan_after_one_without_end_key_starts_empty(self):
+        self.device.feed(keys('12345670'))
+        self.assertEqual(next(self.scans), ('12345670', True))
+        self.device.feed(keys('87654321\n'))
+        self.assertEqual(next(self.scans), ('87654321', True))
 
     def test_key_releases_lock_keys_and_other_event_types_are_ignored(self):
         self.device.feed([Event(KEYS['KEY_NUMLOCK']), Event(KEYS['KEY_1']), Event(KEYS['KEY_1'], KEY_UP),
@@ -398,22 +444,165 @@ class FeedbackSettings(unittest.TestCase):
         self.assertEqual(feedback.signals.qsize(), agent.FEEDBACK_QUEUE_SIZE)
 
 
+class EventStream(unittest.TestCase):
+    def setUp(self):
+        self.api = FakeApi()
+        self.addCleanup(self.api.close)
+        self.addCleanup(setattr, agent, 'API_BASE', agent.API_BASE)
+        agent.API_BASE = self.api.base
+        self.api.answers['/api/v1/feedback/settings'] = (200, {'events': [
+            {'event': 'started', 'soundId': 'tick', 'steps': [agent.on(0.01)]},
+        ]})
+        self.feedback = agent.Feedback()
+        self.feedback.output = object()
+
+    def queued(self):
+        signals = []
+        while not self.feedback.signals.empty():
+            signals.append(self.feedback.signals.get_nowait())
+        return signals
+
+    def settings_requests(self):
+        return [request for request in self.api.requests if request[1] == '/api/v1/feedback/settings']
+
+    def test_a_sound_asked_for_by_the_app_is_queued_and_new_settings_are_loaded(self):
+        steps = [agent.on(0.02, 1000)]
+        self.api.streams['/api/v1/events'] = (
+            'event: list\ndata: {"id": 1}\n\n'
+            f'event: feedback\ndata: {json.dumps({"name": "test", "steps": steps})}\n\n'
+            'event: feedback_settings\ndata: {}\n\n'
+        )
+
+        self.feedback.listen_once()
+
+        self.assertEqual(self.queued(), [('started', [agent.on(0.01)]), ('test', steps)])
+        self.assertEqual(len(self.settings_requests()), 2)
+
+    def test_the_start_is_announced_on_the_first_connection_only(self):
+        self.api.streams['/api/v1/events'] = 'event: list\ndata: {}\n\n'
+
+        self.feedback.listen_once()
+        self.feedback.listen_once()
+
+        self.assertEqual(self.queued(), [('started', [agent.on(0.01)])])
+
+    def test_an_unexpected_answer_is_logged_and_the_stream_is_tried_again(self):
+        self.api.streams['/api/v1/events'] = 'event: feedback\ndata: [1, 2]\n\n'
+
+        with self.assertLogs(agent.log, 'WARNING') as logged:
+            self.feedback.listen_once()
+
+        self.assertIn('unexpected error', logged.output[0])
+
+    def test_an_unreachable_app_is_tried_again_without_a_log_line(self):
+        self.addCleanup(setattr, agent, 'open_api', agent.open_api)
+        agent.open_api = refuse
+
+        with self.assertNoLogs(agent.log, 'WARNING'):
+            self.feedback.listen_once()
+
+        self.assertEqual(self.queued(), [])
+
+
+class ScannerConnection(unittest.TestCase):
+    def setUp(self):
+        self.addCleanup(setattr, agent, 'InputDevice', agent.InputDevice)
+        self.addCleanup(setattr, agent, 'RETRY_SECONDS', agent.RETRY_SECONDS)
+        agent.RETRY_SECONDS = 0
+        self.status, self.sender = RecordingStatus(), RecordingSender()
+
+    def devices(self, *opened):
+        waiting = list(opened)
+
+        def open_device(path):
+            self.assertEqual(path, agent.DEVICE_PATH)
+            device = waiting.pop(0)
+            if isinstance(device, Exception):
+                raise device
+            return device
+
+        agent.InputDevice = open_device
+
+    def test_a_missing_scanner_is_reported_as_waiting_once(self):
+        self.devices(OSError('No such device'), OSError('No such device'))
+
+        waiting = agent.use_scanner(self.status, self.sender, False)
+        waiting = agent.use_scanner(self.status, self.sender, waiting)
+
+        self.assertTrue(waiting)
+        self.assertEqual(self.status.reports, [('waiting', None)])
+
+    def test_a_scanner_that_appears_is_read_until_it_is_unplugged(self):
+        device = FakeDevice()
+        self.devices(OSError('No such device'), device)
+        device.feed(keys('8710400335481\n'))
+        device.fail(OSError('No such device'))
+
+        waiting = agent.use_scanner(self.status, self.sender, False)
+        waiting = agent.use_scanner(self.status, self.sender, waiting)
+
+        self.assertFalse(waiting)
+        self.assertEqual(self.status.reports, [('waiting', None), ('connected', 'Fake scanner'), ('waiting', None)])
+        self.assertEqual(self.sender.received, [('8710400335481', True)])
+        self.assertTrue(device.closed)
+
+
+class LogDelivery(unittest.TestCase):
+    def setUp(self):
+        self.addCleanup(setattr, agent, 'post_json', agent.post_json)
+        self.addCleanup(setattr, agent, 'RETRY_SECONDS', agent.RETRY_SECONDS)
+        agent.RETRY_SECONDS = 0
+        self.attempts = []
+        self.delivered = threading.Event()
+
+    def send(self, messages, refused):
+        def post(path, line):
+            self.attempts.append((path, line))
+            if refused(line['message']):
+                raise urllib.error.URLError('connection refused')
+            if line['message'] == messages[-1]:
+                self.delivered.set()
+            return io.BytesIO()
+
+        agent.post_json = post
+        handler = agent.ApiLogHandler()
+        for message in messages:
+            handler.emit(logging.LogRecord('hardware-agent', logging.WARNING, __file__, 1, message, None, None))
+        self.assertTrue(self.delivered.wait(5))
+        return [line['message'] for path, line in self.attempts]
+
+    def test_a_line_is_tried_again_until_the_app_takes_it(self):
+        refusals = iter([True, True])
+
+        sent = self.send(['scanner gone'], lambda message: next(refusals, False))
+
+        self.assertEqual(sent, ['scanner gone'] * 3)
+        self.assertEqual(self.attempts[-1], ('/logs', {'level': 'warning', 'message': 'scanner gone'}))
+
+    def test_a_line_the_app_never_takes_is_dropped_and_the_next_one_goes_out(self):
+        sent = self.send(['first', 'second'], lambda message: message == 'first')
+
+        self.assertEqual(sent, ['first'] * agent.LOG_DELIVERY_ATTEMPTS + ['second'])
+
+
 class SendScans(unittest.TestCase):
     def setUp(self):
         self.api = FakeApi()
         self.addCleanup(self.api.close)
         self.addCleanup(setattr, agent, 'API_BASE', agent.API_BASE)
         self.addCleanup(setattr, agent, 'RETRY_SECONDS', agent.RETRY_SECONDS)
+        self.addCleanup(setattr, agent, 'post_json', agent.post_json)
+        self.post_json = agent.post_json
         agent.API_BASE = self.api.base
         agent.RETRY_SECONDS = 3600
         self.feedback = RecordingFeedback()
         self.sender = agent.ScanSender(self.feedback)
 
     def unreachable(self):
-        agent.API_BASE = 'http://127.0.0.1:9/api/v1'
+        agent.post_json = refuse
 
     def reachable(self, result='added'):
-        agent.API_BASE = self.api.base
+        agent.post_json = self.post_json
         self.api.answers['/api/v1/scans'] = (201, {'result': result, 'itemName': 'Melk'})
 
     def posted(self):
@@ -531,7 +720,8 @@ class ScannerStatus(unittest.TestCase):
         self.assertEqual(self.api.requests[0][2], 'secret-for-tests')
 
     def test_an_unreachable_api_does_not_stop_the_agent(self):
-        agent.API_BASE = 'http://127.0.0.1:9/api/v1'
+        self.addCleanup(setattr, agent, 'post_json', agent.post_json)
+        agent.post_json = refuse
         agent.StatusReporter().report('connected', 'HID 0581:011c')
 
 

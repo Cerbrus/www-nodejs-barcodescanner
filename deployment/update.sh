@@ -1,15 +1,19 @@
 #!/usr/bin/env bash
-# Pulls the current compose file and images and restarts what changed.
+# Pulls the compose file and images of the published version and restarts what changed.
 # Run by barcodescanner-update.timer every minute; safe to run by hand.
-# The files it fetches go to memory and are copied to the disk only when they
-# changed. Each run asks the registry for the digest of every image and asks
-# Compose what a restart would change. It stops there, after a look at the
-# firewall rule, when the images on this machine are the registry's, Compose
-# would leave every container running, and the compose file is unchanged.
+# The deployment files come from the git tag of the version the app image carries, so they change
+# only with a published, checked build. They go to memory and are copied to the disk only when they
+# changed and, for a script, when it parses. Each run asks the registry for the digest of every image
+# and asks Compose what a restart would change. It stops there, after a look at the firewall rule,
+# when the images on this machine are the registry's, Compose would leave every container running,
+# and the compose file is unchanged.
 set -euo pipefail
 
-APP_DIR=/opt/barcodescanner
-REPO_RAW=https://raw.githubusercontent.com/Cerbrus/www-nodejs-barcodescanner/master/deployment
+APP_DIR=${APP_DIR:-/opt/barcodescanner}
+RUN_DIR=${RUN_DIR:-/run}
+REPO_RAW=https://raw.githubusercontent.com/Cerbrus/www-nodejs-barcodescanner
+APP_IMAGE=ghcr.io/cerbrus/barcodescanner-app
+VERSION_PATTERN='^[0-9]+\.[0-9]+\.[0-9]+$'
 MANIFEST_TYPES=(
     application/vnd.oci.image.index.v1+json
     application/vnd.docker.distribution.manifest.list.v2+json
@@ -17,35 +21,46 @@ MANIFEST_TYPES=(
     application/vnd.docker.distribution.manifest.v2+json
 )
 
-cd "$APP_DIR"
-
-fetched=$(mktemp -d /run/barcodescanner-update.XXXXXX)
-trap 'rm -rf "$fetched"' EXIT
+image_version() {
+    local image
+    image=$(docker compose config --images 2>/dev/null | grep -m1 "^$APP_IMAGE:" || true)
+    [ -n "$image" ] || return 0
+    docker image inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$image" 2>/dev/null |
+        sed -n 's/^APP_VERSION=//p' | head -1 || true
+}
 
 replace_if_changed() {
-    local file=$1 mode=${2:-}
-    curl -fsSL -o "$fetched/$file" "$REPO_RAW/$file" || return 2
+    local version=$1 file=$2
+    curl -fsSL -o "$fetched/$file" "$REPO_RAW/v$version/deployment/$file" || return 2
     if cmp -s "$fetched/$file" "$file"; then
         return 1
     fi
+    if [[ "$file" == *.sh ]] && ! bash -n "$fetched/$file"; then
+        echo "$file of $version does not parse, keeping the current one" >&2
+        return 2
+    fi
     cp "$fetched/$file" "$file.new" || return 2
-    if [ -n "$mode" ]; then
-        chmod "$mode" "$file.new" || return 2
+    if [[ "$file" == *.sh ]]; then
+        chmod +x "$file.new" || return 2
     fi
     mv "$file.new" "$file" || return 2
 }
 
-compose_changed=0
-fetch_status=0
-replace_if_changed docker-compose.yml || fetch_status=$?
-case $fetch_status in
-    0) compose_changed=1 ;;
-    2) echo "could not fetch compose file, keeping the current one" >&2 ;;
-esac
-
-for script in update.sh firewall.sh backup.sh; do
-    replace_if_changed "$script" +x || true
-done
+fetch_files() {
+    local version=$1 status=0
+    if [[ ! "$version" =~ $VERSION_PATTERN ]]; then
+        echo "the app image carries no published version, keeping the deployment files" >&2
+        return 0
+    fi
+    replace_if_changed "$version" docker-compose.yml || status=$?
+    case $status in
+        0) compose_changed=1 ;;
+        2) echo "could not fetch the compose file of $version, keeping the current one" >&2 ;;
+    esac
+    for script in update.sh firewall.sh backup.sh; do
+        replace_if_changed "$version" "$script" || true
+    done
+}
 
 apply_firewall() {
     if [ -x firewall.sh ]; then
@@ -87,19 +102,38 @@ containers_current() {
     ! grep -qv ' Running *$' <<<"$plan"
 }
 
-if [ "$compose_changed" -eq 0 ] && images_current && containers_current; then
+main() {
+    local version pulled
+    cd "$APP_DIR"
+    fetched=$(mktemp -d "$RUN_DIR/barcodescanner-update.XXXXXX")
+    trap 'rm -rf "$fetched"' EXIT
+    compose_changed=0
+
+    version=$(image_version)
+    fetch_files "$version"
+
+    if [ "$compose_changed" -eq 0 ] && images_current && containers_current; then
+        apply_firewall
+        return 0
+    fi
+
+    exec 9>"$RUN_DIR/lock/docker-update.lock"
+    if ! flock -w 600 9; then
+        echo "another updater on this machine held the Docker lock for ten minutes; trying again next time" >&2
+        return 0
+    fi
+
+    docker compose pull --quiet
+    pulled=$(image_version)
+    if [ "$pulled" != "$version" ]; then
+        fetch_files "$pulled"
+    fi
+    docker compose up -d --remove-orphans
+    docker image prune -f >/dev/null
+
     apply_firewall
-    exit 0
+}
+
+if [ "${BASH_SOURCE[0]}" = "$0" ]; then
+    main "$@"
 fi
-
-exec 9>/run/lock/docker-update.lock
-if ! flock -w 600 9; then
-    echo "another updater on this machine held the Docker lock for ten minutes; trying again next time" >&2
-    exit 0
-fi
-
-docker compose pull --quiet
-docker compose up -d --remove-orphans
-docker image prune -f >/dev/null
-
-apply_firewall

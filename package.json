@@ -36,7 +36,7 @@
         "check:web": "yarn product-front:test:coverage && node tools/coverage-ratchet.mjs check web",
         "check:e2e": "yarn e2e",
         "check:agent": "yarn hardware-agent:test:coverage && node tools/coverage-ratchet.mjs check agent",
-        "check:scripts": "git ls-files \"*.sh\" | xargs shellcheck && bash .github/scripts/release-train.test.sh",
+        "check:scripts": "git ls-files \"*.sh\" | xargs shellcheck && bash .github/scripts/release-train.test.sh && bash node_modules/bats/bin/bats deployment/test .github/scripts/test",
         "check:audit": "yarn product-api:build && cd dist/apps/product && yarn npm audit --environment production --recursive --severity high",
         "check:workflows": "pipx run zizmor==1.33.1 --format=github .github/workflows && docker run --rm --volume \"$PWD:/repo\" --workdir /repo rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -color",
         "check:all": "yarn check:lint && yarn check:api && yarn check:web && yarn check:e2e && yarn check:agent && yarn check:scripts && yarn check:audit && yarn check:workflows"
@@ -95,6 +95,7 @@
         "@types/web-push": "^3.6.4",
         "@vitest/coverage-v8": "^5.1.1",
         "angular-eslint": "^22.8.0",
+        "bats": "^1.13.0",
         "eslint": "^10.15.0",
         "eslint-config-prettier": "^10.1.8",
         "eslint-import-resolver-node": "^0.4.0",

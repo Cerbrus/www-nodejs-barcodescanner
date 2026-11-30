@@ -20,7 +20,12 @@ services:
             - ${BUZZER_PWM_FOLDER:-/dev/null}:/pwmchip
         device_cgroup_rules:
             - 'c 13:* rmw'
-        env_file: .env
         environment:
+            SCANNER_DEVICE: ${SCANNER_DEVICE:-}
+            AGENT_TOKEN: ${AGENT_TOKEN:-}
+            API_BASE: ${API_BASE:-http://app:3020/api/v1}
+            FEEDBACK_OUTPUT: ${FEEDBACK_OUTPUT:-none}
             PWM_CHIP: /pwmchip
+            PWM_CHANNEL: ${PWM_CHANNEL:-0}
+            LOG_LEVEL: ${LOG_LEVEL:-INFO}
         mem_limit: 64m

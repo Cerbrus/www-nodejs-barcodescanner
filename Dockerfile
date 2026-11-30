@@ -1,4 +1,4 @@
-FROM node:26-slim AS build
+FROM node:26-slim@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5 AS build
 WORKDIR /repo
 
 COPY package.json yarn.lock .yarnrc.yml ./
@@ -15,7 +15,7 @@ WORKDIR /repo/dist/apps/product
 RUN yarn install --immutable && npm rebuild better-sqlite3
 
 
-FROM node:26-slim
+FROM node:26-slim@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5
 WORKDIR /app
 
 ENV NODE_ENV=production \

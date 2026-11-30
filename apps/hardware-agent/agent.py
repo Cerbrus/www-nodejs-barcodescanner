@@ -280,26 +280,31 @@ class Feedback:
 
     def listen_for_tests(self):
         while True:
-            try:
-                with open_api('/events', EVENT_STREAM_TIMEOUT_SECONDS) as stream:
-                    self.load_settings()
-                    self.announce_start()
-                    event = ''
-                    for raw in stream:
-                        line = raw.decode(errors='replace').strip()
-                        if line.startswith('event:'):
-                            event = line[len('event:'):].strip()
-                        elif line.startswith('data:') and event == 'feedback':
-                            test = json.loads(line[len('data:'):])
-                            log.info('sound "%s" played on request of the app', test.get('name'))
-                            self.enqueue(test.get('name'), test.get('steps') or [])
-                        elif line.startswith('data:') and event == 'feedback_settings':
-                            self.load_settings()
-                        elif not line:
-                            event = ''
-            except (urllib.error.URLError, OSError, ValueError, KeyError):
-                pass
+            self.listen_once()
             time.sleep(RETRY_SECONDS)
+
+    def listen_once(self):
+        try:
+            with open_api('/events', EVENT_STREAM_TIMEOUT_SECONDS) as stream:
+                self.load_settings()
+                self.announce_start()
+                event = ''
+                for raw in stream:
+                    line = raw.decode(errors='replace').strip()
+                    if line.startswith('event:'):
+                        event = line[len('event:'):].strip()
+                    elif line.startswith('data:') and event == 'feedback':
+                        test = json.loads(line[len('data:'):])
+                        log.info('sound "%s" played on request of the app', test.get('name'))
+                        self.enqueue(test.get('name'), test.get('steps') or [])
+                    elif line.startswith('data:') and event == 'feedback_settings':
+                        self.load_settings()
+                    elif not line:
+                        event = ''
+        except (urllib.error.URLError, OSError, ValueError, KeyError):
+            pass
+        except Exception as error:
+            log.warning('the event stream stopped on an unexpected error: %r', error)
 
     def announce_start(self):
         if not self.started_played:
@@ -430,37 +435,40 @@ class ScanSender:
                 log.info('held scan %s delivered after %d s: %s %s', shorten(code), age, outcome.get('result'), outcome.get('itemName') or '')
 
 
+def use_scanner(status, sender, waiting_logged):
+    try:
+        device = InputDevice(DEVICE_PATH)
+        device.grab()
+    except OSError as error:
+        if not waiting_logged:
+            log.warning('scanner not available at %s (%s), waiting', DEVICE_PATH, error)
+            status.report('waiting')
+        time.sleep(RETRY_SECONDS)
+        return True
+
+    log.info('scanner connected: %s (%s)', device.name, DEVICE_PATH)
+    status.report('connected', device.name)
+    try:
+        for text, readable in read_scans(device):
+            sender.receive(text, readable)
+    except OSError as error:
+        log.warning('scanner disconnected (%s)', error)
+        status.report('waiting')
+    finally:
+        try:
+            device.close()
+        except OSError:
+            pass
+    return False
+
+
 def run():
     feedback = Feedback()
     status = StatusReporter()
     sender = ScanSender(feedback)
     waiting_logged = False
     while True:
-        try:
-            device = InputDevice(DEVICE_PATH)
-            device.grab()
-        except OSError as error:
-            if not waiting_logged:
-                log.warning('scanner not available at %s (%s), waiting', DEVICE_PATH, error)
-                status.report('waiting')
-                waiting_logged = True
-            time.sleep(RETRY_SECONDS)
-            continue
-
-        waiting_logged = False
-        log.info('scanner connected: %s (%s)', device.name, DEVICE_PATH)
-        status.report('connected', device.name)
-        try:
-            for text, readable in read_scans(device):
-                sender.receive(text, readable)
-        except OSError as error:
-            log.warning('scanner disconnected (%s)', error)
-            status.report('waiting')
-        finally:
-            try:
-                device.close()
-            except OSError:
-                pass
+        waiting_logged = use_scanner(status, sender, waiting_logged)
 
 
 if __name__ == '__main__':

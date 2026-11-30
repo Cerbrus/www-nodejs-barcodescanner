@@ -34,28 +34,24 @@ kept_tags_of() {
     { grep -E "$VERSION_TAG" <<< "$all_tags" || true; } | sort -V | tail -n "$KEEP_VERSIONS"
 }
 
-clean_package() {
-    local package=$1 repository token now id digest stamp tags tag child children all_tags wanted list
+versions_to_remove() {
+    local repository=$1 token=$2 now=$3 id digest stamp tags tag child children all_tags wanted
     local -A id_of=() tags_of=() stamp_of=() kept=()
     local -a queue=() order=() own_tags=()
-    repository="${OWNER,,}/$package"
-    token=$(pull_token "$repository")
-    now=$(date +%s)
-    list=$(versions_of "$package")
 
     while read -r id digest stamp tags; do
+        [ -n "$digest" ] || continue
         id_of[$digest]=$id
         tags_of[$digest]=$tags
         stamp_of[$digest]=$stamp
         order+=("$digest")
-    done <<< "$list"
+    done
 
     all_tags=$(printf '%s\n' "${tags_of[@]}" | tr ',' '\n' | sed '/^$/d')
-    wanted=$(kept_tags_of "$all_tags")
     if ! grep -qx latest <<< "$all_tags"; then
-        echo "$package: no version is tagged latest, nothing is removed" >&2
         return 1
     fi
+    wanted=$(kept_tags_of "$all_tags")
 
     for digest in "${order[@]}"; do
         if [ $((now - stamp_of[$digest])) -lt $((MIN_AGE_HOURS * 3600)) ]; then
@@ -85,30 +81,52 @@ clean_package() {
         done
     done
 
-    local removed=0
     for digest in "${order[@]}"; do
-        if [ -n "${kept[$digest]:-}" ]; then
-            continue
-        fi
-        removed=$((removed + 1))
-        echo "$package: remove ${digest:7:12} ${tags_of[$digest]:-untagged}"
-        if [ "$DRY_RUN" = false ]; then
-            gh api -X DELETE "users/$OWNER/packages/container/$package/versions/${id_of[$digest]}" >/dev/null \
-                || FAILED=$((FAILED + 1))
+        if [ -z "${kept[$digest]:-}" ]; then
+            echo "${id_of[$digest]} $digest ${tags_of[$digest]}"
         fi
     done
+}
+
+clean_package() {
+    local package=$1 repository token list removals total id digest tags removed=0
+    repository="${OWNER,,}/$package"
+    token=$(pull_token "$repository")
+    list=$(versions_of "$package")
+    total=$(grep -c . <<< "$list" || true)
+
+    if ! removals=$(versions_to_remove "$repository" "$token" "$(date +%s)" <<< "$list"); then
+        echo "$package: no version is tagged latest, nothing is removed" >&2
+        return 1
+    fi
+
+    while read -r id digest tags; do
+        [ -n "$digest" ] || continue
+        removed=$((removed + 1))
+        echo "$package: remove ${digest:7:12} ${tags:-untagged}"
+        if [ "$DRY_RUN" = false ]; then
+            gh api -X DELETE "users/$OWNER/packages/container/$package/versions/$id" >/dev/null \
+                || FAILED=$((FAILED + 1))
+        fi
+    done <<< "$removals"
     local outcome='would be removed'
     if [ "$DRY_RUN" = false ]; then
         outcome=removed
     fi
-    echo "$package: ${#order[@]} versions, ${#kept[@]} kept, $removed $outcome"
+    echo "$package: $total versions, $((total - removed)) kept, $removed $outcome"
 }
 
-for package in $PACKAGES; do
-    clean_package "$package"
-done
+main() {
+    for package in $PACKAGES; do
+        clean_package "$package"
+    done
 
-if [ "$FAILED" -gt 0 ]; then
-    echo "$FAILED versions could not be removed" >&2
-    exit 1
+    if [ "$FAILED" -gt 0 ]; then
+        echo "$FAILED versions could not be removed" >&2
+        exit 1
+    fi
+}
+
+if [ "${BASH_SOURCE[0]}" = "$0" ]; then
+    main "$@"
 fi

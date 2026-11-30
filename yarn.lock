@@ -6566,6 +6566,7 @@ __metadata:
     "@zxing/library": "npm:~0.23.0"
     abcjs: "npm:6.7.2"
     angular-eslint: "npm:^22.8.0"
+    bats: "npm:^1.13.0"
     better-sqlite3: "npm:^12.11.1"
     class-transformer: "npm:~0.5.1"
     class-validator: "npm:~0.15.1"
@@ -6626,6 +6627,15 @@ __metadata:
   bin:
     baseline-browser-mapping: dist/cli.cjs
   checksum: 10c0/48322036bee156d700d1511045abcce3be6cd596d4fadd2e383960ba4206ef4f5eb8c1485481443f931e9b972ab5d9a6f91ec19e7e7778c197fcda88bcf27349
+  languageName: node
+  linkType: hard
+
+"bats@npm:^1.13.0":
+  version: 1.13.0
+  resolution: "bats@npm:1.13.0"
+  bin:
+    bats: bin/bats
+  checksum: 10c0/7f697d6305d80d328d620bd58c658f7830fbed57e28a43f18771d89fb6f941a131b440ab18d951fd15fdd23f3c687687d607d7fc03ac4c99f4725e64d2432832
   languageName: node
   linkType: hard
 

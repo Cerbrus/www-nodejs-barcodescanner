@@ -5,7 +5,7 @@
 set -euo pipefail
 
 APP_DIR=/opt/barcodescanner
-REPO_RAW=https://raw.githubusercontent.com/Cerbrus/www-nodejs-barcodescanner/master/deployment
+REPO=Cerbrus/www-nodejs-barcodescanner
 DATA_OWNER=1000:1000
 CMDLINE=/boot/firmware/cmdline.txt
 
@@ -48,6 +48,15 @@ if [ -f "$CMDLINE" ] && ! grep -q "cgroup_enable=memory" "$CMDLINE"; then
 else
     echo "    already enabled"
 fi
+
+echo "==> Latest release"
+RELEASE=$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" | sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p')
+if [ -z "$RELEASE" ]; then
+    echo "Could not find the latest release of $REPO." >&2
+    exit 1
+fi
+REPO_RAW=https://raw.githubusercontent.com/$REPO/$RELEASE/deployment
+echo "    $RELEASE"
 
 echo "==> $APP_DIR"
 mkdir -p "$APP_DIR/data"

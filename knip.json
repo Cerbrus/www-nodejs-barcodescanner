@@ -23,5 +23,5 @@
         "@barcodescanner/shared": ["libs/shared/src/index.ts"]
     },
     "ignoreExportsUsedInFile": true,
-    "ignoreDependencies": ["@angular/cli", "@angular/language-service", "@nx/devkit"]
+    "ignoreDependencies": ["@angular/cli", "@angular/language-service", "@nx/devkit", "bats"]
 }

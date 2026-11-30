@@ -3,7 +3,7 @@
 # Run by barcodescanner-backup.timer; safe to run by hand. Does nothing while BACKUP_REPO is empty.
 set -euo pipefail
 
-APP_DIR=/opt/barcodescanner
+APP_DIR=${APP_DIR:-/opt/barcodescanner}
 BACKUP_DIR=$APP_DIR/backup
 KEY=$APP_DIR/backup_key
 DATABASE=$APP_DIR/data/app.db
