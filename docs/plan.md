@@ -14,14 +14,14 @@ This page holds open work only ([0169](decisions/0169-plan-holds-only-open-work.
 ## What comes next
 
 1. **Audit** (owner, 2026-11-29): the whole repository audited for packages, architecture, tests, security, docs, CI, size, accessibility and reuse of web app markup. 96 verified findings in [archive/audit-2026-11-29.md](archive/audit-2026-11-29.md), walked with the owner one at a time on 2026-11-30, all accepted, several of them changed. Built on 2026-11-30 on the branch `audit/integration`, in lanes that were combined into one line of commits; every check passes locally, `yarn e2e` included. Not released yet. The decisions it changed are [0146](decisions/0146-approval-carries-only-an-unchanged-rebase.md) to [0169](decisions/0169-plan-holds-only-open-work.md). Open after it:
-    - **The owner to confirm**, choices made while building:
+    - **Confirmed by the owner on 2026-11-30**, choices made while building:
         - A product name loses its outer spaces and every run of spaces inside it becomes one, and the name key is built on that, so "Melk halfvol" and "Melk halfvol" are one product ([0161](decisions/0161-product-names-are-unique-by-their-key.md)).
         - The emoji field takes 16 characters in the web app, the API's limit, where it took 8 ([0162](decisions/0162-exchanged-shapes-live-in-the-shared-library.md)).
         - A resend of a recipe code by the handheld agent also counts as the same delivery when a scan of that code was saved within the hour after its `scannedAt`, because a first send that timed out carried no `scannedAt`.
         - Logout ends the account's sessions on every device, and a session ends at most a year after its login ([0156](decisions/0156-logout-ends-every-session-of-the-account.md)).
         - Gemini is not asked again for a barcode within 5 minutes, kept in memory.
         - Without login settings the health check answers 503 too, so the container shows as unhealthy instead of restarting ([0155](decisions/0155-login-never-fails-open.md)).
-        - The phone camera keeps its filter of 8 to 14 digits; the API takes 6 to 14.
+        - The phone camera keeps its filter of 8 to 14 digits (`CAMERA_BARCODE_PATTERN` in the shared library); the API takes 6 to 14.
         - knip leaves `@angular/cli` and `@nx/devkit` out of its unused-package check: nothing imports them, but the Angular and Nx tooling needs them.
     - **Not done**:
         - The hardware agent as an ordinary user instead of root: it needs the group ids of `input` and of the PWM files on the Pi, and a try there ([0154](decisions/0154-the-agent-gets-only-its-own-settings.md)).

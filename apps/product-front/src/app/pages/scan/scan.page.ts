@@ -15,7 +15,13 @@ import { IScannerControls } from '@zxing/browser';
 import { BarcodeFormat, DecodeHintType } from '@zxing/library';
 import { catchError, of, switchMap, tap } from 'rxjs';
 
-import { RecipeContent, ScanOutcome, isRecipeCode, readRecipeCode } from '@barcodescanner/shared';
+import {
+    CAMERA_BARCODE_PATTERN,
+    RecipeContent,
+    ScanOutcome,
+    isRecipeCode,
+    readRecipeCode
+} from '@barcodescanner/shared';
 
 import { IconComponent } from '../../components/icon/icon.component';
 import { NamingOutcome, NamingPromptComponent } from '../../components/naming-prompt/naming-prompt.component';
@@ -30,7 +36,6 @@ import { TurningReader } from './turning-reader';
 
 const SAME_CODE_PAUSE_MILLISECONDS = 3000;
 const SCAN_INTERVAL_MILLISECONDS = 150;
-const CODE_PATTERN = /^\d{8,14}$/;
 const ATTENTION_RESULTS: Array<ScanOutcome['result']> = ['needs_name', 'not_on_list'];
 const FORMATS = [BarcodeFormat.EAN_13, BarcodeFormat.EAN_8, BarcodeFormat.UPC_A, BarcodeFormat.QR_CODE];
 
@@ -93,7 +98,7 @@ export class ScanPage {
 
     protected submitManual(): void {
         const code = this.manualCode().trim();
-        if (CODE_PATTERN.test(code)) {
+        if (CAMERA_BARCODE_PATTERN.test(code)) {
             this.manualCode.set('');
             this.register(code);
         }
@@ -173,7 +178,7 @@ export class ScanPage {
         const now = Date.now();
         const repeated = code === this.lastCode && now - this.lastCodeAt < SAME_CODE_PAUSE_MILLISECONDS;
         const recipe = isRecipeCode(code);
-        if (repeated || this.namingCode() || this.scanned() || !(recipe || CODE_PATTERN.test(code))) {
+        if (repeated || this.namingCode() || this.scanned() || !(recipe || CAMERA_BARCODE_PATTERN.test(code))) {
             return;
         }
 
