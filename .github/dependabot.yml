@@ -15,6 +15,9 @@ updates:
           - dependency-name: '@angular/cli'
             versions: ['>=22.3.0']
       groups:
+          security:
+              applies-to: security-updates
+              patterns: ['*']
           angular:
               patterns:
                   ['@angular/*', '@angular-devkit/*', '@schematics/angular', 'angular-eslint', '@angular-eslint/*']
@@ -33,6 +36,9 @@ updates:
           interval: weekly
           day: monday
       groups:
+          security:
+              applies-to: security-updates
+              patterns: ['*']
           base-images:
               patterns: ['*']
 
@@ -42,5 +48,8 @@ updates:
           interval: weekly
           day: monday
       groups:
+          security:
+              applies-to: security-updates
+              patterns: ['*']
           actions:
               patterns: ['*']
