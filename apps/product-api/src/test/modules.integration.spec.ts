@@ -510,7 +510,11 @@ describe('scan flow against a real database', () => {
         assert.deepEqual((await naming.getWithProposal(code)).proposal, proposed);
         assert.deepEqual(pushed, [[code, 'Melk, Halfvol']]);
 
+        const askedAt = Reflect.get(naming, 'askedAt') as Map<string, number>;
         answer = { productId: 0, newName: 'karnemelkdrank', note: '', sectionId: 'zuivel', icon: 'milk' };
+        assert.deepEqual((await scans.repeatLookup(code)).proposal, proposed);
+        assert.equal(asked.length, 1);
+        askedAt.clear();
         assert.deepEqual((await scans.repeatLookup(code)).proposal, {
             name: 'Karnemelkdrank',
             note: '',
@@ -520,13 +524,16 @@ describe('scan flow against a real database', () => {
 
         const byRules = { catalogItemId: milkId, name: 'Melk', note: 'Halfvolle' };
         answer = { productId: draft.id, newName: '', note: 'Halfvol', sectionId: '', icon: '' };
+        askedAt.clear();
         assert.deepEqual((await scans.repeatLookup(code)).proposal, byRules);
         assert.equal((await barcodes.get(code)).proposal, null);
 
         answer = new Error('timeout');
+        askedAt.clear();
         assert.deepEqual((await scans.repeatLookup(code)).proposal, byRules);
 
         Reflect.deleteProperty(gemini, 'enabled');
+        askedAt.clear();
         await scans.repeatLookup(code);
         assert.equal(asked.length, 4);
 
@@ -546,13 +553,21 @@ describe('scan flow against a real database', () => {
         const naming = app.get(NamingService);
         const ask = gemini.ask;
         let answer: (value: Answer) => void = () => undefined;
+        let questions = 0;
         Object.defineProperty(gemini, 'enabled', { value: true, configurable: true });
-        gemini.ask = (): Promise<Answer> => new Promise((resolve) => (answer = resolve));
+        gemini.ask = (): Promise<Answer> => {
+            questions++;
+
+            return new Promise((resolve) => (answer = resolve));
+        };
 
         await scans.register(code, 'phone');
         await wait(100);
         const asking = await naming.getWithProposal(code);
         assert.deepEqual([asking.proposing, asking.proposal?.name], [true, 'Karnemelk']);
+        await scans.repeatLookup(code);
+        assert.equal((await naming.getWithProposal(code)).proposing, true);
+        assert.equal(questions, 1);
 
         answer({ value: { productId: milkId, newName: '', note: 'Karne', sectionId: '', icon: '' }, linkRead: false });
         await wait(100);
@@ -1206,7 +1221,7 @@ describe('scan flow against a real database', () => {
         const pictures = new RecipePictureService(app.get(AppConfig));
 
         await assert.rejects(pictures.download('https://127.0.0.1/a.jpg'), /may be fetched/);
-        await assert.rejects(pictures.download('https://192.168.1.86:3020/a.jpg'), /may be fetched/);
+        await assert.rejects(pictures.download('https://192.168.0.10:3020/a.jpg'), /may be fetched/);
         await assert.rejects(pictures.download('https://[::1]/a.jpg'), /may be fetched/);
         await assert.rejects(pictures.download('https://localhost/a.jpg'), /may be fetched/);
         await assert.rejects(pictures.download('http://example.com/a.jpg'), /may be fetched/);

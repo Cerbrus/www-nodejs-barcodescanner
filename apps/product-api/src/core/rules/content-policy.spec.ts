@@ -7,14 +7,15 @@ import { buildPolicy, contentPolicyMode, inlineScriptHashes, policyHeaders, read
 const hashOf = (script: string): string => `'sha256-${createHash('sha256').update(script).digest('base64')}'`;
 
 describe('content security policy', () => {
-    it('reports by default, and enforces or switches off only when asked', () => {
+    it('enforces by default, and only reports or switches off when asked', () => {
         assert.deepEqual(['', 'report', 'nonsense', 'enforce', 'off'].map(contentPolicyMode), [
+            'enforce',
             'report',
-            'report',
-            'report',
+            'enforce',
             'enforce',
             'off'
         ]);
+        assert.equal(contentPolicyMode(undefined), 'enforce');
     });
 
     it('hashes the inline scripts of the page and skips scripts loaded from a file', () => {

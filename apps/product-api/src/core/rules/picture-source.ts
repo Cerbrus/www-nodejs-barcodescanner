@@ -1,4 +1,5 @@
-import { BlockList, isIP } from 'node:net';
+import { LookupAddress, LookupAllOptions, LookupOptions } from 'node:dns';
+import { BlockList, LookupFunction, isIP } from 'node:net';
 
 import { MAX_RECIPE_SOURCE_URL_LENGTH } from '@barcodescanner/shared';
 
@@ -22,6 +23,8 @@ for (const [network, prefix] of [
 for (const [network, prefix] of [
     ['::', 127],
     ['64:ff9b::', 96],
+    ['64:ff9b:1::', 48],
+    ['2002::', 16],
     ['fc00::', 7],
     ['fe80::', 10],
     ['ff00::', 8]
@@ -44,4 +47,27 @@ export function isClosedAddress(address: string): boolean {
     const family = isIP(plain);
 
     return !family || closed.check(plain, family === 4 ? 'ipv4' : 'ipv6');
+}
+
+export type Resolver = (
+    hostname: string,
+    options: LookupAllOptions,
+    callback: (error: NodeJS.ErrnoException | null, addresses: Array<LookupAddress>) => void
+) => void;
+
+export function openLookup(resolve: Resolver): LookupFunction {
+    return (hostname: string, options: LookupOptions, callback) => {
+        resolve(hostname, { family: options.family, all: true }, (error, addresses) => {
+            const closedFound = !addresses?.length || addresses.some(({ address }) => isClosedAddress(address));
+            const refusal =
+                error ?? (closedFound ? new Error(`${hostname} is not an address that may be fetched`) : null);
+            if (refusal) {
+                callback(refusal, '', 0);
+            } else if (options.all) {
+                callback(null, addresses);
+            } else {
+                callback(null, addresses[0].address, addresses[0].family);
+            }
+        });
+    };
 }

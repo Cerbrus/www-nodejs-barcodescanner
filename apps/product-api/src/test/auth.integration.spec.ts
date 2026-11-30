@@ -262,10 +262,18 @@ describe('login guard over HTTP', () => {
         );
     });
 
-    it('clears the session cookie on logout', async () => {
-        const answer = await fetch(`${base}/auth/logout`, { method: 'POST', headers: { cookie: cookieFor(OWNER) } });
+    it('clears the session cookie on logout, and refuses that session afterwards', async () => {
+        const session = { cookie: cookieFor('someone@example.com') };
+        const owner = { cookie: cookieFor(OWNER) };
+        assert.equal(await status('/things', { headers: session }), 200);
+
+        const answer = await fetch(`${base}/auth/logout`, { method: 'POST', headers: session });
 
         assert.equal(answer.status, 204);
         assert.match(answer.headers.get('set-cookie') ?? '', /session=;.*Expires=Thu, 01 Jan 1970/i);
+        assert.equal(await status('/things', { headers: session }), 401);
+        assert.equal(await status('/things', { headers: owner }), 200);
+        const later = `${SESSION_COOKIE}=${signSession(newSession('someone@example.com', new Date(Date.now() + 2000)), secret)}`;
+        assert.equal(await status('/things', { headers: { cookie: later } }), 200);
     });
 });

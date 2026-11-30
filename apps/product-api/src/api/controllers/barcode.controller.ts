@@ -5,6 +5,7 @@ import { BarcodeWithProposal, NamingService } from '../../core/services/naming.s
 import { ScanService } from '../../core/services/scan.service';
 import { BarcodeEntity } from '../../data/entities';
 import { BarcodeMappingDto } from '../dto/barcode-mapping.dto';
+import { ParseBarcodePipe } from '../pipes/parse-barcode.pipe';
 
 @Controller({ path: 'barcodes', version: '1' })
 export class BarcodeController {
@@ -22,30 +23,33 @@ export class BarcodeController {
     }
 
     @Get(':code')
-    public getBarcode(@Param('code') code: string): Promise<BarcodeWithProposal> {
+    public getBarcode(@Param('code', ParseBarcodePipe) code: string): Promise<BarcodeWithProposal> {
         return this.naming.getWithProposal(code);
     }
 
     @Put(':code')
-    public mapBarcode(@Param('code') code: string, @Body() mapping: BarcodeMappingDto): Promise<BarcodeEntity> {
+    public mapBarcode(
+        @Param('code', ParseBarcodePipe) code: string,
+        @Body() mapping: BarcodeMappingDto
+    ): Promise<BarcodeEntity> {
         return this.scans.nameBarcode(code, mapping.catalogItemId, mapping.note, mapping.addToList);
     }
 
     @Delete(':code')
     @HttpCode(204)
-    public unmapBarcode(@Param('code') code: string): Promise<void> {
+    public unmapBarcode(@Param('code', ParseBarcodePipe) code: string): Promise<void> {
         return this.barcodes.unlink(code);
     }
 
     @Post(':code/lookup')
     @HttpCode(200)
-    public repeatLookup(@Param('code') code: string): Promise<BarcodeEntity> {
+    public repeatLookup(@Param('code', ParseBarcodePipe) code: string): Promise<BarcodeEntity> {
         return this.scans.repeatLookup(code);
     }
 
     @Post(':code/discard')
     @HttpCode(204)
-    public discardBarcode(@Param('code') code: string): Promise<void> {
+    public discardBarcode(@Param('code', ParseBarcodePipe) code: string): Promise<void> {
         return this.scans.discardBarcode(code);
     }
 }

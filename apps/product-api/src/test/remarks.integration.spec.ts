@@ -529,7 +529,11 @@ describe('remarks over HTTP', () => {
     });
 
     it('records which account a push subscription belongs to', async () => {
-        const subscription = { endpoint: 'https://push.example.com/guest-device', p256dh: 'key', auth: 'auth' };
+        const subscription = {
+            endpoint: 'https://fcm.googleapis.com/fcm/send/guest-device',
+            p256dh: 'key',
+            auth: 'auth'
+        };
 
         assert.equal((await call('POST', '/push/subscriptions', asGuest, subscription)).status, 204);
 

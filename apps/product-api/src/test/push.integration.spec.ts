@@ -6,7 +6,7 @@ import { AddressInfo } from 'node:net';
 import { after, before, describe, it } from 'node:test';
 import { setTimeout as wait } from 'node:timers/promises';
 
-import { Module } from '@nestjs/common';
+import { Logger, Module } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { DataSource } from 'typeorm';
@@ -166,13 +166,29 @@ describe('push notifications sent by the server', () => {
     });
 
     it('forgets a device whose subscription has expired, and keeps one that failed for another reason', async () => {
+        const warnings: Array<string> = [];
+        Logger.overrideLogger({
+            log: () => undefined,
+            error: () => undefined,
+            warn: (message: string) => warnings.push(message)
+        });
         failure = (endpoint): Error =>
-            new WebPushError('refused', endpoint === GUEST_DEVICE ? 410 : 500, {}, 'gone or broken', endpoint);
+            new WebPushError('refused', endpoint === GUEST_DEVICE ? 410 : 500, {}, 'secret body', endpoint);
 
         const answer = await fetch(`${base}/push/test`, { method: 'POST', headers: asOwner });
         failure = (): undefined => undefined;
+        Logger.overrideLogger(false);
 
         assert.deepEqual(await answer.json(), { sent: 0, failed: 2 });
+        assert.deepEqual(await subscribed(), [OWNER_DEVICE]);
+        assert.deepEqual(warnings, ['push to fcm.googleapis.com failed: answer 500']);
+    });
+
+    it('takes a subscription only at a known push service', async () => {
+        const device = { p256dh: 'key', auth: 'auth' };
+        for (const endpoint of ['https://192.168.0.10:8443/push', 'https://push.example.com/device']) {
+            assert.equal(await call('POST', '/push/subscriptions', asGuest, { ...device, endpoint }), 400, endpoint);
+        }
         assert.deepEqual(await subscribed(), [OWNER_DEVICE]);
     });
 

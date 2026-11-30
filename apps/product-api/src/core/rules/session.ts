@@ -4,6 +4,7 @@ export interface Session {
     email: string;
     issuedAt: number;
     expiresAt: number;
+    loginAt?: number;
 }
 
 export interface GoogleIdentity {
@@ -16,6 +17,7 @@ export interface GoogleIdentity {
 export const SESSION_COOKIE = 'session';
 export const SESSION_LIFETIME_SECONDS = 90 * 24 * 60 * 60;
 export const SESSION_RENEW_AFTER_SECONDS = 24 * 60 * 60;
+export const LOGIN_LIFETIME_SECONDS = 365 * 24 * 60 * 60;
 
 const GOOGLE_ISSUERS = ['https://accounts.google.com', 'accounts.google.com'];
 
@@ -26,10 +28,26 @@ export function safeEqual(left: string, right: string): boolean {
     return a.length === b.length && timingSafeEqual(a, b);
 }
 
-export function newSession(email: string, now: Date): Session {
+export function newSession(email: string, now: Date, loginAt?: number): Session {
     const issuedAt = Math.floor(now.getTime() / 1000);
+    const since = loginAt ?? issuedAt;
 
-    return { email, issuedAt, expiresAt: issuedAt + SESSION_LIFETIME_SECONDS };
+    return {
+        email,
+        issuedAt,
+        expiresAt: Math.min(issuedAt + SESSION_LIFETIME_SECONDS, since + LOGIN_LIFETIME_SECONDS),
+        loginAt: since
+    };
+}
+
+export function renewal(session: Session, now: Date): Session | undefined {
+    const due = now.getTime() / 1000 - session.issuedAt > SESSION_RENEW_AFTER_SECONDS;
+
+    return due ? newSession(session.email, now, session.loginAt ?? session.issuedAt) : undefined;
+}
+
+export function isEnded(session: Session, endedAt?: number): boolean {
+    return endedAt !== undefined && session.issuedAt <= endedAt;
 }
 
 export function signSession(session: Session, secret: string): string {

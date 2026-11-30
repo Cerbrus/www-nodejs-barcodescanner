@@ -22,6 +22,7 @@ writeFileSync(join(frontend, 'index.html'), '<title>Boodschappen</title><script>
 process.env['FRONTEND_PATH'] = frontend;
 process.env['ICONS_PATH'] = join(process.cwd(), 'data', 'icons');
 process.env['APP_VERSION'] = '9.9.9';
+process.env['CSP_MODE'] = 'report';
 
 describe('the whole app module', () => {
     let app: NestExpressApplication;

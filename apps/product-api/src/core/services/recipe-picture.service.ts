@@ -1,6 +1,9 @@
 import { createHash } from 'node:crypto';
-import { lookup } from 'node:dns/promises';
+import { lookup } from 'node:dns';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { IncomingMessage } from 'node:http';
+import { get } from 'node:https';
+import { isIP } from 'node:net';
 import { join } from 'node:path';
 
 import { BadGatewayException, BadRequestException, Injectable, Logger } from '@nestjs/common';
@@ -9,7 +12,7 @@ import sharp from 'sharp';
 import { MAX_RECIPE_PICTURE_BYTES, RecipePictureSize } from '@barcodescanner/shared';
 
 import { AppConfig } from '../../config/app.config';
-import { isClosedAddress, pictureAddress } from '../rules/picture-source';
+import { isClosedAddress, openLookup, pictureAddress } from '../rules/picture-source';
 
 const TIMEOUT_MILLISECONDS = 10000;
 const PICTURE_TYPES = 'image/*';
@@ -37,16 +40,12 @@ export class RecipePictureService {
     public async download(source: string, accept = PICTURE_TYPES): Promise<Buffer> {
         let address = pictureAddress(source);
         for (let hop = 0; address && hop <= MAX_REDIRECTS; hop++) {
-            await this.refuseClosed(new URL(address).hostname);
-            const answer = await fetch(address, {
-                redirect: 'manual',
-                headers: { accept, 'user-agent': `${CLIENT_NAME}/${this.config.version} (${CLIENT_NOTE})` },
-                signal: AbortSignal.timeout(TIMEOUT_MILLISECONDS)
-            });
-            if (!REDIRECTS.has(answer.status)) {
+            const answer = await this.request(address, accept);
+            if (!REDIRECTS.has(answer.statusCode ?? 0)) {
                 return this.bodyOf(answer);
             }
-            const target = answer.headers.get('location');
+            answer.resume();
+            const target = answer.headers.location;
             address = target && URL.canParse(target, address) ? pictureAddress(new URL(target, address).href) : '';
         }
 
@@ -123,24 +122,40 @@ export class RecipePictureService {
         return join(this.config.recipePicturesPath, size === 'small' ? `${recipeId}-small.jpg` : `${recipeId}.jpg`);
     }
 
-    private async refuseClosed(hostname: string): Promise<void> {
-        const addresses = await lookup(hostname.replace(/^\[|\]$/g, ''), { all: true });
-        if (!addresses.length || addresses.some(({ address }) => isClosedAddress(address))) {
-            throw new Error(`${hostname} is not an address that may be fetched`);
+    private request(address: string, accept: string): Promise<IncomingMessage> {
+        const { hostname } = new URL(address);
+        const literal = hostname.replace(/^\[|\]$/g, '');
+        if (isIP(literal) && isClosedAddress(literal)) {
+            return Promise.reject(new Error(`${hostname} is not an address that may be fetched`));
         }
+
+        return new Promise((resolve, reject) => {
+            get(
+                address,
+                {
+                    headers: { accept, 'user-agent': `${CLIENT_NAME}/${this.config.version} (${CLIENT_NOTE})` },
+                    lookup: openLookup(lookup),
+                    signal: AbortSignal.timeout(TIMEOUT_MILLISECONDS)
+                },
+                resolve
+            ).on('error', reject);
+        });
     }
 
-    private async bodyOf(answer: Response): Promise<Buffer> {
-        if (!answer.ok || !answer.body) {
-            throw new Error(`the picture's host answered ${answer.status}`);
+    private async bodyOf(answer: IncomingMessage): Promise<Buffer> {
+        const status = answer.statusCode ?? 0;
+        if (status < 200 || status > 299) {
+            answer.resume();
+            throw new Error(`the picture's host answered ${status}`);
         }
-        if (Number(answer.headers.get('content-length')) > MAX_RECIPE_PICTURE_BYTES) {
+        if (Number(answer.headers['content-length']) > MAX_RECIPE_PICTURE_BYTES) {
+            answer.destroy();
             throw new Error('the picture is too large');
         }
 
         const parts: Array<Uint8Array> = [];
         let size = 0;
-        for await (const part of answer.body as unknown as AsyncIterable<Uint8Array>) {
+        for await (const part of answer as AsyncIterable<Uint8Array>) {
             size += part.length;
             if (size > MAX_RECIPE_PICTURE_BYTES) {
                 throw new Error('the picture is too large');

@@ -739,6 +739,19 @@ describe('data routes over HTTP', () => {
         assert.equal((await call('GET', '/barcodes/00000000', asUser)).status, 404);
     });
 
+    it('takes only a barcode where a route names one', async () => {
+        for (const [method, path, body] of [
+            ['GET', '/barcodes/abc', undefined],
+            ['PUT', '/barcodes/12345', { catalogItemId: milkId }],
+            ['PUT', '/barcodes/not-a-code', { catalogItemId: milkId }],
+            ['DELETE', '/barcodes/123456789012345', undefined],
+            ['POST', '/barcodes/R1;Soep/lookup', undefined],
+            ['POST', '/barcodes/x1234567/discard', undefined]
+        ] as Array<[string, string, unknown]>) {
+            assert.equal((await call(method, path, asUser, body)).status, 400, `${method} ${path}`);
+        }
+    });
+
     it('checks the choice of a sound', async () => {
         assert.equal((await call('PUT', '/feedback/settings/party', asUser, { soundId: 'tick' })).status, 400);
         assert.equal((await call('PUT', '/feedback/settings/added', asUser, { soundId: 'kazoo' })).status, 400);

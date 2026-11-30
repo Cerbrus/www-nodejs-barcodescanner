@@ -3,13 +3,7 @@ import { randomBytes } from 'crypto';
 import { Controller, Get, HttpCode, Logger, Post, Query, Req, Res } from '@nestjs/common';
 
 import { AppConfig } from '../../config/app.config';
-import {
-    SESSION_COOKIE,
-    SESSION_LIFETIME_SECONDS,
-    SESSION_RENEW_AFTER_SECONDS,
-    parseCookies,
-    safeEqual
-} from '../../core/rules/session';
+import { SESSION_COOKIE, Session, newSession, parseCookies, renewal, safeEqual } from '../../core/rules/session';
 import { GoogleLoginService } from '../../core/services/google-login.service';
 import { SessionService } from '../../core/services/session.service';
 import { Public } from '../guards/public.decorator';
@@ -45,8 +39,9 @@ export class AuthController {
         }
 
         const session = this.sessions.read(cookieHeader(request));
-        if (session && Date.now() / 1000 - session.issuedAt > SESSION_RENEW_AFTER_SECONDS) {
-            this.setSession(response, session.email);
+        const renewed = session && renewal(session, new Date());
+        if (renewed) {
+            this.setSession(response, renewed);
         }
 
         return {
@@ -102,21 +97,25 @@ export class AuthController {
             return;
         }
 
-        this.setSession(response, email);
+        this.setSession(response, newSession(email, new Date()));
         this.logger.log(`${email} logged in`);
         response.redirect('/');
     }
 
     @Post('logout')
     @HttpCode(204)
-    public logout(@Res({ passthrough: true }) response: HttpResponse): void {
+    public logout(@Req() request: HttpRequest, @Res({ passthrough: true }) response: HttpResponse): void {
+        const session = this.sessions.read(cookieHeader(request));
+        if (session) {
+            this.sessions.end(session.email);
+        }
         response.clearCookie(SESSION_COOKIE, this.cookieOptions());
     }
 
-    private setSession(response: HttpResponse, email: string): void {
-        response.cookie(SESSION_COOKIE, this.sessions.issue(email), {
+    private setSession(response: HttpResponse, session: Session): void {
+        response.cookie(SESSION_COOKIE, this.sessions.sign(session), {
             ...this.cookieOptions(),
-            maxAge: SESSION_LIFETIME_SECONDS * 1000
+            maxAge: session.expiresAt * 1000 - Date.now()
         });
     }
 

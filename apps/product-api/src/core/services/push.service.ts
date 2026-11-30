@@ -1,13 +1,14 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
 import { dirname } from 'path';
 
-import { Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { WebPushError, generateVAPIDKeys } from 'web-push';
 
 import { AppConfig } from '../../config/app.config';
 import { PushSubscriptionEntity } from '../../data/entities';
+import { isPushService } from '../rules/push-endpoint';
 import { BarcodeService } from './barcode.service';
 import { WebPushService } from './web-push.service';
 
@@ -100,6 +101,9 @@ export class PushService {
     }
 
     public async subscribe(input: PushSubscriptionInput, account?: string): Promise<void> {
+        if (!isPushService(input.endpoint)) {
+            throw new BadRequestException('This is not the address of a known push service');
+        }
         await this.subscriptions.save({
             ...input,
             language: input.language ?? DEFAULT_LANGUAGE,
@@ -202,7 +206,7 @@ export class PushService {
     }
 
     private belongsToOwner(account?: string | null): boolean {
-        return !this.config.loginEnabled || !account || account.toLowerCase() === this.config.ownerEmail;
+        return this.config.loginOff || !account || account.toLowerCase() === this.config.ownerEmail;
     }
 
     private payload(message: PushMessage, badge: number, language: string, origin?: string): object {
@@ -232,7 +236,7 @@ export class PushService {
             return;
         }
 
-        const detail = error instanceof WebPushError ? `${error.statusCode} ${error.body}`.trim() : String(error);
+        const detail = error instanceof WebPushError ? `answer ${error.statusCode}` : String(error);
         this.logger.warn(`push to ${host} failed: ${detail}`);
     }
 

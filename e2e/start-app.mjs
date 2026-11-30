@@ -36,6 +36,7 @@ const server = spawn(process.execPath, [API_BUNDLE], {
         DATABASE_PATH: join(folder, 'app.db'),
         CONNECTORS: 'none',
         GOOGLE_CLIENT_ID: '',
+        LOGIN: 'off',
         CSP_MODE: 'report',
         GEMINI_API_KEY: 'e2e',
         GEMINI_API_URL: geminiUrl

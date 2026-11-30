@@ -14,7 +14,7 @@ const FONT_STYLES = 'https://fonts.googleapis.com';
 const FONT_FILES = 'https://fonts.gstatic.com';
 
 export function contentPolicyMode(value?: string): ContentPolicyMode {
-    return value === 'off' || value === 'enforce' ? value : 'report';
+    return value === 'off' || value === 'report' ? value : 'enforce';
 }
 
 export function inlineScriptHashes(html: string): Array<string> {

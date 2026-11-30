@@ -35,6 +35,7 @@ export class AppConfig {
         setting('ANNOUNCED_VERSION_PATH') ?? join(this.dataFolder, 'announced-version');
 
     public readonly sessionSecretPath = setting('SESSION_SECRET_PATH') ?? join(this.dataFolder, 'session-secret');
+    public readonly sessionEndsPath = setting('SESSION_ENDS_PATH') ?? join(this.dataFolder, 'session-ends.json');
     public readonly seedPath = setting('SEED_PATH') ?? join(process.cwd(), 'data', 'seed-items.json');
     public readonly iconsPath = setting('ICONS_PATH') ?? join(process.cwd(), 'data', 'icons');
     public readonly recipePicturesPath = setting('RECIPE_PICTURES_PATH') ?? join(this.dataFolder, 'recipe-pictures');
@@ -51,6 +52,12 @@ export class AppConfig {
     public readonly allowedEmails = list(setting('ALLOWED_EMAILS') ?? '').map((email) => email.toLowerCase());
     public readonly ownerEmail = (setting('OWNER_EMAIL') ?? this.allowedEmails[0] ?? '').toLowerCase();
     public readonly loginEnabled = this.googleClientId !== '';
+
+    public readonly loginOff =
+        !this.loginEnabled &&
+        setting('LOGIN') === 'off' &&
+        (this.development || !this.publicUrl.startsWith('https://'));
+
     public readonly contentPolicyMode = setting('CSP_MODE');
 
     public readonly githubIssuesToken = setting('GITHUB_ISSUES_TOKEN') ?? '';

@@ -2,12 +2,15 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
+    LOGIN_LIFETIME_SECONDS,
     SESSION_LIFETIME_SECONDS,
     genuineEmail,
     isAllowedEmail,
+    isEnded,
     newSession,
     parseCookies,
     readIdToken,
+    renewal,
     safeEqual,
     signSession,
     verifySession
@@ -47,6 +50,38 @@ describe('session cookie', () => {
         assert.equal(verifySession(undefined, secret, now), undefined);
         assert.equal(verifySession('nonsense', secret, now), undefined);
         assert.equal(verifySession('a.b.c', secret, now), undefined);
+    });
+});
+
+describe('renewing and ending a session', () => {
+    it('renews a session older than a day, from the time of the first login', () => {
+        const session = newSession('me@example.com', now);
+
+        assert.equal(renewal(session, secondsLater(60 * 60)), undefined);
+        assert.deepEqual(renewal(session, secondsLater(25 * 60 * 60)), {
+            email: 'me@example.com',
+            issuedAt: session.issuedAt + 25 * 60 * 60,
+            expiresAt: session.issuedAt + 25 * 60 * 60 + SESSION_LIFETIME_SECONDS,
+            loginAt: session.issuedAt
+        });
+    });
+
+    it('never lets a session last longer than a year after the login, however often it is renewed', () => {
+        const login = newSession('me@example.com', now);
+        const late = renewal(login, secondsLater(LOGIN_LIFETIME_SECONDS - 10 * 24 * 60 * 60));
+
+        assert.equal(late?.expiresAt, login.issuedAt + LOGIN_LIFETIME_SECONDS);
+        const { loginAt, ...old } = login;
+        assert.equal(renewal(old, secondsLater(2 * 24 * 60 * 60))?.loginAt, loginAt);
+    });
+
+    it('ends every session issued up to the logout', () => {
+        const session = newSession('me@example.com', now);
+
+        assert.equal(isEnded(session, undefined), false);
+        assert.equal(isEnded(session, session.issuedAt - 1), false);
+        assert.equal(isEnded(session, session.issuedAt), true);
+        assert.equal(isEnded(session, session.issuedAt + 60), true);
     });
 });
 

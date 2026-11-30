@@ -14,6 +14,8 @@ export interface BarcodeWithProposal extends BarcodeEntity {
     proposing: boolean;
 }
 
+const ASK_AGAIN_AFTER_MILLISECONDS = 5 * 60 * 1000;
+
 const described = ({ catalogItemId, name, note }: NameProposal): string =>
     `${catalogItemId ? '' : 'new '}"${note ? `${name}, ${note}` : name}"`;
 
@@ -21,6 +23,7 @@ const described = ({ catalogItemId, name, note }: NameProposal): string =>
 export class NamingService {
     private readonly logger = new Logger(NamingService.name);
     private readonly asking = new Set<string>();
+    private readonly askedAt = new Map<string, number>();
 
     constructor(
         private readonly barcodes: BarcodeService,
@@ -43,11 +46,13 @@ export class NamingService {
     }
 
     public async askModel(code: string, shops: Array<ProductSuggestion>): Promise<NameProposal | undefined> {
-        if (!this.gemini.enabled) {
+        const askedRecently = Date.now() - (this.askedAt.get(code) ?? 0) < ASK_AGAIN_AFTER_MILLISECONDS;
+        if (!this.gemini.enabled || this.asking.has(code) || askedRecently) {
             return undefined;
         }
 
         this.asking.add(code);
+        this.askedAt.set(code, Date.now());
         const proposal = await this.modelProposal(code, shops);
         this.asking.delete(code);
         try {

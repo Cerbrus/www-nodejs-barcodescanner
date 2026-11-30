@@ -1,4 +1,11 @@
-import { CanActivate, ExecutionContext, ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+    CanActivate,
+    ExecutionContext,
+    ForbiddenException,
+    Injectable,
+    ServiceUnavailableException,
+    UnauthorizedException
+} from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 
 import { AppConfig } from '../../config/app.config';
@@ -25,9 +32,12 @@ export class AuthGuard implements CanActivate {
         const agentToken = request.headers[AGENT_TOKEN_HEADER];
         const targets = [context.getHandler(), context.getClass()];
 
-        if (!this.config.loginEnabled) {
+        if (this.config.loginOff) {
             request.caller = agentToken === undefined ? 'user' : 'agent';
             return true;
+        }
+        if (!this.config.loginEnabled) {
+            throw new ServiceUnavailableException('Login is not set up: GOOGLE_CLIENT_ID is empty');
         }
         if (this.reflector.getAllAndOverride<boolean>(PUBLIC_ROUTE, targets)) {
             return true;
