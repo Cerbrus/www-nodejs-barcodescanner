@@ -76,7 +76,7 @@ jumps() {
 }
 
 @test "limits the port to the allowed sources" {
-    allow 192.168.1.10,10.0.0.0/8
+    allow 192.168.0.10,10.0.0.0/8
 
     run bash "$SCRIPT"
 
@@ -87,28 +87,28 @@ jumps() {
         '-A BARCODESCANNER -i lo -j RETURN' \
         '-A BARCODESCANNER -i docker0 -j RETURN' \
         '-A BARCODESCANNER -i br+ -j RETURN' \
-        '-A BARCODESCANNER -s 192.168.1.10 -j RETURN' \
+        '-A BARCODESCANNER -s 192.168.0.10 -j RETURN' \
         '-A BARCODESCANNER -s 10.0.0.0/8 -j RETURN' \
         '-A BARCODESCANNER -j DROP')" ]
     [ ! -f "$CHAINS/BARCODESCANNER-NEW" ]
-    [ "$(cat "$RUN_DIR/barcodescanner-firewall.state")" = '3020|192.168.1.10,10.0.0.0/8' ]
+    [ "$(cat "$RUN_DIR/barcodescanner-firewall.state")" = '3020|192.168.0.10,10.0.0.0/8' ]
 }
 
 @test "replaces the rules when the allowed sources change" {
-    allow 192.168.1.10
+    allow 192.168.0.10
     bash "$SCRIPT"
-    allow 192.168.1.20
+    allow 192.168.0.20
 
     run bash "$SCRIPT"
 
     [ "$status" -eq 0 ]
     [ "$(jumps)" = BARCODESCANNER ]
-    grep -qx -- '-A BARCODESCANNER -s 192.168.1.20 -j RETURN' "$CHAINS/BARCODESCANNER"
-    refute grep -q 192.168.1.10 "$CHAINS/BARCODESCANNER"
+    grep -qx -- '-A BARCODESCANNER -s 192.168.0.20 -j RETURN' "$CHAINS/BARCODESCANNER"
+    refute grep -q 192.168.0.10 "$CHAINS/BARCODESCANNER"
 }
 
 @test "does nothing when the settings and the rules are as they were" {
-    allow 192.168.1.10
+    allow 192.168.0.10
     bash "$SCRIPT"
     : >"$CALLS"
 
@@ -119,15 +119,15 @@ jumps() {
 }
 
 @test "a bad entry keeps the rules that were in place and is reported once" {
-    allow 192.168.1.10
+    allow 192.168.0.10
     bash "$SCRIPT"
-    allow 192.168.1.10,192.168.1.300
+    allow 192.168.0.10,192.168.0.300
 
     run bash "$SCRIPT"
 
     [ "$status" -eq 1 ]
     [ "$(jumps)" = BARCODESCANNER ]
-    grep -qx -- '-A BARCODESCANNER -s 192.168.1.10 -j RETURN' "$CHAINS/BARCODESCANNER"
+    grep -qx -- '-A BARCODESCANNER -s 192.168.0.10 -j RETURN' "$CHAINS/BARCODESCANNER"
     grep -q '"level":"error"' "$REPORTS"
     grep -q 'X-Agent-Token: token' "$REPORTS"
 
@@ -138,7 +138,7 @@ jumps() {
 }
 
 @test "a bad entry with no rules in place closes the port to all but this machine" {
-    allow 192.168.1.300
+    allow 192.168.0.300
 
     run bash "$SCRIPT"
 
@@ -153,9 +153,9 @@ jumps() {
 }
 
 @test "the fixed entry replaces the closed port" {
-    allow 192.168.1.300
+    allow 192.168.0.300
     run bash "$SCRIPT"
-    allow 192.168.1.30
+    allow 192.168.0.30
 
     run bash "$SCRIPT"
 
@@ -166,7 +166,7 @@ jumps() {
 }
 
 @test "an empty ALLOWED_SOURCE removes the limit" {
-    allow 192.168.1.10
+    allow 192.168.0.10
     bash "$SCRIPT"
     allow ''
 

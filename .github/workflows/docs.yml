@@ -44,7 +44,7 @@ jobs:
                   jobSummary: true
             - name: Find links to the decisions stub
               run: |
-                  if git grep -n 'decisions\.md' -- ':!docs/archive/' ':!docs/decisions.md'; then
+                  if git grep -n 'decisions\.md' -- ':!docs/archive/' ':!docs/decisions.md' ':!.github/workflows/docs.yml'; then
                       echo "::error title=Decisions::Link to docs/decisions/README.md or a record in docs/decisions/, not to the old stub of the decisions."
                       exit 1
                   fi

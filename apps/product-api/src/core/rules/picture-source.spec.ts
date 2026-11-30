@@ -31,7 +31,7 @@ describe('the address of a picture', () => {
             '::',
             'fe80::1',
             'fd12:3456::1',
-            '::ffff:192.168.1.1',
+            '::ffff:192.168.0.1',
             '64:ff9b:1::c0a8:1',
             '2002:c0a8:0001::1',
             'not an address'

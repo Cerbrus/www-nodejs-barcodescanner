@@ -124,6 +124,16 @@ jobs:
                   cache: yarn
             - run: yarn install --immutable
             - run: yarn check:lint
+            - name: Find addresses of the house network
+              env:
+                  LAN_PREFIX: ${{ secrets.LAN_PREFIX }}
+              run: |
+                  if [ -z "$LAN_PREFIX" ]; then
+                      echo "::warning title=Privacy::The LAN_PREFIX secret is not set, so no file was checked for the house network's addresses."
+                  elif git grep -nF "$LAN_PREFIX" -- ':!docs/archive/'; then
+                      echo "::error title=Privacy::An address of the house network is in the repository. Use another private address."
+                      exit 1
+                  fi
 
     api:
         needs: plan
