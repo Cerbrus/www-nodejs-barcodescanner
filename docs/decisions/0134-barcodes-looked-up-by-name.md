@@ -6,7 +6,7 @@
 
 ## Context
 
-A barcode gets its product at its first scan ([0003](0003-confirm-first-scan.md)), so a product learns a package only once that package is empty and scanned. The owner asked whether the barcodes of a product can be found without a scan, while editing the product. What the two sources give when asked by name was tried on 2026-11-28 and is written down in [barcode-lookup-plan.md](../barcode-lookup-plan.md): Albert Heijn can be searched by name but gives no barcode; the newer search service of Open Food Facts gives barcodes by name, well for food with a brand in the search words, poorly for plain names and non-food, and some of its hits carry a code a shop made up for its own scales or shelf.
+A barcode gets its product at its first scan ([0003](0003-confirm-first-scan.md)), so a product learns a package only once that package is empty and scanned. The owner asked whether the barcodes of a product can be found without a scan, while editing the product. What the two sources give when asked by name was tried on 2026-11-28 and is written down in [barcode-lookup-plan.md](../archive/barcode-lookup-plan.md): Albert Heijn can be searched by name but gives no barcode; the newer search service of Open Food Facts gives barcodes by name, well for food with a brand in the search words, poorly for plain names and non-food, and some of its hits carry a code a shop made up for its own scales or shelf.
 
 ## Options weighed
 

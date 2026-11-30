@@ -1,6 +1,6 @@
 # 0104. Code that the API and the web app both need lives in `libs/shared`
 
-- Status: accepted
+- Status: accepted, partly changed by [0162](0162-exchanged-shapes-live-in-the-shared-library.md), [0166](0166-the-service-worker-is-typescript.md)
 - Date: 2026-11-23
 - Decided by: the owner
 

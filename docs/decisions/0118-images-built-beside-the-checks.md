@@ -1,6 +1,6 @@
 # 0118. The images are built beside the checks and get their tags after them
 
-- Status: accepted
+- Status: accepted, partly changed by [0151](0151-images-are-started-before-they-get-tags.md)
 - Date: 2026-11-24
 - Decided by: the owner
 

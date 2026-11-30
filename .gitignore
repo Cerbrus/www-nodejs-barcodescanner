@@ -12,6 +12,7 @@ Desktop.ini
 # Environment and secrets
 .env
 .env.*
+!.env.example
 *.key
 *token*.txt
 

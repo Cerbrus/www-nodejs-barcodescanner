@@ -1,6 +1,6 @@
 # 0060. A conflicting pull request of the agent goes back to the agent
 
-- Status: accepted
+- Status: accepted, partly changed by [0146](0146-approval-carries-only-an-unchanged-rebase.md)
 - Date: 2026-11-20
 - Decided by: the owner (after pull request 43 conflicted with 42 in two lines of documentation)
 

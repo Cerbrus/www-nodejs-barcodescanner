@@ -3,7 +3,7 @@
 - Status: accepted
 - Date: 2026-11-28
 - Decided by: the owner
-- Changes one part of [0101](0101-recipes-tab-and-pages.md) and [0127](0127-recipe-categories.md): a recipe on the Recipes page is a tile, no longer a row
+- Changes: one part of [0101](0101-recipes-tab-and-pages.md) and [0127](0127-recipe-categories.md): a recipe on the Recipes page is a tile, no longer a row
 
 ## Context
 

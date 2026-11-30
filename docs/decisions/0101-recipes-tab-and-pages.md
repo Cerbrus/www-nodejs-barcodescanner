@@ -1,6 +1,6 @@
 # 0101. Recipes get their own tab; the Products page moves to the owner's part of System
 
-- Status: accepted
+- Status: accepted, partly changed by [0130](0130-recipes-page-as-picture-tiles.md)
 - Date: 2026-11-23
 - Decided by: the owner
 

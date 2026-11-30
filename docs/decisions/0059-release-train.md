@@ -1,6 +1,6 @@
 # 0059. The owner's approval lands pull requests through a release train
 
-- Status: accepted
+- Status: accepted, partly changed by [0117](0117-train-images-are-published.md)
 - Date: 2026-11-20
 - Decided by: the owner
 

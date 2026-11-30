@@ -3,7 +3,7 @@
 - Status: accepted
 - Date: 2026-11-28
 - Decided by: the owner
-- Changes one part of [0122](0122-recipes-imported-with-gemini.md): Gemini's fetch tool is no longer the first to read a link
+- Changes: one part of [0122](0122-recipes-imported-with-gemini.md): Gemini's fetch tool is no longer the first to read a link
 
 ## Context
 

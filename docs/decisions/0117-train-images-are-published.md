@@ -3,6 +3,7 @@
 - Status: accepted
 - Date: 2026-11-24
 - Decided by: the owner
+- Changes: the fourth point of [0059](0059-release-train.md), that the checks run twice; its other points stand
 
 ## Context
 

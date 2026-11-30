@@ -1,6 +1,6 @@
 # 0084. The build runs lint, all tests and the end-to-end test first
 
-- Status: accepted
+- Status: superseded by [0149](0149-ci-runs-check-all-in-parallel-jobs.md)
 - Date: not recorded (found afterwards, 2026-11-20)
 - Decided by: not recorded
 - Found afterwards: yes

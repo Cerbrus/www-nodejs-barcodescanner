@@ -1,6 +1,6 @@
 # 0056. Names, sections and variants of scanned products
 
-- Status: superseded by 0142
+- Status: superseded by [0142](0142-ai-names-unknown-barcodes.md)
 - Date: 2026-11-15
 - Decided by: the owner
 

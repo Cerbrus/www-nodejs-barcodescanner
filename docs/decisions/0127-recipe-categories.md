@@ -1,6 +1,6 @@
 # 0127. A recipe has one category from a fixed set, and the Recipes page groups by it
 
-- Status: accepted
+- Status: accepted, partly changed by [0130](0130-recipes-page-as-picture-tiles.md)
 - Date: 2026-11-27
 - Decided by: the owner
 

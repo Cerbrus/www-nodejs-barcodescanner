@@ -1,6 +1,6 @@
 # 0092. The updater does nothing when nothing changed, and shares a lock with the other updater
 
-- Status: accepted
+- Status: accepted, partly changed by [0152](0152-pi-takes-the-deployment-files-of-its-version.md)
 - Date: not recorded (found afterwards, 2026-11-20)
 - Decided by: not recorded
 - Found afterwards: yes

@@ -1,6 +1,6 @@
 # Findings and proposal: real tones at the scanner
 
-"Real tones at the scanner" was shelved on 2026-11-15 ([0020](decisions/0020-sounds-from-building-blocks.md)): the buzzer in use was an active one, with one fixed pitch. On 2026-11-28 the owner found a passive buzzer. This is what a test on a spare Pi showed that day, and a proposal for what to build. The owner chose that day ([0135](decisions/0135-passive-buzzer-on-pwm-with-pitch.md)); what differs from the proposal is under "What the owner chose". Built that day; how far it is stands under "Order of work".
+"Real tones at the scanner" was shelved on 2026-11-15 ([0020](../decisions/0020-sounds-from-building-blocks.md)): the buzzer in use was an active one, with one fixed pitch. On 2026-11-28 the owner found a passive buzzer. This is what a test on a spare Pi showed that day, and a proposal for what to build. The owner chose that day ([0135](../decisions/0135-passive-buzzer-on-pwm-with-pitch.md)); what differs from the proposal is under "What the owner chose". Built that day; how far it is stands under "Order of work".
 
 ## What the test showed
 
@@ -62,14 +62,14 @@ Released 2026-11-28 19:16 as 1.2.111; the buzzer on the server's Pi has played s
 
 ## After the release
 
-The owner found the same evening that a buzz could not be heard: as a low tone of 100 to 1000 Hz it lies far below what this buzzer can do. Tried by ear on the scanner, a buzz turned out to be a note switched on and off 50 to 80 times a second, and the owner wanted its note to choose, not its rate ([0136](decisions/0136-buzz-is-a-chopped-note.md)). A buzz now has a note and a fixed rate of 60 a second.
+The owner found the same evening that a buzz could not be heard: as a low tone of 100 to 1000 Hz it lies far below what this buzzer can do. Tried by ear on the scanner, a buzz turned out to be a note switched on and off 50 to 80 times a second, and the owner wanted its note to choose, not its rate ([0136](../decisions/0136-buzz-is-a-chopped-note.md)). A buzz now has a note and a fixed rate of 60 a second.
 
 Also learned: the pin was not safe from the agent of the version before, as step 2 says, and adding `BUZZER_PWM_FOLDER` to `.env` restarts the app's container too, since both containers read that file.
 
 Notes in a row need silence between them on this buzzer: two G's with 40 ms between them sounded as one note. Staccato, half of each beat sound and half silence, came out best by ear ("staccato seems to work well for this buzzer"), and the preset "Shave and a haircut" (C7 G6 G6 A6 G6, rest, B6 C7 at 150 beats a minute) is written that way.
 
-Low notes are unclear on this buzzer too. Of nine tunes tried by ear ([0138](decisions/0138-random-tune-at-start.md)), the four with notes from C♯6 to G6 and notes of 60 to 80 ms sounded unclear; played higher, with the lowest notes near C7 and notes of at least 80 ms, all four were clear. The tunes that sat at C7 and above were clear at once.
+Low notes are unclear on this buzzer too. Of nine tunes tried by ear ([0138](../decisions/0138-random-tune-at-start.md)), the four with notes from C♯6 to G6 and notes of 60 to 80 ms sounded unclear; played higher, with the lowest notes near C7 and notes of at least 80 ms, all four were clear. The tunes that sat at C7 and above were clear at once.
 
-"Shave and a haircut" had the same problem in daily use: in C its middle notes (G6, A6) were barely heard. It moved up to E, lowest note B6, the same evening. The Turkish March was wrong from bar 3 on, written from memory; it was rewritten from the score on Wikipedia, with its whole first section of eight bars, the four-note runs connected and the grace notes played on the beat. On 2026-11-29 the owner reviewed the other tunes by ear; what changed is in [0138](decisions/0138-random-tune-at-start.md), and Close Encounters was dropped. A buzz at the end of a melody did not fit; a slow trill does.
+"Shave and a haircut" had the same problem in daily use: in C its middle notes (G6, A6) were barely heard. It moved up to E, lowest note B6, the same evening. The Turkish March was wrong from bar 3 on, written from memory; it was rewritten from the score on Wikipedia, with its whole first section of eight bars, the four-note runs connected and the grace notes played on the beat. On 2026-11-29 the owner reviewed the other tunes by ear; what changed is in [0138](../decisions/0138-random-tune-at-start.md), and Close Encounters was dropped. A buzz at the end of a melody did not fit; a slow trill does.
 
 The new starter sounds by ear and the look of the editor on a phone were checked by the owner on 2026-11-29.

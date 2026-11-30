@@ -1,6 +1,6 @@
 # 0094. Open pages follow the server through a server-sent event stream
 
-- Status: accepted
+- Status: accepted, partly changed by [0157](0157-owner-events-reach-only-the-owner.md)
 - Date: not recorded (found afterwards, 2026-11-20)
 - Decided by: not recorded
 - Found afterwards: yes

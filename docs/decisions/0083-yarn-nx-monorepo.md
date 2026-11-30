@@ -1,6 +1,6 @@
 # 0083. Yarn and Nx for the monorepo
 
-- Status: accepted
+- Status: accepted, partly changed by [0149](0149-ci-runs-check-all-in-parallel-jobs.md)
 - Date: not recorded (found afterwards, 2026-11-20)
 - Decided by: not recorded
 - Found afterwards: yes

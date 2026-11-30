@@ -1,6 +1,6 @@
 # Findings and proposal: look up barcodes for a product
 
-Item 10 of [plan.md](plan.md): while editing a product, search for barcodes that belong to it and assign them by hand, without scanning a package. This is what the two sources behind the connectors give when asked by name, tried on 2026-11-28, and a proposal for what to build. The owner chose on 2026-11-28 ([0134](decisions/0134-barcodes-looked-up-by-name.md)) and it was built that day; what differs from the proposal is under "What the owner chose".
+Item 10 of [plan.md](../plan.md): while editing a product, search for barcodes that belong to it and assign them by hand, without scanning a package. This is what the two sources behind the connectors give when asked by name, tried on 2026-11-28, and a proposal for what to build. The owner chose on 2026-11-28 ([0134](../decisions/0134-barcodes-looked-up-by-name.md)) and it was built that day; what differs from the proposal is under "What the owner chose".
 
 ## What the sources give
 

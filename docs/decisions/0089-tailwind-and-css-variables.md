@@ -1,6 +1,6 @@
 # 0089. Tailwind 4 with every colour a CSS variable
 
-- Status: accepted
+- Status: accepted, partly changed by [0165](0165-global-styles-are-scss-partials.md)
 - Date: not recorded (found afterwards, 2026-11-20)
 - Decided by: not recorded
 - Found afterwards: yes

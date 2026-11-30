@@ -3,7 +3,7 @@
 - Status: accepted
 - Date: 2026-11-27
 - Decided by: the owner
-- Changes one part of [0125](0125-ingredient-lines.md): the link is no longer in the description of an import
+- Changes: one part of [0125](0125-ingredient-lines.md): the link is no longer in the description of an import
 
 ## Context
 

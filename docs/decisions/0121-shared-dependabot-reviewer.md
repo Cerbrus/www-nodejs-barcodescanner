@@ -1,6 +1,6 @@
 # 0121. The Dependabot reviewer is a shared workflow
 
-- Status: accepted
+- Status: accepted, partly changed by [0147](0147-workflows-hold-only-the-rights-they-need.md)
 - Date: 2026-11-26
 - Decided by: the owner (he chose the shared version over a copy per repository)
 

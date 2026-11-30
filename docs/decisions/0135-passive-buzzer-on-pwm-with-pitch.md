@@ -1,13 +1,13 @@
 # 0135. The buzzer is a passive one on the Pi's PWM, and sounds carry a pitch
 
-- Status: accepted
+- Status: accepted, partly changed by [0136](0136-buzz-is-a-chopped-note.md), [0137](0137-sounds-up-to-ten-seconds.md)
 - Date: 2026-11-28
 - Decided by: the owner
 - Supersedes: [0020](0020-sounds-from-building-blocks.md)
 
 ## Context
 
-[0020](0020-sounds-from-building-blocks.md) built sounds from blocks for an active buzzer, which has one fixed pitch, and shelved real tones. On 2026-11-28 the owner found a passive buzzer and tried it on a spare Pi; what that showed is in [buzzer-tones-plan.md](../buzzer-tones-plan.md). In short: a square wave made in software sounds rough, the Pi's own PWM on GPIO 18 gives clean tones, and this buzzer is loudest near 2100 Hz.
+[0020](0020-sounds-from-building-blocks.md) built sounds from blocks for an active buzzer, which has one fixed pitch, and shelved real tones. On 2026-11-28 the owner found a passive buzzer and tried it on a spare Pi; what that showed is in [buzzer-tones-plan.md](../archive/buzzer-tones-plan.md). In short: a square wave made in software sounds rough, the Pi's own PWM on GPIO 18 gives clean tones, and this buzzer is loudest near 2100 Hz.
 
 ## Options weighed
 

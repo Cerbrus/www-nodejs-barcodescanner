@@ -1,6 +1,6 @@
 # 0122. A recipe is imported from a link or pasted text, read by Google's Gemini on its free tier
 
-- Status: accepted
+- Status: accepted, partly changed by [0131](0131-app-reads-a-recipe-page-itself.md)
 - Date: 2026-11-27
 - Decided by: the owner
 

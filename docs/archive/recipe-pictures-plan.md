@@ -1,10 +1,10 @@
 # Plan: recipe pictures and tiles
 
-Item 9 of [plan.md](plan.md). Decided in [0129](decisions/0129-recipe-pictures.md) and [0130](decisions/0130-recipes-page-as-picture-tiles.md). Five parts, each leaving the app working, in this order.
+Item 9 of [plan.md](../plan.md). Decided in [0129](../decisions/0129-recipe-pictures.md) and [0130](../decisions/0130-recipes-page-as-picture-tiles.md). Five parts, each leaving the app working, in this order.
 
 ## 1. `sharp` on the Pi
 
-Tried before anything is built on it: in a throwaway container of the app's own image on the Pi, install `sharp` and shrink one JPEG. When that fails, the choice of [0129](decisions/0129-recipe-pictures.md) for the small picture goes back to the owner.
+Tried before anything is built on it: in a throwaway container of the app's own image on the Pi, install `sharp` and shrink one JPEG. When that fails, the choice of [0129](../decisions/0129-recipe-pictures.md) for the small picture goes back to the owner.
 
 Done 2026-11-27 23:58: `sharp` 0.35.5 installed in nine seconds from its ready build for arm64, 20 MB with what it brings, and cut the Allerhande picture of 1224 by 900 to 600 by 400 in 121 milliseconds.
 
@@ -29,7 +29,7 @@ Done 2026-11-28 00:04, except the trials: the import was not run against Gemini 
 
 ## 3. Tiles on the Recipes page
 
-- The row becomes the tile of [0130](decisions/0130-recipes-page-as-picture-tiles.md): a grid of at least 150 pixels per tile, the small picture cropped to 4 to 3 with the cart button at its top right, and over its bottom the name and the icons of the products on a band.
+- The row becomes the tile of [0130](../decisions/0130-recipes-page-as-picture-tiles.md): a grid of at least 150 pixels per tile, the small picture cropped to 4 to 3 with the cart button at its top right, and over its bottom the name and the icons of the products on a band.
 - The band, its text colour and the filter on the picture are variables in `styles.css`; the themes that were approved with a value of their own get it in their file. The icons on a tile are drawn as a mask in the colour of the text.
 - Without a picture: the placeholder, the category icon large on a surface of the theme.
 - Select mode: a tap ticks the tile; the tick, or the warning of a recipe with a draft, where the button was.
@@ -37,7 +37,7 @@ Done 2026-11-28 00:04, except the trials: the import was not run against Gemini 
 - With the tile on a phone, the width of the small picture is set.
 - Tests: the page's own tests for tile, placeholder and select mode, and the end-to-end run reaches a tile.
 
-Done 2026-11-28 00:38: the tile of [0130](decisions/0130-recipes-page-as-picture-tiles.md), the variables with a value of their own in 17 themes, the folded corner and the tilt in Sticky, and the large picture on the recipe page. Seen only as a drawing of the tile in all themes, made from the app's theme files; the page itself was not seen in a browser with a picture on it, and the end-to-end run has no recipe with a picture.
+Done 2026-11-28 00:38: the tile of [0130](../decisions/0130-recipes-page-as-picture-tiles.md), the variables with a value of their own in 17 themes, the folded corner and the tilt in Sticky, and the large picture on the recipe page. Seen only as a drawing of the tile in all themes, made from the app's theme files; the page itself was not seen in a browser with a picture on it, and the end-to-end run has no recipe with a picture.
 
 ## 4. The owner's own picture
 
@@ -71,7 +71,7 @@ Seen in the log of the Pi on 2026-11-28: of three imports of Allerhande links, o
 
 Found and done 2026-11-28 01:53: Gemini's link read gives the whole page of an Allerhande recipe, with the address of its picture, when the link is the short form `ah.nl/r/<number>`, and often a thin one without it for the long form. Asked three times for the long link of one recipe: no picture; twice for its short link: the picture both times. The import now reads an Allerhande recipe through its short link; the link that is kept with the recipe stays the one that was pasted. Tried on one recipe; confirmed by the owner on 2026-11-28 02:01 with an import through the app on 1.2.100, a second recipe, which came with its picture.
 
-Done 2026-11-28 01:56 ([0131](decisions/0131-app-reads-a-recipe-page-itself.md)): the app reads a recipe page itself first. Run against one page each of Leukerecepten, Jumbo and BBC Good Food: the name, the servings, every ingredient line, the steps and the picture came out. No import through the app was done with it.
+Done 2026-11-28 01:56 ([0131](../decisions/0131-app-reads-a-recipe-page-itself.md)): the app reads a recipe page itself first. Run against one page each of Leukerecepten, Jumbo and BBC Good Food: the name, the servings, every ingredient line, the steps and the picture came out. No import through the app was done with it.
 
 Done 2026-11-28 01:44: the import sheet reads the clipboard when it opens and fills its empty field with what was copied. An iPhone shows its own "Paste" bubble first, which the owner taps; a refusal leaves the field empty. A tile shows only whole product icons. Neither was seen on a phone.
 

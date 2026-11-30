@@ -1,6 +1,6 @@
 # 0125. A recipe row keeps its ingredient line, and a recipe reads as ingredients and description in one text
 
-- Status: accepted
+- Status: accepted, partly changed by [0128](0128-recipe-source-link.md)
 - Date: 2026-11-27
 - Decided by: the owner
 

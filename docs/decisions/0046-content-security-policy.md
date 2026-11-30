@@ -1,6 +1,6 @@
 # 0046. Content security policy, first in report-only mode
 
-- Status: accepted
+- Status: accepted, partly changed by [0158](0158-content-policy-enforced-by-default.md)
 - Date: 2026-11-13
 - Decided by: the owner
 

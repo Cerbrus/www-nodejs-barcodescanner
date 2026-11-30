@@ -1,6 +1,6 @@
 # 0095. Requests are validated with class-validator under /api/v1
 
-- Status: accepted
+- Status: accepted, partly changed by [0159](0159-the-api-refuses-input-it-does-not-expect.md)
 - Date: not recorded (found afterwards, 2026-11-20)
 - Decided by: not recorded
 - Found afterwards: yes
