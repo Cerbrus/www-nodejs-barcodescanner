@@ -1,0 +1,56 @@
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 14px;
+    border: var(--border-width) var(--border-style) var(--line);
+    border-radius: calc(10px * var(--corner));
+    background: var(--surface);
+    box-shadow: var(--shadow-control);
+    color: var(--text);
+    font-size: 0.95rem;
+    font-weight: 600;
+
+    &:disabled {
+        opacity: 0.5;
+    }
+
+    &.primary {
+        border-color: var(--accent);
+        background: var(--accent);
+        color: var(--accent-text);
+    }
+
+    &.danger {
+        border-color: var(--danger);
+        color: var(--danger);
+    }
+
+    app-icon {
+        font-size: 20px;
+    }
+}
+
+.icon-button {
+    display: flex;
+    padding: 4px;
+    border-radius: calc(8px * var(--corner));
+    color: var(--text-muted);
+
+    &:disabled {
+        opacity: 0.35;
+    }
+
+    &.accent {
+        color: var(--accent);
+    }
+}
+
+.disclosure {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    text-align: left;
+}

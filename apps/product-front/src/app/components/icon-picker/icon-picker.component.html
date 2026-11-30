@@ -1,32 +1,14 @@
-<app-sheet [full]="true" (closed)="closed.emit()">
-    <div class="flex items-start gap-2">
-        <h2 class="page-title min-w-0 grow">{{ 'icons.title' | translate }}</h2>
-        <button type="button" class="btn" [attr.aria-label]="'common.close' | translate" (click)="closed.emit()">
-            <app-icon name="close" />
-        </button>
-    </div>
-    <div class="clearable">
-        <input
-            #field
-            class="field"
-            type="search"
-            autocomplete="off"
-            autocapitalize="off"
-            [placeholder]="'icons.search' | translate"
-            [ngModel]="search()"
-            (ngModelChange)="search.set($event)"
-        />
-        @if (search()) {
-            <button
-                type="button"
-                class="clear-button"
-                [attr.aria-label]="'common.clear' | translate"
-                (click)="search.set(''); field.focus()"
-            >
-                <app-icon name="close" />
-            </button>
-        }
-    </div>
+<app-sheet [heading]="'icons.title' | translate" [full]="true" (closed)="closed.emit()">
+    <button
+        sheetActions
+        type="button"
+        class="btn"
+        [attr.aria-label]="'common.close' | translate"
+        (click)="closed.emit()"
+    >
+        <app-icon name="close" />
+    </button>
+    <app-search-field [placeholder]="'icons.search' | translate" [(text)]="search" />
 
     <div class="grid">
         <button type="button" class="icon none" [class.selected]="!selected()" (click)="picked.emit('')">

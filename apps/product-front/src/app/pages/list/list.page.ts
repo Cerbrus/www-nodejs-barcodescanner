@@ -1,16 +1,16 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { MAX_NOTE_LENGTH } from '@barcodescanner/shared';
 
+import { ConfirmComponent } from '../../components/confirm/confirm.component';
 import { IconComponent } from '../../components/icon/icon.component';
 import { ItemTileComponent } from '../../components/item-tile/item-tile.component';
-import { NewItemFormComponent } from '../../components/new-item-form/new-item-form.component';
+import { NewItemSheetComponent } from '../../components/new-item-sheet/new-item-sheet.component';
+import { SearchFieldComponent } from '../../components/search-field/search-field.component';
 import { SheetComponent } from '../../components/sheet/sheet.component';
 import { ToBuyFlowComponent } from '../../components/to-buy-flow/to-buy-flow.component';
-import { FocusOnShowDirective } from '../../directives/focus-on-show.directive';
 import { withNote } from '../../display-name';
 import { CatalogItem, ListEntry } from '../../models';
 import { hasExactName, matchesName } from '../../name-search';
@@ -28,14 +28,14 @@ interface SearchResult {
     selector: 'app-list-page',
     standalone: true,
     imports: [
-        FormsModule,
         RouterLink,
         TranslatePipe,
+        ConfirmComponent,
         ItemTileComponent,
-        NewItemFormComponent,
+        NewItemSheetComponent,
+        SearchFieldComponent,
         SheetComponent,
         ToBuyFlowComponent,
-        FocusOnShowDirective,
         IconComponent
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,

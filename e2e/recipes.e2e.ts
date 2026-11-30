@@ -70,7 +70,7 @@ test('make a recipe, put it on the list from its row, undo, and add it again thr
     await expect.poll(() => toBuy(request, product.id)).toBe(2);
 
     await page.goto('/#/history');
-    await expect(page.locator('.recipe-line', { hasText: NAME }).first()).toBeVisible();
+    await expect(page.locator('app-history-page .disclosure', { hasText: NAME }).first()).toBeVisible();
 });
 
 test('show the code of a recipe, and lay out the codes of chosen recipes for printing', async ({ page }) => {

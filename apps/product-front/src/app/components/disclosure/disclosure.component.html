@@ -1,0 +1,10 @@
+<button
+    type="button"
+    class="disclosure"
+    [class]="buttonClass()"
+    [attr.aria-expanded]="open()"
+    (click)="open.set(!open())"
+>
+    <ng-content />
+    <app-icon class="muted" [name]="open() ? 'expand_less' : 'expand_more'" />
+</button>

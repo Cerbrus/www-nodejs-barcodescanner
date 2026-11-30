@@ -41,7 +41,7 @@
                     },
                     "apps/product-front/src/assets"
                 ],
-                "styles": ["apps/product-front/src/styles.css"],
+                "styles": ["apps/product-front/src/styles.css", "apps/product-front/src/styles/index.scss"],
                 "scripts": [],
                 "allowedCommonJsDependencies": ["abcjs"]
             },
@@ -50,7 +50,7 @@
                     "budgets": [
                         {
                             "type": "initial",
-                            "maximumWarning": "500kb",
+                            "maximumWarning": "600kb",
                             "maximumError": "1mb"
                         },
                         {

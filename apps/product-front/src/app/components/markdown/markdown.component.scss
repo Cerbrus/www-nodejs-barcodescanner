@@ -1,9 +1,5 @@
-@use 'markdown-text' as *;
-
 app-markdown {
     display: block;
-
-    @include markdown-text;
 
     > div > :last-child {
         margin-bottom: 0;

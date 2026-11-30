@@ -14,7 +14,7 @@ class HostComponent {
 }
 
 describe('FocusOnShowDirective', () => {
-    it('focuses the element when it appears, so Enter presses it', async () => {
+    it('focuses the element when it appears, so Enter presses it, unless switched off', async () => {
         const fixture = TestBed.createComponent(HostComponent);
         document.body.appendChild(fixture.nativeElement);
         await fixture.whenStable();

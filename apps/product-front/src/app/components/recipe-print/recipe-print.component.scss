@@ -7,22 +7,26 @@
     color: var(--print-ink);
     print-color-adjust: exact;
     break-after: page;
+
+    &:last-child {
+        break-after: auto;
+    }
 }
-.leaf:last-child {
-    break-after: auto;
-}
+
 .mark {
     position: absolute;
     background: var(--print-ink);
 }
+
 .cells {
-    display: grid;
     position: absolute;
     top: 5mm;
     left: 5mm;
+    display: grid;
     grid-template-columns: repeat(3, 1fr);
     width: 190mm;
 }
+
 .cell {
     display: flex;
     flex-direction: column;
@@ -31,21 +35,23 @@
     gap: 2mm;
     height: 69mm;
     padding: 3mm;
-}
-.cell-code {
-    width: 50mm;
-    height: 50mm;
-    flex: none;
-}
-.cell-name {
-    display: -webkit-box;
-    max-width: 56mm;
-    overflow: hidden;
-    font-size: 10pt;
-    font-weight: 600;
-    line-height: 1.2;
-    text-align: center;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
+
+    &-code {
+        width: 50mm;
+        height: 50mm;
+        flex: none;
+    }
+
+    &-name {
+        display: -webkit-box;
+        max-width: 56mm;
+        overflow: hidden;
+        font-size: 10pt;
+        font-weight: 600;
+        line-height: 1.2;
+        text-align: center;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+    }
 }

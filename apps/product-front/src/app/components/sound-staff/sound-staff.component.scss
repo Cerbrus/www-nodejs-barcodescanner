@@ -42,18 +42,18 @@ app-sound-staff {
             transform: none;
         }
     }
-}
 
-app-sound-staff[data-size='compact'] {
-    height: 32px;
+    &[data-size='compact'] {
+        height: 32px;
 
-    svg {
-        width: auto;
-        height: 100%;
+        svg {
+            width: auto;
+            height: 100%;
+        }
     }
-}
 
-app-sound-staff:not([data-size='compact']) svg {
-    width: 100%;
-    height: auto;
+    &:not([data-size='compact']) svg {
+        width: 100%;
+        height: auto;
+    }
 }

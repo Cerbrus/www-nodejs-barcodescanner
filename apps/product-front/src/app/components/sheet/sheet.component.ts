@@ -10,6 +10,8 @@ import {
     viewChild
 } from '@angular/core';
 
+let sheetCount = 0;
+
 @Component({
     selector: 'app-sheet',
     standalone: true,
@@ -19,8 +21,11 @@ import {
 })
 export class SheetComponent {
     public readonly full = input(false);
+    public readonly heading = input.required<string>();
 
     public readonly closed = output<void>();
+
+    protected readonly headingId = `sheet-heading-${++sheetCount}`;
 
     private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 

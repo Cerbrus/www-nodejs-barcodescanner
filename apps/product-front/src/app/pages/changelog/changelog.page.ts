@@ -1,11 +1,11 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, of } from 'rxjs';
 
-import { IconComponent } from '../../components/icon/icon.component';
+import { BackLinkComponent } from '../../components/back-link/back-link.component';
+import { DisclosureComponent } from '../../components/disclosure/disclosure.component';
 import { DATE_FORMATS } from '../../date-formats';
 import { Release } from '../../models';
 import { ApiService } from '../../services/api.service';
@@ -13,7 +13,7 @@ import { ApiService } from '../../services/api.service';
 @Component({
     selector: 'app-changelog-page',
     standalone: true,
-    imports: [DatePipe, RouterLink, TranslatePipe, IconComponent],
+    imports: [DatePipe, TranslatePipe, BackLinkComponent, DisclosureComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './changelog.page.html',
     styleUrl: './changelog.page.scss'

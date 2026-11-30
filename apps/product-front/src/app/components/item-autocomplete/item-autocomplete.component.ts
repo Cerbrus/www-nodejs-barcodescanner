@@ -9,7 +9,6 @@ import {
     output,
     signal
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { productNameKey } from '@barcodescanner/shared';
@@ -19,15 +18,17 @@ import { hasExactName, matchesName } from '../../name-search';
 import { ShoppingStore } from '../../services/shopping.store';
 import { IconComponent } from '../icon/icon.component';
 import { ItemIconComponent } from '../item-icon/item-icon.component';
+import { SearchFieldComponent } from '../search-field/search-field.component';
 
 const MAX_OPTIONS = 8;
+const ARROW_STEPS: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 };
 
 let listCount = 0;
 
 @Component({
     selector: 'app-item-autocomplete',
     standalone: true,
-    imports: [FormsModule, TranslatePipe, ItemIconComponent, IconComponent],
+    imports: [TranslatePipe, ItemIconComponent, SearchFieldComponent, IconComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './item-autocomplete.component.html',
     styleUrl: './item-autocomplete.component.scss'
@@ -77,7 +78,7 @@ export class ItemAutocompleteComponent {
     });
 
     protected readonly activeId = computed(() =>
-        this.open() && this.choiceCount() ? this.optionId(this.active()) : null
+        this.open() && this.choiceCount() ? this.optionId(this.active()) : undefined
     );
 
     private readonly store = inject(ShoppingStore);
@@ -87,20 +88,16 @@ export class ItemAutocompleteComponent {
         this.picked.emit(item);
     }
 
-    protected pickActive(): void {
-        const item = this.options()[this.active()];
-        if (item) {
-            this.pick(item);
-        } else if (this.canCreate()) {
-            this.createNew();
-        }
-    }
-
-    protected move(step: number): void {
-        const count = this.choiceCount();
-        if (count) {
-            this.focused.set(true);
-            this.active.update((index) => (index + step + count) % count);
+    protected onKey(event: KeyboardEvent): void {
+        const step = ARROW_STEPS[event.key];
+        if (event.key === 'Escape') {
+            this.focused.set(false);
+        } else if (step) {
+            event.preventDefault();
+            this.move(step);
+        } else if (event.key === 'Enter') {
+            event.preventDefault();
+            this.pickActive();
         }
     }
 
@@ -111,6 +108,23 @@ export class ItemAutocompleteComponent {
     protected createNew(): void {
         this.focused.set(false);
         this.create.emit(this.text().trim());
+    }
+
+    private pickActive(): void {
+        const item = this.options()[this.active()];
+        if (item) {
+            this.pick(item);
+        } else if (this.canCreate()) {
+            this.createNew();
+        }
+    }
+
+    private move(step: number): void {
+        const count = this.choiceCount();
+        if (count) {
+            this.focused.set(true);
+            this.active.update((index) => (index + step + count) % count);
+        }
     }
 
     private rank(item: CatalogItem, key: string): number {

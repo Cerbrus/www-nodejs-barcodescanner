@@ -1,0 +1,23 @@
+<button
+    type="button"
+    class="btn primary basis-0 grow"
+    [appFocusOnShow]="focusSubmit()"
+    [attr.aria-label]="showLabel() ? null : submitLabel()"
+    [attr.aria-busy]="busy() || null"
+    [disabled]="submitDisabled()"
+    (click)="submitted.emit()"
+>
+    <app-icon [name]="submitIcon()" />
+    @if (showLabel()) {
+        {{ submitLabel() }}
+    }
+</button>
+<button
+    type="button"
+    class="btn"
+    [attr.aria-label]="'common.cancel' | translate"
+    [disabled]="busy()"
+    (click)="cancelled.emit()"
+>
+    <app-icon name="close" />
+</button>

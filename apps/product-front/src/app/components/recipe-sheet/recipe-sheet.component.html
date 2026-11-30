@@ -1,25 +1,23 @@
-<app-sheet (closed)="closed.emit()">
-    <h2 class="page-title">{{ name() }}</h2>
-
-    <div class="choices">
+<app-sheet [heading]="name()" (closed)="closed.emit()">
+    <div class="check-list">
         @for (row of rows(); track row.index) {
             @if (row.item?.draft) {
-                <div class="choice draft">
-                    <span class="choice-icon"><app-item-icon [item]="row.item" /></span>
+                <div class="choice check-item check-row draft">
+                    <app-item-icon size="sm" [boxed]="true" [item]="row.item" />
                     <span class="choice-name">{{ row.item.name }}</span>
                     @if (row.ingredient.note) {
                         <span class="choice-note">{{ row.ingredient.note }}</span>
                     }
                 </div>
             } @else if (row.item; as item) {
-                <label class="choice">
+                <label class="choice check-item check-row">
                     <input
                         type="checkbox"
                         [id]="'recipe-choice-' + row.index"
                         [checked]="!unticked().has(row.index)"
                         (change)="toggle(row.index)"
                     />
-                    <span class="choice-icon"><app-item-icon [item]="item" /></span>
+                    <app-item-icon size="sm" [boxed]="true" [item]="item" />
                     <span class="choice-name">{{ item.name }}</span>
                     @if (row.ingredient.note) {
                         <span class="choice-note">{{ row.ingredient.note }}</span>
@@ -34,7 +32,7 @@
                     }
                 </label>
             } @else {
-                <div class="choice unknown">
+                <div class="choice check-item check-row unknown">
                     <span class="choice-name">
                         {{ 'recipe.unknownProduct' | translate: { id: row.ingredient.catalogItemId } }}
                     </span>
@@ -47,24 +45,18 @@
     </div>
 
     @if (savable()) {
-        <label class="keep">
+        <label class="keep check-row">
             <input type="checkbox" id="recipe-keep" [checked]="save()" (change)="save.set(!save())" />
             {{ 'recipe.keep' | translate }}
         </label>
     }
 
-    <div class="mt-4 flex gap-2">
-        <button
-            type="button"
-            class="btn primary basis-0 grow"
-            [disabled]="!chosen().length"
-            (click)="confirmed.emit({ ingredients: chosen(), save: savable() && save() })"
-        >
-            <app-icon name="add_shopping_cart" />
-            {{ 'recipe.products' | translate: { count: chosen().length } }}
-        </button>
-        <button type="button" class="btn" [attr.aria-label]="'common.cancel' | translate" (click)="closed.emit()">
-            <app-icon name="close" />
-        </button>
-    </div>
+    <app-sheet-actions
+        submitIcon="add_shopping_cart"
+        [submitLabel]="'recipe.products' | translate: { count: chosen().length }"
+        [showLabel]="true"
+        [submitDisabled]="!chosen().length"
+        (submitted)="confirmed.emit({ ingredients: chosen(), save: savable() && save() })"
+        (cancelled)="closed.emit()"
+    />
 </app-sheet>

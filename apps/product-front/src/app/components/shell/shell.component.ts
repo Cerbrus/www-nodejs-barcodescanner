@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, ElementRef, effect, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -21,6 +21,7 @@ import { IconComponent } from '../icon/icon.component';
 import { RecipePrintComponent } from '../recipe-print/recipe-print.component';
 import { RemarkPointerDirective } from '../remark-sheet/remark-pointer.directive';
 import { RemarkSheetComponent } from '../remark-sheet/remark-sheet.component';
+import { ToastsComponent } from '../toasts/toasts.component';
 
 interface NavLink {
     route: string;
@@ -41,6 +42,7 @@ interface NavLink {
         RecipePrintComponent,
         RemarkPointerDirective,
         RemarkSheetComponent,
+        ToastsComponent,
         IconComponent
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -50,7 +52,6 @@ interface NavLink {
 export class ShellComponent {
     protected readonly dates = DATE_FORMATS;
     protected readonly store = inject(ShoppingStore);
-    protected readonly toasts = inject(ToastService);
     protected readonly remarks = inject(RemarkService);
     protected readonly inboxCount = this.store.waiting;
     protected readonly refreshing = signal(false);
@@ -59,6 +60,7 @@ export class ShellComponent {
     private readonly router = inject(Router);
     private readonly pullRefresh = inject(PullRefreshService);
     private readonly translate = inject(TranslateService);
+    private readonly toasts = inject(ToastService);
 
     protected readonly links: Array<NavLink> = [
         { route: '/list', label: 'nav.list', icon: 'shopping_cart' },
@@ -68,24 +70,7 @@ export class ShellComponent {
         { route: '/system', label: 'nav.system', icon: 'settings' }
     ];
 
-    private readonly toastHost = viewChild<ElementRef<HTMLElement>>('toastHost');
-    private toastsOnTop = false;
-
     constructor() {
-        effect(() => {
-            const host = this.toastHost()?.nativeElement;
-            const shown = this.toasts.toasts().length;
-            if (!host?.showPopover) {
-                return;
-            }
-            if (this.toastsOnTop) {
-                host.hidePopover();
-            }
-            if (shown) {
-                host.showPopover();
-            }
-            this.toastsOnTop = shown > 0;
-        });
         effect(() => {
             const count = this.inboxCount();
             if (this.store.loaded() && 'setAppBadge' in navigator) {

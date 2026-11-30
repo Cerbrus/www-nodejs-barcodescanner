@@ -40,9 +40,7 @@
         }
         @for (row of drafts(); track row.item.id) {
             <a class="card draft flex items-center gap-3" [routerLink]="['/catalog', row.item.id]">
-                <span class="neutral-tile h-8 w-8 shrink-0 rounded-lg p-1">
-                    <app-item-icon [item]="row.item" />
-                </span>
+                <app-item-icon [boxed]="true" [item]="row.item" />
                 <span class="min-w-0 grow truncate font-semibold">{{ row.item.name }}</span>
                 <span class="muted shrink-0 text-sm">{{ row.section?.name }}</span>
                 <app-icon class="muted" name="chevron_right" />

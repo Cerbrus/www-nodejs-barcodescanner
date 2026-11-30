@@ -13,8 +13,8 @@ import {
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { Cut, MOST_ZOOM, Size, WHOLE, cutRegion, cutSize, fitCut, movedCut, shownSize } from '../../picture-cut';
-import { IconComponent } from '../icon/icon.component';
 import { SheetComponent } from '../sheet/sheet.component';
+import { SheetActionsComponent } from '../sheet-actions/sheet-actions.component';
 
 const PICTURE_TYPE = 'image/jpeg';
 const PICTURE_QUALITY = 0.9;
@@ -23,7 +23,7 @@ const PERCENT = 100;
 @Component({
     selector: 'app-picture-cut',
     standalone: true,
-    imports: [TranslatePipe, SheetComponent, IconComponent],
+    imports: [TranslatePipe, SheetComponent, SheetActionsComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './picture-cut.component.html',
     styleUrl: './picture-cut.component.scss'

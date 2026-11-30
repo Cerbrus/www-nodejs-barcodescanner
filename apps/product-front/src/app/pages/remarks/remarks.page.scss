@@ -1,43 +1,21 @@
 .kind {
+    color: var(--text-muted);
     font-size: 20px;
-    color: var(--text-muted);
+
+    &.bug {
+        color: var(--danger);
+    }
+
+    &.wish {
+        color: var(--accent);
+    }
 }
-.kind.bug {
-    color: var(--danger);
-}
-.kind.wish {
-    color: var(--accent);
-}
-.state {
-    padding: 2px 8px;
-    border-radius: calc(8px * var(--corner));
-    background: var(--line);
-    font-size: 0.75rem;
-    font-weight: 700;
-}
-.group {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    width: 100%;
-    margin-top: 12px;
-    padding: 8px 4px;
-    color: var(--text-muted);
-    font-weight: 600;
-}
+
 .btn.small {
     padding: 4px 10px;
     font-size: 0.85rem;
 }
-.menu-anchor {
-    position: relative;
-}
-.backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 10;
-    cursor: default;
-}
+
 .menu {
     position: absolute;
     top: 100%;
@@ -50,26 +28,42 @@
     border-radius: calc(10px * var(--corner));
     background: var(--surface);
     box-shadow: var(--shadow-float);
+
+    &-anchor {
+        position: relative;
+    }
+
+    button {
+        display: flex;
+        flex-direction: row-reverse;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        padding: 8px 10px;
+        border-radius: calc(8px * var(--corner));
+
+        &:hover {
+            background: var(--line);
+        }
+    }
 }
-.menu button {
-    display: flex;
-    flex-direction: row-reverse;
-    align-items: center;
-    gap: 8px;
-    width: 100%;
-    padding: 8px 10px;
-    border-radius: calc(8px * var(--corner));
+
+.backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    cursor: default;
 }
-.menu button:hover {
-    background: var(--line);
-}
+
 .text {
     margin-top: 6px;
 }
+
 .where {
     margin-top: 4px;
     overflow-wrap: anywhere;
 }
+
 .issue {
     display: inline-flex;
     align-items: center;
@@ -78,10 +72,12 @@
     color: var(--accent);
     font-size: 0.85rem;
     font-weight: 600;
+
+    app-icon {
+        font-size: 16px;
+    }
 }
-.issue app-icon {
-    font-size: 16px;
-}
+
 .progress {
     display: flex;
     align-items: center;
@@ -89,25 +85,29 @@
     margin-top: 4px;
     color: var(--text-muted);
     font-size: 0.85rem;
+
+    app-icon {
+        font-size: 16px;
+    }
+
+    &.done {
+        color: var(--accent);
+    }
 }
-.progress app-icon {
-    font-size: 16px;
-}
-.progress.done {
-    color: var(--accent);
-}
+
 .option {
     display: flex;
     align-items: center;
     gap: 8px;
     margin-top: 8px;
     font-size: 0.9rem;
+
+    input {
+        width: 18px;
+        height: 18px;
+    }
 }
-.option input {
-    width: 18px;
-    height: 18px;
-    accent-color: var(--accent);
-}
+
 .preview {
     max-height: 36dvh;
     padding: 10px;
@@ -115,11 +115,12 @@
     border: var(--border-width) var(--border-style) var(--line);
     border-radius: calc(10px * var(--corner));
     background: var(--page);
-}
-.preview pre {
-    margin-top: 6px;
-    font-family: inherit;
-    font-size: 0.8rem;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
+
+    pre {
+        margin-top: 6px;
+        font-family: inherit;
+        font-size: 0.8rem;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
 }

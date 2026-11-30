@@ -18,8 +18,7 @@ import { IconName } from '../../icon-names';
 import { CatalogItem } from '../../models';
 import { ShoppingStore } from '../../services/shopping.store';
 import { IconComponent } from '../icon/icon.component';
-import { IconPickerComponent } from '../icon-picker/icon-picker.component';
-import { ItemIconComponent } from '../item-icon/item-icon.component';
+import { IconChoiceComponent } from '../icon-choice/icon-choice.component';
 
 const SECTION_KEYWORDS: Record<string, Array<string>> = {
     zuivel: [
@@ -109,7 +108,7 @@ const SECTION_KEYWORDS: Record<string, Array<string>> = {
 @Component({
     selector: 'app-new-item-form',
     standalone: true,
-    imports: [FormsModule, TranslatePipe, IconPickerComponent, ItemIconComponent, IconComponent],
+    imports: [FormsModule, TranslatePipe, IconChoiceComponent, IconComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './new-item-form.component.html'
 })
@@ -130,7 +129,6 @@ export class NewItemFormComponent {
     protected readonly sectionId = linkedSignal(() => this.guessedSectionId() ?? this.store.sections()[0]?.id ?? '');
     protected readonly icon = linkedSignal(() => this.initialIcon() ?? '');
     protected readonly emoji = signal('');
-    protected readonly pickingIcon = signal(false);
     protected readonly busy = signal(false);
 
     protected readonly preview = computed(() => ({
@@ -150,11 +148,6 @@ export class NewItemFormComponent {
             keywords.some((word) => text.includes(word))
         )?.[0];
     });
-
-    protected chooseIcon(icon: string): void {
-        this.icon.set(icon);
-        this.pickingIcon.set(false);
-    }
 
     protected create(): void {
         this.busy.set(true);

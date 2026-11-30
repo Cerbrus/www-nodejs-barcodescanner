@@ -8,7 +8,8 @@ import { ThemeService } from './theme.service';
 
 const SOURCE_FOLDER = join(process.cwd(), 'apps/product-front/src');
 const SKIN_RULE = /:root\[data-skin='([a-z]+)'\] \{([^}]*)\}/g;
-const SHARED_FILES = ['comic-shape.css'];
+const THEME_FOLDER = 'styles/themes';
+const SHARED_FILES = ['_comic-shape.scss'];
 const BOOT_SCRIPT_SKIN = "localStorage.getItem('shownSkin') || localStorage.getItem('skin')";
 const BOOT_RULE = /html\[data-skin='([a-z]+)'\] \{([^}]*)\}/g;
 const SKIN_COLOUR = /--(page|surface|line): ([^;]+);/g;
@@ -148,14 +149,14 @@ describe('ThemeService', () => {
 
     it('has a file of its own with its colours, a name in both languages and start colours for every theme', () => {
         const named = SKINS.filter((skin) => skin !== 'default');
-        const files = readdirSync(join(SOURCE_FOLDER, 'themes')).filter((file) => !SHARED_FILES.includes(file));
+        const files = readdirSync(join(SOURCE_FOLDER, THEME_FOLDER)).filter((file) => !SHARED_FILES.includes(file));
         const styled: Record<string, Record<string, string>> = Object.assign(
             {},
-            ...files.map((file) => colours(source(`themes/${file}`), SKIN_RULE, SKIN_COLOUR))
+            ...files.map((file) => colours(source(`${THEME_FOLDER}/${file}`), SKIN_RULE, SKIN_COLOUR))
         );
         const booted = colours(source('index.html'), BOOT_RULE, BOOT_COLOUR);
 
-        expect(files.sort()).toEqual(named.map((skin) => `${skin}.css`).sort());
+        expect(files.sort()).toEqual(named.map((skin) => `_${skin}.scss`).sort());
         expect(Object.keys(styled).sort()).toEqual([...named].sort());
         expect(booted).toEqual(styled);
         expect(source('index.html')).toContain(BOOT_SCRIPT_SKIN);
@@ -173,9 +174,9 @@ describe('ThemeService', () => {
 
     it('writes the text on toasts and danger marks readably in every theme, light and dark', () => {
         const standard = source('styles.css');
-        const unreadable = readdirSync(join(SOURCE_FOLDER, 'themes')).flatMap((file) =>
+        const unreadable = readdirSync(join(SOURCE_FOLDER, THEME_FOLDER)).flatMap((file) =>
             COLOUR_PAIRS.flatMap(([background, text]) => {
-                const theme = source(`themes/${file}`);
+                const theme = source(`${THEME_FOLDER}/${file}`);
                 const backgrounds = variable(theme, background) ?? variable(standard, background);
                 const texts = variable(theme, text) ?? variable(standard, text);
 

@@ -1,10 +1,13 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Observable, debounceTime, startWith, switchMap, tap } from 'rxjs';
 
+import { ScanResult } from '@barcodescanner/shared';
+
+import { BackLinkComponent } from '../../components/back-link/back-link.component';
+import { DisclosureComponent } from '../../components/disclosure/disclosure.component';
 import { IconComponent } from '../../components/icon/icon.component';
 import { NamingPromptComponent } from '../../components/naming-prompt/naming-prompt.component';
 import { sourceNames } from '../../connectors';
@@ -17,17 +20,27 @@ import { PullRefreshService } from '../../services/pull-refresh.service';
 import { ShoppingStore } from '../../services/shopping.store';
 
 const REFRESH_DELAY_MILLISECONDS = 200;
+const RESULT_TONES: Partial<Record<ScanResult, 'accent' | 'warning'>> = {
+    added: 'accent',
+    incremented: 'accent',
+    collected: 'accent',
+    recipe: 'accent',
+    needs_name: 'warning',
+    not_on_list: 'warning',
+    recipe_partial: 'warning'
+};
 
 @Component({
     selector: 'app-history-page',
     standalone: true,
-    imports: [DatePipe, NamingPromptComponent, RouterLink, TranslatePipe, IconComponent],
+    imports: [DatePipe, NamingPromptComponent, TranslatePipe, BackLinkComponent, DisclosureComponent, IconComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './history.page.html',
     styleUrl: './history.page.scss'
 })
 export class HistoryPage {
     protected readonly dates = DATE_FORMATS;
+    protected readonly resultTones = RESULT_TONES;
     protected readonly scans = signal<Array<Scan>>([]);
     protected readonly loaded = signal(false);
     protected readonly namingCode = signal<string | undefined>(undefined);

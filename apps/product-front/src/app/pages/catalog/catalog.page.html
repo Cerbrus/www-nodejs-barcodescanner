@@ -1,45 +1,20 @@
 <div class="page">
-    <a class="back-bar" routerLink="/system">
-        <app-icon name="arrow_back" />
-        {{ 'nav.system' | translate }}
-    </a>
+    <app-back-link path="/system" label="nav.system" />
     <h1 class="page-title">{{ 'catalog.title' | translate }}</h1>
-    <div class="clearable">
-        <input
-            #field
-            class="field"
-            type="search"
-            autocomplete="off"
-            [placeholder]="'catalog.searchPlaceholder' | translate"
-            [ngModel]="search()"
-            (ngModelChange)="search.set($event)"
-        />
-        @if (search()) {
-            <button
-                type="button"
-                class="clear-button"
-                [attr.aria-label]="'common.clear' | translate"
-                (click)="search.set(''); field.focus()"
-            >
-                <app-icon name="close" />
-            </button>
-        }
-    </div>
+    <app-search-field [placeholder]="'catalog.searchPlaceholder' | translate" [(text)]="search" />
 
     <div class="mt-3 flex flex-col gap-2">
         @for (group of groups(); track group.section.id) {
             <section class="card p-0">
-                <button
-                    type="button"
-                    class="flex w-full items-center gap-2 p-3 text-left"
-                    [attr.aria-expanded]="isOpen(group.section.id)"
-                    (click)="toggle(group.section.id)"
+                <app-disclosure
+                    buttonClass="gap-2 p-3"
+                    [open]="isOpen(group.section.id)"
+                    (openChange)="toggle(group.section.id)"
                 >
                     <span class="text-xl">{{ group.section.emoji }}</span>
                     <span class="grow font-semibold">{{ group.section.name }}</span>
                     <span class="muted text-sm">{{ group.rows.length }}</span>
-                    <app-icon class="muted" [name]="isOpen(group.section.id) ? 'expand_less' : 'expand_more'" />
-                </button>
+                </app-disclosure>
                 @if (isOpen(group.section.id)) {
                     <div class="tile-grid p-3 pt-0">
                         @for (item of group.rows; track item.id) {

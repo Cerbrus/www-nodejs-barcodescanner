@@ -40,56 +40,20 @@
             </a>
         }
     </div>
-    <div class="clearable">
-        <input
-            #field
-            id="recipe-search"
-            class="field"
-            type="search"
-            autocomplete="off"
-            [placeholder]="'recipe.searchPlaceholder' | translate"
-            [ngModel]="search()"
-            (ngModelChange)="search.set($event)"
-        />
-        @if (search()) {
-            <button
-                type="button"
-                class="clear-button"
-                [attr.aria-label]="'common.clear' | translate"
-                (click)="search.set(''); field.focus()"
-            >
-                <app-icon name="close" />
-            </button>
-        }
-    </div>
+    <app-search-field
+        fieldId="recipe-search"
+        [placeholder]="'recipe.searchPlaceholder' | translate"
+        [(text)]="search"
+    />
 
     @if (usedCategories().length > 1) {
-        <div class="segments wide categories mt-3">
-            <button
-                type="button"
-                class="segment"
-                [class.chosen]="!shownCategory()"
-                [attr.aria-pressed]="!shownCategory()"
-                [attr.aria-label]="'recipe.allCategories' | translate"
-                [title]="'recipe.allCategories' | translate"
-                (click)="category.set(undefined)"
-            >
-                <app-icon name="apps" />
-            </button>
-            @for (option of usedCategories(); track option) {
-                <button
-                    type="button"
-                    class="segment"
-                    [class.chosen]="shownCategory() === option"
-                    [attr.aria-pressed]="shownCategory() === option"
-                    [attr.aria-label]="'recipe.categories.' + option | translate"
-                    [title]="'recipe.categories.' + option | translate"
-                    (click)="choose(option)"
-                >
-                    <app-icon [name]="categoryIcons[option]" />
-                </button>
-            }
-        </div>
+        <app-segments
+            class="categories mt-3"
+            [wide]="true"
+            [options]="categorySegments()"
+            [value]="shownCategory()"
+            (picked)="choose($event)"
+        />
     }
 
     @for (group of groups(); track group.category) {
@@ -101,9 +65,9 @@
             @for (row of group.rows; track row.recipe.id) {
                 @if (selecting()) {
                     <label
-                        class="recipe choosing"
+                        class="recipe card choosing"
                         [class.unprintable]="!row.printable"
-                        [class.chosen]="selected().has(row.recipe.id)"
+                        [class.selected]="selected().has(row.recipe.id)"
                     >
                         <ng-container [ngTemplateOutlet]="face" [ngTemplateOutletContext]="{ $implicit: row }" />
                         @if (!row.printable) {
@@ -125,7 +89,7 @@
                         />
                     </label>
                 } @else {
-                    <div class="recipe">
+                    <div class="recipe card">
                         <a class="recipe-link" [routerLink]="['/recipes', row.recipe.id]">
                             <ng-container [ngTemplateOutlet]="face" [ngTemplateOutletContext]="{ $implicit: row }" />
                         </a>
@@ -175,11 +139,10 @@
 </ng-template>
 
 @if (importing()) {
-    <app-sheet (closed)="closeImport()">
-        <h2 class="page-title">{{ 'recipe.import' | translate }}</h2>
+    <app-sheet [heading]="'recipe.import' | translate" (closed)="closeImport()">
         <textarea
             id="recipe-source"
-            class="field"
+            class="field resize-y"
             rows="6"
             autocomplete="off"
             [attr.maxlength]="sourceLimit"
@@ -193,27 +156,14 @@
             <div class="busy-bar mt-3" role="progressbar" [attr.aria-label]="'recipe.importing' | translate"></div>
         }
 
-        <div class="mt-4 flex gap-2">
-            <button
-                type="button"
-                class="btn primary basis-0 grow"
-                [attr.aria-label]="'recipe.import' | translate"
-                [attr.aria-busy]="busy()"
-                [disabled]="busy() || !source().trim()"
-                (click)="importRecipe()"
-            >
-                <app-icon [name]="busy() ? 'schedule' : 'add_link'" />
-            </button>
-            <button
-                type="button"
-                class="btn"
-                [attr.aria-label]="'common.cancel' | translate"
-                [disabled]="busy()"
-                (click)="closeImport()"
-            >
-                <app-icon name="close" />
-            </button>
-        </div>
+        <app-sheet-actions
+            [submitIcon]="busy() ? 'schedule' : 'add_link'"
+            [submitLabel]="'recipe.import' | translate"
+            [submitDisabled]="busy() || !source().trim()"
+            [busy]="busy()"
+            (submitted)="importRecipe()"
+            (cancelled)="closeImport()"
+        />
     </app-sheet>
 }
 

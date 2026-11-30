@@ -1,0 +1,23 @@
+@for (option of options(); track option.label) {
+    @let chosen = option.value === value();
+    <button
+        type="button"
+        class="segment"
+        [class.chosen]="chosen"
+        [attr.aria-pressed]="chosen"
+        [attr.aria-expanded]="option.expanded ?? null"
+        [attr.aria-label]="labels() === 'shown' ? null : (option.label | translate)"
+        [attr.title]="labels() === 'hidden' ? (option.label | translate) : null"
+        (click)="pick(option)"
+    >
+        @if (option.icon; as icon) {
+            <app-icon [name]="icon" />
+        }
+        {{ option.text }}
+        @if (labels() === 'shown') {
+            {{ option.label | translate }}
+        } @else if (labels() === 'chosen' && chosen) {
+            {{ option.shortLabel ?? option.label | translate }}
+        }
+    </button>
+}

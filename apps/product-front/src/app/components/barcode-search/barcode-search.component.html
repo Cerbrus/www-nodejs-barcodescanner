@@ -1,4 +1,4 @@
-<app-sheet (closed)="closed.emit()">
+<app-sheet [heading]="'item.searchBarcodes' | translate" (closed)="closed.emit()">
     <form class="flex gap-2" (ngSubmit)="search()">
         <input
             id="barcode-search-words"
@@ -21,15 +21,19 @@
     </form>
 
     @if (rows(); as rows) {
-        <div class="hits">
+        <div class="hits check-list mt-3">
             @for (row of rows; track row.candidate.code) {
-                <div class="hit" [class.taken]="row.candidate.catalogItem" [class.shop-code]="row.candidate.shopCode">
+                <div
+                    class="hit check-item"
+                    [class.taken]="row.candidate.catalogItem"
+                    [class.shop-code]="row.candidate.shopCode"
+                >
                     @if (row.candidate.catalogItem) {
-                        <div class="hit-row">
+                        <div class="hit-row check-row">
                             <ng-container *ngTemplateOutlet="hitText" />
                         </div>
                     } @else {
-                        <label class="hit-row">
+                        <label class="hit-row check-row">
                             <input
                                 type="checkbox"
                                 [id]="'barcode-hit-' + row.candidate.code"
@@ -81,13 +85,12 @@
         <p class="empty">{{ 'common.loading' | translate }}</p>
     }
 
-    <div class="mt-4 flex gap-2">
-        <button type="button" class="btn primary basis-0 grow" [disabled]="!notes().size || saving()" (click)="link()">
-            <app-icon name="add_link" />
-            {{ 'barcodeSearch.link' | translate: { count: notes().size } }}
-        </button>
-        <button type="button" class="btn" [attr.aria-label]="'common.cancel' | translate" (click)="closed.emit()">
-            <app-icon name="close" />
-        </button>
-    </div>
+    <app-sheet-actions
+        submitIcon="add_link"
+        [submitLabel]="'barcodeSearch.link' | translate: { count: notes().size }"
+        [showLabel]="true"
+        [submitDisabled]="!notes().size || saving()"
+        (submitted)="link()"
+        (cancelled)="closed.emit()"
+    />
 </app-sheet>

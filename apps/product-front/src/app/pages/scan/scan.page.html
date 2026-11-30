@@ -40,11 +40,11 @@
 
 @if (collecting()) {
     <div class="list">
-        <app-to-buy-flow />
+        <app-to-buy-flow class="mx-auto block max-w-180" />
     </div>
 }
 
-<div class="drawer">
+<div class="relative flex-none">
     <button
         type="button"
         class="handle"
@@ -60,7 +60,7 @@
     </button>
     <div class="fold" [class.open]="manualOpen()" [attr.inert]="manualOpen() ? null : ''">
         <div class="fold-inner">
-            <form class="manual" (ngSubmit)="submitManual()">
+            <form class="manual flex gap-2 bg-(--surface) px-3 py-2.5" (ngSubmit)="submitManual()">
                 <input
                     class="field"
                     type="text"
@@ -69,6 +69,7 @@
                     autocomplete="off"
                     pattern="[0-9]*"
                     [placeholder]="'scan.manualPlaceholder' | translate"
+                    [attr.aria-label]="'scan.manualPlaceholder' | translate"
                     [ngModel]="manualCode()"
                     (ngModelChange)="manualCode.set($event)"
                 />

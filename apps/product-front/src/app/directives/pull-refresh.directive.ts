@@ -7,6 +7,7 @@ const PULL_RESISTANCE = 0.5;
     selector: '[appPullRefresh]',
     standalone: true,
     host: {
+        class: 'pull-refresh',
         '[class.pulling]': 'pull() > 0',
         '[style.--pull]': 'pull() + "px"',
         '[attr.data-pull-ready]': 'pull() >= threshold ? "" : null'

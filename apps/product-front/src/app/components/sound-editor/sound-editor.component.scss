@@ -3,32 +3,26 @@
     grid-template-columns: 1fr auto;
     gap: 4px 8px;
     padding: 8px 0;
-    border-bottom: 1px var(--border-style) var(--line);
+    border-bottom: var(--border-width) var(--border-style) var(--line);
 }
+
 .slider {
     display: flex;
     align-items: center;
     gap: 8px;
     grid-column: 1 / -1;
+
+    input {
+        flex: 1;
+    }
+
+    span {
+        min-width: 7.5rem;
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+    }
 }
-.slider input {
-    flex: 1;
-    accent-color: var(--accent);
-}
-.slider span {
-    min-width: 7.5rem;
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-}
-.icon {
-    display: flex;
-    padding: 4px;
-    border-radius: calc(8px * var(--corner));
-    color: var(--text-muted);
-}
-.icon:disabled {
-    opacity: 0.35;
-}
+
 .problem {
     color: var(--danger);
 }

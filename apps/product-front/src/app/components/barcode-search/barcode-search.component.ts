@@ -22,11 +22,12 @@ import { ApiService } from '../../services/api.service';
 import { ShoppingStore } from '../../services/shopping.store';
 import { IconComponent } from '../icon/icon.component';
 import { SheetComponent } from '../sheet/sheet.component';
+import { SheetActionsComponent } from '../sheet-actions/sheet-actions.component';
 
 @Component({
     selector: 'app-barcode-search',
     standalone: true,
-    imports: [FormsModule, NgTemplateOutlet, TranslatePipe, SheetComponent, IconComponent],
+    imports: [FormsModule, NgTemplateOutlet, TranslatePipe, SheetComponent, SheetActionsComponent, IconComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './barcode-search.component.html',
     styleUrl: './barcode-search.component.scss'

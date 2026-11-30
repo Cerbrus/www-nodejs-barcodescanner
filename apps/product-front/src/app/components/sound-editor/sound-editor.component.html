@@ -1,6 +1,4 @@
-<app-sheet (closed)="closed.emit()">
-    <h2 class="page-title">{{ (sound() ? 'sound.editTitle' : 'sound.newTitle') | translate }}</h2>
-
+<app-sheet [heading]="(sound() ? 'sound.editTitle' : 'sound.newTitle') | translate" (closed)="closed.emit()">
     <label class="field-label" for="sound-name">{{ 'sound.nameLabel' | translate }}</label>
     <div class="flex items-center gap-2">
         <input
@@ -51,7 +49,7 @@
                 <div class="flex items-center">
                     <button
                         type="button"
-                        class="icon"
+                        class="icon-button"
                         [disabled]="first"
                         [attr.aria-label]="'sound.moveUp' | translate"
                         (click)="move(index, -1)"
@@ -60,7 +58,7 @@
                     </button>
                     <button
                         type="button"
-                        class="icon"
+                        class="icon-button"
                         [disabled]="last"
                         [attr.aria-label]="'sound.moveDown' | translate"
                         (click)="move(index, 1)"
@@ -69,7 +67,7 @@
                     </button>
                     <button
                         type="button"
-                        class="icon"
+                        class="icon-button"
                         [attr.aria-label]="'sound.remove' | translate"
                         (click)="remove(index)"
                     >
@@ -156,26 +154,14 @@
     }
 
     @if (confirmingDelete()) {
-        <p class="mt-4">{{ 'sound.deleteConfirm' | translate }}</p>
-        <div class="mt-2 flex gap-2">
-            <button
-                type="button"
-                class="btn basis-0 grow"
-                [attr.aria-label]="'common.cancel' | translate"
-                (click)="confirmingDelete.set(false)"
-            >
-                <app-icon name="arrow_back" />
-            </button>
-            <button
-                type="button"
-                class="btn danger confirm basis-0 grow"
-                [attr.aria-label]="'sound.delete' | translate"
-                [disabled]="busy()"
-                (click)="delete()"
-            >
-                <app-icon name="check" />
-            </button>
-        </div>
+        <app-confirm
+            class="mt-4"
+            [question]="'sound.deleteConfirm' | translate"
+            [confirmLabel]="'sound.delete' | translate"
+            [busy]="busy()"
+            (confirmed)="delete()"
+            (cancelled)="confirmingDelete.set(false)"
+        />
     } @else {
         <div class="mt-4 flex gap-2">
             <button

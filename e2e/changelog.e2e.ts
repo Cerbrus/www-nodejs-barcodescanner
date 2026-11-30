@@ -4,7 +4,7 @@ test('open the changelog from the System page and expand a release', async ({ pa
     await page.goto('/#/system');
     await page.locator('a.row.link[href$="/changelog"]').click();
 
-    const releases = page.locator('app-changelog-page .head');
+    const releases = page.locator('app-changelog-page .disclosure');
     await expect(releases.first()).toBeVisible();
     await expect(page.locator('app-changelog-page .notes')).toHaveCount(0);
 

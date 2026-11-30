@@ -16,7 +16,10 @@ import {
 
 import { IconComponent } from '../../components/icon/icon.component';
 import { RecipeSheetComponent } from '../../components/recipe-sheet/recipe-sheet.component';
+import { SearchFieldComponent } from '../../components/search-field/search-field.component';
+import { Segment, SegmentsComponent } from '../../components/segments/segments.component';
 import { SheetComponent } from '../../components/sheet/sheet.component';
+import { SheetActionsComponent } from '../../components/sheet-actions/sheet-actions.component';
 import { Recipe } from '../../models';
 import { matchesName } from '../../name-search';
 import { RECIPE_CATEGORY_ICONS } from '../../recipe-categories';
@@ -34,7 +37,10 @@ import { ShoppingStore } from '../../services/shopping.store';
         RouterLink,
         TranslatePipe,
         RecipeSheetComponent,
+        SearchFieldComponent,
+        SegmentsComponent,
         SheetComponent,
+        SheetActionsComponent,
         IconComponent
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -69,6 +75,15 @@ export class RecipesPage {
     protected readonly shownCategory = computed(() =>
         this.usedCategories().find((category) => category === this.category())
     );
+
+    protected readonly categorySegments = computed((): ReadonlyArray<Segment<RecipeCategory | undefined>> => [
+        { value: undefined, label: 'recipe.allCategories', icon: 'apps' },
+        ...this.usedCategories().map((category) => ({
+            value: category,
+            label: `recipe.categories.${category}`,
+            icon: RECIPE_CATEGORY_ICONS[category]
+        }))
+    ]);
 
     protected readonly groups = computed(() => {
         const term = this.search().trim();
@@ -128,7 +143,7 @@ export class RecipesPage {
         this.failedPictures.update((failed) => new Set(failed).add(recipeId));
     }
 
-    protected choose(category: RecipeCategory): void {
+    protected choose(category: RecipeCategory | undefined): void {
         this.category.set(category === this.shownCategory() ? undefined : category);
     }
 

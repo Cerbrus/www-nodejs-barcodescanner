@@ -32,6 +32,7 @@ import {
 import { FeedbackSettings } from '../../models';
 import { ApiService } from '../../services/api.service';
 import { SoundPlayerService } from '../../services/sound-player.service';
+import { ConfirmComponent } from '../confirm/confirm.component';
 import { IconComponent } from '../icon/icon.component';
 import { SheetComponent } from '../sheet/sheet.component';
 import { SoundStaffComponent } from '../sound-staff/sound-staff.component';
@@ -76,7 +77,7 @@ function pitchOf(kind: SoundBlock['kind'], kept: SoundBlock): Partial<SoundBlock
 @Component({
     selector: 'app-sound-editor',
     standalone: true,
-    imports: [TranslatePipe, SheetComponent, SoundStaffComponent, IconComponent],
+    imports: [TranslatePipe, ConfirmComponent, SheetComponent, SoundStaffComponent, IconComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './sound-editor.component.html',
     styleUrl: './sound-editor.component.scss'

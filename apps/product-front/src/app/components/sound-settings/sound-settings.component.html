@@ -23,7 +23,7 @@
                 </button>
                 <button
                     type="button"
-                    class="icon"
+                    class="icon-button accent"
                     [class.invisible]="!soundOf(row.soundId)"
                     [disabled]="!soundOf(row.soundId)"
                     [attr.aria-label]="'sound.play' | translate"
@@ -67,7 +67,7 @@
                 }
                 <button
                     type="button"
-                    class="icon"
+                    class="icon-button accent"
                     [attr.aria-label]="'sound.play' | translate"
                     (click)="play(sound.id)"
                 >
@@ -75,7 +75,7 @@
                 </button>
                 <button
                     type="button"
-                    class="icon"
+                    class="icon-button accent"
                     [attr.aria-label]="'sound.edit' | translate"
                     (click)="editing.set({ sound })"
                 >
@@ -94,8 +94,10 @@
 }
 
 @if (picking(); as event) {
-    <app-sheet (closed)="picking.set(undefined)">
-        <h2 class="page-title">{{ 'sound.choose' | translate: { event: ('sound.event.' + event | translate) } }}</h2>
+    <app-sheet
+        [heading]="'sound.choose' | translate: { event: ('sound.event.' + event | translate) }"
+        (closed)="picking.set(undefined)"
+    >
         <button
             type="button"
             class="row option"

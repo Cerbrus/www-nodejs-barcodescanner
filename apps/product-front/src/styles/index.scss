@@ -1,0 +1,49 @@
+@use 'sass:meta';
+
+@layer components {
+    @include meta.load-css('icons');
+    @include meta.load-css('page');
+    @include meta.load-css('tiles');
+    @include meta.load-css('forms');
+    @include meta.load-css('buttons');
+    @include meta.load-css('segments');
+    @include meta.load-css('sheet');
+    @include meta.load-css('badges');
+    @include meta.load-css('progress');
+    @include meta.load-css('markdown');
+    @include meta.load-css('pull-refresh');
+}
+
+@media screen {
+    @include meta.load-css('themes/contrast');
+    @include meta.load-css('themes/darcula');
+    @include meta.load-css('themes/solarized');
+    @include meta.load-css('themes/nord');
+    @include meta.load-css('themes/ah');
+    @include meta.load-css('themes/jumbo');
+    @include meta.load-css('themes/console');
+    @include meta.load-css('themes/neon');
+    @include meta.load-css('themes/tron');
+    @include meta.load-css('themes/synthwave');
+    @include meta.load-css('themes/gameboy');
+    @include meta.load-css('themes/commodore');
+    @include meta.load-css('themes/lcd');
+    @include meta.load-css('themes/windows');
+    @include meta.load-css('themes/receipt');
+    @include meta.load-css('themes/comic');
+    @include meta.load-css('themes/ink');
+    @include meta.load-css('themes/blueprint');
+    @include meta.load-css('themes/newspaper');
+    @include meta.load-css('themes/chalkboard');
+    @include meta.load-css('themes/sticky');
+    @include meta.load-css('themes/sixties');
+    @include meta.load-css('themes/seventies');
+    @include meta.load-css('themes/memphis');
+    @include meta.load-css('themes/koningsdag');
+    @include meta.load-css('themes/easter');
+    @include meta.load-css('themes/pride');
+    @include meta.load-css('themes/halloween');
+    @include meta.load-css('themes/sinterklaas');
+    @include meta.load-css('themes/christmas');
+    @include meta.load-css('themes/comic-shape');
+}

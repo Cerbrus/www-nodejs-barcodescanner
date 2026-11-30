@@ -1,10 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { BackLinkComponent } from '../../components/back-link/back-link.component';
+import { DisclosureComponent } from '../../components/disclosure/disclosure.component';
 import { IconComponent } from '../../components/icon/icon.component';
 import { ItemTileComponent } from '../../components/item-tile/item-tile.component';
+import { SearchFieldComponent } from '../../components/search-field/search-field.component';
 import { CatalogItem } from '../../models';
 import { matchesName } from '../../name-search';
 import { ShoppingStore } from '../../services/shopping.store';
@@ -12,7 +14,14 @@ import { ShoppingStore } from '../../services/shopping.store';
 @Component({
     selector: 'app-catalog-page',
     standalone: true,
-    imports: [FormsModule, RouterLink, TranslatePipe, ItemTileComponent, IconComponent],
+    imports: [
+        TranslatePipe,
+        BackLinkComponent,
+        DisclosureComponent,
+        ItemTileComponent,
+        SearchFieldComponent,
+        IconComponent
+    ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './catalog.page.html',
     styleUrl: './catalog.page.scss'

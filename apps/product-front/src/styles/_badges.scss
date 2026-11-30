@@ -1,0 +1,29 @@
+.pill {
+    padding: 2px 8px;
+    border-radius: calc(8px * var(--corner));
+    background: var(--line);
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+
+    &.accent {
+        background: color-mix(in srgb, var(--accent) 22%, transparent);
+    }
+
+    &.warning {
+        background: var(--warning);
+        color: var(--warning-text);
+    }
+}
+
+.count-badge {
+    min-width: 20px;
+    padding: 0 6px;
+    border-radius: calc(10px * var(--corner));
+    background: var(--danger);
+    color: var(--danger-text);
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 20px;
+    text-align: center;
+}

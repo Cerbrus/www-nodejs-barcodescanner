@@ -354,9 +354,9 @@ describe('SoundEditorComponent', () => {
         click(page, 'button.danger');
         await settle();
         expect(api.deleteSound).not.toHaveBeenCalled();
-        expect(texts(page, 'p.mt-4')).toEqual(['sound.deleteConfirm']);
+        expect(texts(page, 'app-confirm p')).toEqual(['sound.deleteConfirm']);
 
-        click(page, 'button.danger.confirm');
+        click(page, 'app-confirm button.danger');
         await settle();
 
         expect(api.deleteSound).toHaveBeenCalledWith('double');

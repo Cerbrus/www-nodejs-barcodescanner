@@ -1,6 +1,7 @@
 .wrap {
     position: relative;
 }
+
 .options {
     margin-top: 4px;
     padding: 4px;
@@ -8,6 +9,7 @@
     border-radius: calc(12px * var(--corner));
     background: var(--surface);
 }
+
 .option {
     display: flex;
     align-items: center;
@@ -17,29 +19,24 @@
     border-radius: calc(8px * var(--corner));
     font-weight: 600;
     text-align: left;
+
+    &:hover,
+    &:focus-visible,
+    &.active {
+        background: var(--page);
+    }
+
+    &.create {
+        color: var(--accent);
+
+        app-icon {
+            width: 32px;
+            font-size: 26px;
+            text-align: center;
+        }
+    }
 }
-.option:hover,
-.option:focus-visible,
-.option.active {
-    background: var(--page);
-}
-.option-icon {
-    width: 32px;
-    height: 32px;
-    flex: 0 0 auto;
-    padding: 4px;
-    border-radius: calc(8px * var(--corner));
-    background: var(--tile-neutral);
-    color: var(--tile-text);
-}
-.option.create {
-    color: var(--accent);
-}
-.option.create app-icon {
-    width: 32px;
-    font-size: 26px;
-    text-align: center;
-}
+
 .none {
     padding: 8px;
     color: var(--text-muted);

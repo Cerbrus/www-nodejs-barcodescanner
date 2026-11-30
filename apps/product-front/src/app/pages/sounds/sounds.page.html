@@ -1,8 +1,5 @@
 <div class="page">
-    <a class="back-bar" routerLink="/system">
-        <app-icon name="arrow_back" />
-        {{ 'nav.system' | translate }}
-    </a>
+    <app-back-link path="/system" label="nav.system" />
     <div class="title-row">
         <h1 class="page-title">{{ 'sound.title' | translate }}</h1>
         <app-play-target />

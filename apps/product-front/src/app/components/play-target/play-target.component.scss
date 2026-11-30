@@ -3,6 +3,7 @@
     display: block;
     flex: none;
 }
+
 .volume {
     position: absolute;
     top: calc(100% + 6px);
@@ -14,8 +15,8 @@
     width: 14rem;
     padding: 10px 12px;
     box-shadow: var(--shadow-float);
-}
-.volume input {
-    flex: 1;
-    accent-color: var(--accent);
+
+    input {
+        flex: 1;
+    }
 }

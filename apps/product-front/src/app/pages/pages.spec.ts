@@ -249,7 +249,7 @@ describe('the smaller pages', () => {
 
             expect(texts(page, '.card .font-semibold')).toEqual(['Melk (vol)', 'inbox.unknownProduct', 'Melk']);
             expect(texts(page, '.card > app-icon')).toEqual(['smartphone', 'barcode_reader', 'barcode_reader']);
-            expect(texts(page, '.result')).toEqual([
+            expect(texts(page, '.pill')).toEqual([
                 'history.result.added',
                 'history.result.needs_name',
                 'history.result.undone'
@@ -273,16 +273,16 @@ describe('the smaller pages', () => {
             );
             const fixture = await open(HistoryPage);
 
-            expect(texts(page, '.recipe-line .font-semibold')).toEqual(['Pannenkoeken', 'Soep']);
-            expect(texts(page, '.recipe-line > app-icon:first-child')).toEqual(['menu_book', 'barcode_reader']);
-            expect(texts(page, '.result')).toEqual(['history.result.recipe', 'history.result.undone']);
+            expect(texts(page, '.disclosure .font-semibold')).toEqual(['Pannenkoeken', 'Soep']);
+            expect(texts(page, '.disclosure > app-icon:first-child')).toEqual(['menu_book', 'barcode_reader']);
+            expect(texts(page, '.pill')).toEqual(['history.result.recipe', 'history.result.undone']);
             expect(page.querySelector('.changes')).toBeNull();
 
-            click(page, '.recipe-line');
+            click(page, '.disclosure');
             await settle(fixture);
             expect(texts(page, '.changes li')).toEqual(['Melk (vol) × 2', 'inbox.unknownProduct × 1']);
 
-            click(page, '.recipe-line');
+            click(page, '.disclosure');
             await settle(fixture);
             expect(page.querySelector('.changes')).toBeNull();
         });

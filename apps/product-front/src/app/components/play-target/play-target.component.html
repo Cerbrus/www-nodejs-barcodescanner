@@ -1,19 +1,4 @@
-<div class="segments">
-    @for (target of targets; track target) {
-        <button
-            type="button"
-            class="segment"
-            [class.chosen]="player.target() === target"
-            [attr.aria-pressed]="player.target() === target"
-            [attr.aria-expanded]="target === 'device' && player.target() === 'device' ? volumeOpen() : null"
-            [attr.aria-label]="'sound.playOn.' + target | translate"
-            [attr.title]="'sound.playOn.' + target | translate"
-            (click)="choose(target)"
-        >
-            <app-icon [name]="icons[target]" />
-        </button>
-    }
-</div>
+<app-segments [options]="segments()" [value]="player.target()" (picked)="choose($event)" />
 
 @if (volumeOpen()) {
     <div class="volume card" role="dialog" [attr.aria-label]="'sound.volume' | translate">

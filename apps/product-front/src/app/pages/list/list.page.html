@@ -1,25 +1,5 @@
 <div class="page">
-    <div class="clearable">
-        <input
-            #field
-            class="field"
-            type="search"
-            autocomplete="off"
-            [placeholder]="'list.searchPlaceholder' | translate"
-            [ngModel]="search()"
-            (ngModelChange)="search.set($event)"
-        />
-        @if (search()) {
-            <button
-                type="button"
-                class="clear-button"
-                [attr.aria-label]="'common.clear' | translate"
-                (click)="search.set(''); field.focus()"
-            >
-                <app-icon name="close" />
-            </button>
-        }
-    </div>
+    <app-search-field [placeholder]="'list.searchPlaceholder' | translate" [(text)]="search" />
 
     @if (search().trim()) {
         <h2 class="section-title">{{ 'list.addFromCatalog' | translate }}</h2>
@@ -76,10 +56,9 @@
 </div>
 
 @if (openEntry(); as entry) {
-    <app-sheet (closed)="closeEntry()">
-        <div class="flex items-start gap-2">
-            <h2 class="page-title min-w-0 grow truncate">{{ entry.catalogItem.name }}</h2>
-            @if (entry.state === 'to_buy') {
+    <app-sheet [heading]="entry.catalogItem.name" (closed)="closeEntry()">
+        @if (entry.state === 'to_buy') {
+            <div sheetActions class="flex gap-2">
                 <a
                     [attr.aria-label]="'list.editItem' | translate"
                     class="btn"
@@ -95,8 +74,8 @@
                 >
                     <app-icon name="check" />
                 </button>
-            }
-        </div>
+            </div>
+        }
 
         @if (entry.state === 'to_buy') {
             <span class="field-label">{{ 'list.quantity' | translate }}</span>
@@ -132,26 +111,12 @@
                 (keyup.enter)="saveNote(entry, note.value)"
             />
         } @else if (confirmingRemove()) {
-            <p>{{ 'list.removeConfirm' | translate: { name: nameOf(entry) } }}</p>
-            <div class="mt-4 flex gap-2">
-                <button
-                    type="button"
-                    class="btn basis-0 grow"
-                    [attr.aria-label]="'common.cancel' | translate"
-                    (click)="confirmingRemove.set(false)"
-                >
-                    <app-icon name="arrow_back" />
-                </button>
-                <button
-                    type="button"
-                    class="btn danger basis-0 grow"
-                    appFocusOnShow
-                    [attr.aria-label]="'common.delete' | translate"
-                    (click)="remove(entry)"
-                >
-                    <app-icon name="check" />
-                </button>
-            </div>
+            <app-confirm
+                [question]="'list.removeConfirm' | translate: { name: nameOf(entry) }"
+                [confirmLabel]="'common.delete' | translate"
+                (confirmed)="remove(entry)"
+                (cancelled)="confirmingRemove.set(false)"
+            />
         } @else {
             <div class="flex gap-2">
                 <button
@@ -183,13 +148,10 @@
 }
 
 @if (creatingName(); as name) {
-    <app-sheet (closed)="creatingName.set(undefined)">
-        <h2 class="page-title">{{ 'naming.newItem' | translate: { name } }}</h2>
-        <app-new-item-form
-            [initialName]="name"
-            [submitLabel]="'list.createAndAdd' | translate"
-            (created)="creatingName.set(undefined); add($event)"
-            (cancelled)="creatingName.set(undefined)"
-        />
-    </app-sheet>
+    <app-new-item-sheet
+        [initialName]="name"
+        [submitLabel]="'list.createAndAdd' | translate"
+        (created)="creatingName.set(undefined); add($event)"
+        (cancelled)="creatingName.set(undefined)"
+    />
 }

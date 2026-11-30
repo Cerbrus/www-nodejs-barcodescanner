@@ -1,21 +1,6 @@
 @if (remarks.draft(); as draft) {
-    <app-sheet (closed)="close()">
-        <h2 class="page-title">{{ 'remark.title' | translate }}</h2>
-
-        <div class="segments wide">
-            @for (option of kinds; track option) {
-                <button
-                    type="button"
-                    class="segment"
-                    [class.chosen]="kind() === option"
-                    [attr.aria-pressed]="kind() === option"
-                    (click)="kind.set(option)"
-                >
-                    <app-icon [name]="icons[option]" />
-                    {{ 'remark.kind.' + option | translate }}
-                </button>
-            }
-        </div>
+    <app-sheet [heading]="'remark.title' | translate" (closed)="close()">
+        <app-segments labels="shown" [wide]="true" [options]="kinds" [(value)]="kind" />
 
         @if (draft.target; as target) {
             <p class="about">

@@ -1,8 +1,5 @@
 <div class="page">
-    <a class="back-bar" routerLink="/system">
-        <app-icon name="arrow_back" />
-        {{ 'nav.system' | translate }}
-    </a>
+    <app-back-link path="/system" label="nav.system" />
     <div class="flex items-center justify-between gap-3">
         <h1 class="page-title">{{ 'history.title' | translate }}</h1>
         <button
@@ -20,12 +17,7 @@
         @for (scan of scans(); track scan.id) {
             @if (scan.title !== undefined && scan.title !== null) {
                 <div class="card py-2" [class.opacity-50]="scan.undoneAt">
-                    <button
-                        type="button"
-                        class="recipe-line"
-                        [attr.aria-expanded]="openScanId() === scan.id"
-                        (click)="toggle(scan.id)"
-                    >
+                    <app-disclosure [open]="openScanId() === scan.id" (openChange)="toggle(scan.id)">
                         <app-icon
                             class="muted"
                             [name]="
@@ -43,11 +35,10 @@
                                 · {{ scan.createdAt | date: dates.seconds }}
                             </span>
                         </span>
-                        <span class="result" [class]="scan.result">
+                        <span class="pill" [class]="resultTones[scan.result] ?? ''">
                             {{ 'history.result.' + (scan.undoneAt ? 'undone' : scan.result) | translate }}
                         </span>
-                        <app-icon class="muted" [name]="openScanId() === scan.id ? 'expand_less' : 'expand_more'" />
-                    </button>
+                    </app-disclosure>
                     @if (openScanId() === scan.id) {
                         <ul class="changes">
                             @for (change of scan.changes ?? []; track $index) {
@@ -84,7 +75,7 @@
                             <app-icon name="cloud_off" />
                         </button>
                     }
-                    <span class="result" [class]="scan.result">
+                    <span class="pill" [class]="resultTones[scan.result] ?? ''">
                         {{ 'history.result.' + (scan.undoneAt ? 'undone' : scan.result) | translate }}
                     </span>
                 </div>

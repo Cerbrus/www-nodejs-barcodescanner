@@ -1,36 +1,13 @@
 <div class="wrap">
-    <div class="clearable">
-        <input
-            #field
-            class="field"
-            type="search"
-            autocomplete="off"
-            autocapitalize="sentences"
-            role="combobox"
-            aria-autocomplete="list"
-            [attr.aria-controls]="listId"
-            [attr.aria-expanded]="open()"
-            [attr.aria-activedescendant]="activeId()"
-            [placeholder]="placeholder()"
-            [ngModel]="text()"
-            (ngModelChange)="text.set($event); focused.set(true)"
-            (focus)="focused.set(true)"
-            (keydown.enter)="$event.preventDefault(); pickActive()"
-            (keydown.arrowdown)="$event.preventDefault(); move(1)"
-            (keydown.arrowup)="$event.preventDefault(); move(-1)"
-            (keydown.escape)="focused.set(false)"
-        />
-        @if (text()) {
-            <button
-                type="button"
-                class="clear-button"
-                [attr.aria-label]="'common.clear' | translate"
-                (click)="text.set(''); field.focus()"
-            >
-                <app-icon name="close" />
-            </button>
-        }
-    </div>
+    <app-search-field
+        autocapitalize="sentences"
+        [placeholder]="placeholder()"
+        [combobox]="{ listId, expanded: open(), activeId: activeId() }"
+        [(text)]="text"
+        (textChange)="focused.set(true)"
+        (fieldFocus)="focused.set(true)"
+        (fieldKeydown)="onKey($event)"
+    />
     @if (open()) {
         <div class="options" role="listbox" [id]="listId">
             @for (item of options(); track item.id) {
@@ -44,7 +21,7 @@
                     [attr.aria-selected]="active() === $index"
                     (click)="pick(item)"
                 >
-                    <span class="option-icon"><app-item-icon [item]="item" /></span>
+                    <app-item-icon [boxed]="true" [item]="item" />
                     <span class="grow">{{ item.name }}</span>
                 </button>
             }

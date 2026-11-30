@@ -3,34 +3,29 @@ import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Observable, catchError, finalize, interval, merge, of, startWith, switchMap, tap } from 'rxjs';
 
-import {
-    IssueOptions,
-    IssuePreview,
-    IssueStage,
-    MAX_REMARK_TEXT_LENGTH,
-    REMARK_KINDS,
-    RemarkKind
-} from '@barcodescanner/shared';
+import { IssueOptions, IssuePreview, IssueStage, MAX_REMARK_TEXT_LENGTH, RemarkKind } from '@barcodescanner/shared';
 
+import { BackLinkComponent } from '../../components/back-link/back-link.component';
+import { ConfirmComponent } from '../../components/confirm/confirm.component';
+import { DisclosureComponent } from '../../components/disclosure/disclosure.component';
 import { IconComponent } from '../../components/icon/icon.component';
 import { MarkdownComponent } from '../../components/markdown/markdown.component';
+import { SegmentsComponent } from '../../components/segments/segments.component';
 import { SheetComponent } from '../../components/sheet/sheet.component';
+import { SheetActionsComponent } from '../../components/sheet-actions/sheet-actions.component';
 import { DATE_FORMATS } from '../../date-formats';
-import { FocusOnShowDirective } from '../../directives/focus-on-show.directive';
 import { IconName } from '../../icon-names';
 import { Remark, RemarkList } from '../../models';
+import { REMARK_KIND_ICONS, REMARK_KIND_SEGMENTS } from '../../remark-kinds';
 import { ApiService } from '../../services/api.service';
 import { AuthService } from '../../services/auth.service';
 import { EventsService } from '../../services/events.service';
 import { PullRefreshService } from '../../services/pull-refresh.service';
 import { RemarkService } from '../../services/remark.service';
 import { ToastService } from '../../services/toast.service';
-
-const KIND_ICONS: Record<RemarkKind, IconName> = { bug: 'bug_report', wish: 'lightbulb', note: 'sticky_note_2' };
 
 const STAGE_ICONS: Record<IssueStage, IconName> = {
     sent: 'outbox',
@@ -72,11 +67,14 @@ const DEFAULT_OPTIONS: IssueOptions = { includeDevice: false, includeAccount: fa
         DatePipe,
         FormsModule,
         NgTemplateOutlet,
-        RouterLink,
         TranslatePipe,
+        BackLinkComponent,
+        ConfirmComponent,
+        DisclosureComponent,
         MarkdownComponent,
+        SegmentsComponent,
         SheetComponent,
-        FocusOnShowDirective,
+        SheetActionsComponent,
         IconComponent
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -101,8 +99,7 @@ export class RemarksPage {
     protected readonly editing = signal<number | undefined>(undefined);
     protected readonly draftText = signal('');
     protected readonly draftKind = signal<RemarkKind>('note');
-    protected readonly kinds = REMARK_KINDS;
-    protected readonly icons = KIND_ICONS;
+    protected readonly kinds = REMARK_KIND_SEGMENTS;
     protected readonly showHandled = signal(false);
     protected readonly menu = signal<number | undefined>(undefined);
 
@@ -170,12 +167,12 @@ export class RemarksPage {
         }
     }
 
-    protected stageIcon(stage: IssueStage): IconName {
-        return STAGE_ICONS[stage];
+    protected kindIcon(kind: RemarkKind): IconName {
+        return REMARK_KIND_ICONS[kind];
     }
 
-    protected icon(kind: RemarkKind): IconName {
-        return KIND_ICONS[kind];
+    protected stageIcon(stage: IssueStage): IconName {
+        return STAGE_ICONS[stage];
     }
 
     protected setState(remark: Remark, state: Remark['state']): void {

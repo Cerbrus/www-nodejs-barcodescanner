@@ -1,0 +1,13 @@
+<button type="button" class="icon-choice" [attr.aria-label]="'item.chooseIcon' | translate" (click)="picking.set(true)">
+    <app-item-icon size="lg" [boxed]="true" [item]="item()" />
+    <app-icon class="edit" name="edit" />
+</button>
+
+@if (picking()) {
+    <app-icon-picker
+        [selected]="selected()"
+        [suggested]="suggested()"
+        (picked)="pick($event)"
+        (closed)="picking.set(false)"
+    />
+}

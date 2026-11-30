@@ -61,27 +61,7 @@
 
 <app-recipe-print />
 
-<div #toastHost class="toasts" popover="manual" aria-live="polite">
-    @for (toast of toasts.toasts(); track toast.id) {
-        <div class="toast" [class]="toast.kind">
-            <span class="grow">{{ toast.text }}</span>
-            @if (toast.action; as action) {
-                <button
-                    type="button"
-                    class="toast-action"
-                    [attr.aria-label]="toast.actionIcon ? toast.actionLabel : null"
-                    (click)="action(); toasts.dismiss(toast.id)"
-                >
-                    @if (toast.actionIcon; as icon) {
-                        <app-icon [name]="icon" />
-                    } @else {
-                        {{ toast.actionLabel }}
-                    }
-                </button>
-            }
-        </div>
-    }
-</div>
+<app-toasts />
 
 <nav class="tabs" appRemarkPointer appRemarkPointerSkip="a:not(.active)">
     @for (link of links; track link.route) {
@@ -89,10 +69,10 @@
             <span class="tab-icon">
                 <app-icon [name]="link.icon" />
                 @if (link.route === '/inbox' && inboxCount()) {
-                    <span class="tab-badge">{{ inboxCount() }}</span>
+                    <span class="tab-badge count-badge">{{ inboxCount() }}</span>
                 }
                 @if (link.route === '/system' && remarks.ready()) {
-                    <span class="tab-badge">{{ remarks.ready() }}</span>
+                    <span class="tab-badge count-badge">{{ remarks.ready() }}</span>
                 }
             </span>
             <span>{{ link.label | translate }}</span>

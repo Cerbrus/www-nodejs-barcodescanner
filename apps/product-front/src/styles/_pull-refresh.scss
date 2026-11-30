@@ -1,0 +1,80 @@
+.pull {
+    &-indicator {
+        position: absolute;
+        top: 0;
+        right: 0;
+        left: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 56px;
+        overflow: hidden;
+        color: var(--text-muted);
+        opacity: 0;
+        pointer-events: none;
+
+        .spinner {
+            width: 28px;
+            height: 28px;
+
+            line {
+                stroke: currentcolor;
+                stroke-width: 2;
+                stroke-linecap: round;
+                opacity: calc(1 - var(--spoke) * 0.07);
+            }
+        }
+    }
+
+    &-body {
+        height: 100%;
+    }
+
+    &-refresh {
+        &.pulling,
+        &.refreshing {
+            .pull-indicator {
+                opacity: 1;
+            }
+        }
+
+        &.pulling {
+            .pull-indicator {
+                height: var(--pull);
+            }
+
+            .pull-body {
+                transform: translateY(var(--pull));
+            }
+
+            .spinner {
+                transform: rotate(calc(var(--pull) * 4deg));
+            }
+        }
+
+        &[data-pull-ready] .pull-indicator {
+            color: var(--accent);
+        }
+
+        &.refreshing {
+            .pull-body {
+                transform: translateY(56px);
+                transition: transform 0.2s ease-out;
+            }
+
+            .spinner {
+                animation: pull-spin 0.9s steps(12) infinite;
+            }
+        }
+
+        &:not(.pulling, .refreshing) .pull-body {
+            transition: transform 0.2s ease-out;
+        }
+    }
+}
+
+@keyframes pull-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}

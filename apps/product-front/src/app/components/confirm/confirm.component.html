@@ -1,0 +1,23 @@
+<p>{{ question() }}</p>
+<div class="mt-2 flex gap-2">
+    <button
+        type="button"
+        class="btn basis-0 grow"
+        [attr.aria-label]="'common.cancel' | translate"
+        (click)="cancelled.emit()"
+    >
+        <app-icon name="arrow_back" />
+    </button>
+    @if (canConfirm()) {
+        <button
+            type="button"
+            class="btn danger basis-0 grow"
+            appFocusOnShow
+            [attr.aria-label]="confirmLabel()"
+            [disabled]="busy()"
+            (click)="confirmed.emit()"
+        >
+            <app-icon name="check" />
+        </button>
+    }
+</div>

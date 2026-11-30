@@ -1,84 +1,56 @@
-.choices {
-    overflow: hidden;
-    border: var(--border-width) var(--border-style) var(--line);
-    border-radius: calc(14px * var(--corner));
-}
-.choice {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 44px;
-    padding: 6px 12px;
-    cursor: pointer;
-}
-.choice + .choice {
-    border-top: 1px var(--border-style) var(--line);
-}
 .keep {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 44px;
     padding: 6px 12px 0;
-    cursor: pointer;
 }
-.choice input,
-.keep input {
-    width: 22px;
-    height: 22px;
-    flex: none;
-    accent-color: var(--accent);
-}
-.choice-icon {
-    width: 28px;
-    height: 28px;
-    flex: none;
-    padding: 3px;
-    border-radius: calc(7px * var(--corner));
-    background: var(--tile-neutral);
-    color: var(--tile-text);
-}
-.choice-name {
-    flex: 1 1 auto;
-    min-width: 0;
-    overflow: hidden;
-    font-weight: 600;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-.choice-note {
-    flex: 0 1 auto;
-    min-width: 0;
-    overflow: hidden;
-    color: var(--text-muted);
-    font-size: 0.9rem;
-    text-align: right;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-.choice-quantity {
-    flex: none;
-    font-weight: 700;
-}
-.choice-stocked {
-    display: flex;
-    flex: none;
-    margin-left: auto;
-    color: var(--text-muted);
-}
-.choice-stocked app-icon {
-    font-size: 18px;
-}
-.choice.unknown,
-.choice.draft {
-    padding-left: 42px;
-    color: var(--text-muted);
-    cursor: default;
-}
-.choice.unknown .choice-name,
-.choice.draft .choice-name {
-    font-weight: 400;
-}
-.choice.draft .choice-icon {
-    opacity: 0.5;
+
+.choice {
+    &-name {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        font-weight: 600;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &-note {
+        flex: 0 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        text-align: right;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &-quantity {
+        flex: none;
+        font-weight: 700;
+    }
+
+    &-stocked {
+        display: flex;
+        flex: none;
+        margin-left: auto;
+        color: var(--text-muted);
+
+        app-icon {
+            font-size: 18px;
+        }
+    }
+
+    &.unknown,
+    &.draft {
+        padding-left: 42px;
+        color: var(--text-muted);
+        cursor: default;
+
+        .choice-name {
+            font-weight: 400;
+        }
+    }
+
+    &.draft app-item-icon {
+        opacity: 0.5;
+    }
 }

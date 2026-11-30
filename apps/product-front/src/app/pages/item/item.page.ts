@@ -10,20 +10,20 @@ import {
     signal
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Observable, switchMap, tap } from 'rxjs';
 
 import { MAX_EMOJI_LENGTH, MAX_PRODUCT_NAME_LENGTH, cleanProductName } from '@barcodescanner/shared';
 
+import { BackLinkComponent } from '../../components/back-link/back-link.component';
 import { BarcodeComponent } from '../../components/barcode';
 import { BarcodeSearchComponent } from '../../components/barcode-search/barcode-search.component';
+import { ConfirmComponent } from '../../components/confirm/confirm.component';
 import { IconComponent } from '../../components/icon/icon.component';
-import { IconPickerComponent } from '../../components/icon-picker/icon-picker.component';
+import { IconChoiceComponent } from '../../components/icon-choice/icon-choice.component';
 import { ItemAutocompleteComponent } from '../../components/item-autocomplete/item-autocomplete.component';
-import { ItemIconComponent } from '../../components/item-icon/item-icon.component';
 import { DATE_FORMATS } from '../../date-formats';
-import { FocusOnShowDirective } from '../../directives/focus-on-show.directive';
 import { Barcode, CatalogItem } from '../../models';
 import { ApiService } from '../../services/api.service';
 import { AuthService } from '../../services/auth.service';
@@ -36,14 +36,13 @@ import { ToastService } from '../../services/toast.service';
     imports: [
         DatePipe,
         FormsModule,
-        RouterLink,
         TranslatePipe,
+        BackLinkComponent,
         BarcodeComponent,
         BarcodeSearchComponent,
-        ItemIconComponent,
-        IconPickerComponent,
+        ConfirmComponent,
+        IconChoiceComponent,
         ItemAutocompleteComponent,
-        FocusOnShowDirective,
         IconComponent
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -74,7 +73,6 @@ export class ItemPage {
     protected readonly icon = signal('');
     protected readonly movingCode = signal<string | undefined>(undefined);
     protected readonly moveSearch = signal('');
-    protected readonly pickingIcon = signal(false);
     protected readonly searchingBarcodes = signal(false);
     protected readonly replacing = signal(false);
     protected readonly replaceSearch = signal('');
@@ -127,11 +125,6 @@ export class ItemPage {
                 tap(() => this.toasts.show({ kind: 'ok', text: this.translate.instant('item.saved') }))
             )
             .subscribe();
-    }
-
-    protected chooseIcon(icon: string): void {
-        this.icon.set(icon);
-        this.pickingIcon.set(false);
     }
 
     protected detach(barcode: Barcode): void {

@@ -16,6 +16,7 @@ import { ShoppingStore } from '../../services/shopping.store';
 import { IconComponent } from '../icon/icon.component';
 import { ItemIconComponent } from '../item-icon/item-icon.component';
 import { SheetComponent } from '../sheet/sheet.component';
+import { SheetActionsComponent } from '../sheet-actions/sheet-actions.component';
 
 export interface RecipeChoice {
     ingredients: Array<RecipeIngredient>;
@@ -25,7 +26,7 @@ export interface RecipeChoice {
 @Component({
     selector: 'app-recipe-sheet',
     standalone: true,
-    imports: [TranslatePipe, ItemIconComponent, SheetComponent, IconComponent],
+    imports: [TranslatePipe, ItemIconComponent, SheetComponent, SheetActionsComponent, IconComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './recipe-sheet.component.html',
     styleUrl: './recipe-sheet.component.scss'

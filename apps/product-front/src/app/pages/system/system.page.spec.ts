@@ -269,12 +269,12 @@ describe('SystemPage', () => {
 
     it('shows how many open remarks there are on the Feedback row, and nothing when there are none', async () => {
         await open(OWNER);
-        expect(page.querySelector('.row.link .count')).toBeNull();
+        expect(page.querySelector('.row.link .count-badge')).toBeNull();
 
         remarks.ready.set(3);
         await settle();
 
-        expect(texts(page, '.row.link .count')).toEqual(['3']);
+        expect(texts(page, '.row.link .count-badge')).toEqual(['3']);
     });
 
     it('shows how many remarks wait for a connection, and names the list "Feedback" for the owner', async () => {
@@ -290,7 +290,7 @@ describe('SystemPage', () => {
         click(page, 'button.danger');
         await settle();
         expect(auth.logout).not.toHaveBeenCalled();
-        expect(texts(page, '.note')).toContain('login.logoutConfirm');
+        expect(texts(page, '.note p')).toEqual(['login.logoutConfirm']);
 
         (
             Array.from(page.querySelectorAll('button')).find((button) =>
@@ -298,7 +298,7 @@ describe('SystemPage', () => {
             ) as HTMLElement
         ).click();
         await settle();
-        expect(texts(page, '.note')).not.toContain('login.logoutConfirm');
+        expect(page.querySelector('app-confirm')).toBeNull();
 
         click(page, 'button.danger');
         await settle();

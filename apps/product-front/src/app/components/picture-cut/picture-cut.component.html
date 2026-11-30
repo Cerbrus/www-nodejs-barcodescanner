@@ -1,5 +1,4 @@
-<app-sheet (closed)="cancelled.emit()">
-    <h2 class="page-title">{{ 'recipe.pictureCut' | translate }}</h2>
+<app-sheet [heading]="'recipe.pictureCut' | translate" (closed)="cancelled.emit()">
     <div
         #frame
         class="frame"
@@ -39,18 +38,11 @@
         />
     }
 
-    <div class="mt-4 flex gap-2">
-        <button
-            type="button"
-            class="btn primary basis-0 grow"
-            [attr.aria-label]="'recipe.pictureUse' | translate"
-            [disabled]="!size() || failed()"
-            (click)="confirm()"
-        >
-            <app-icon name="check" />
-        </button>
-        <button type="button" class="btn" [attr.aria-label]="'common.cancel' | translate" (click)="cancelled.emit()">
-            <app-icon name="close" />
-        </button>
-    </div>
+    <app-sheet-actions
+        submitIcon="check"
+        [submitLabel]="'recipe.pictureUse' | translate"
+        [submitDisabled]="!size() || failed()"
+        (submitted)="confirm()"
+        (cancelled)="cancelled.emit()"
+    />
 </app-sheet>

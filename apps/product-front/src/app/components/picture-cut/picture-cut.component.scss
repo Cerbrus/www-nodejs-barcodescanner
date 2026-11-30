@@ -9,19 +9,21 @@
     overscroll-behavior: contain;
     touch-action: none;
     user-select: none;
+
+    img {
+        position: absolute;
+        max-width: none;
+        opacity: 0;
+        pointer-events: none;
+
+        &.placed {
+            opacity: 1;
+        }
+    }
 }
-.frame img {
-    position: absolute;
-    max-width: none;
-    opacity: 0;
-    pointer-events: none;
-}
-.frame img.placed {
-    opacity: 1;
-}
+
 .zoom {
     display: block;
     width: 100%;
     margin-top: 12px;
-    accent-color: var(--accent);
 }

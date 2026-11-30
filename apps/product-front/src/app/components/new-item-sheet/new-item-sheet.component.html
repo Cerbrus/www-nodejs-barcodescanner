@@ -1,0 +1,8 @@
+<app-sheet [heading]="'naming.newItem' | translate: { name: initialName() }" (closed)="cancelled.emit()">
+    <app-new-item-form
+        [initialName]="initialName()"
+        [submitLabel]="submitLabel()"
+        (created)="created.emit($event)"
+        (cancelled)="cancelled.emit()"
+    />
+</app-sheet>

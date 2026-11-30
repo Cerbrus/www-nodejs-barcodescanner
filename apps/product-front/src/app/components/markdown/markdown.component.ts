@@ -28,7 +28,8 @@ const marked = new Marked({
     changeDetection: ChangeDetectionStrategy.OnPush,
     encapsulation: ViewEncapsulation.None,
     templateUrl: './markdown.component.html',
-    styleUrl: './markdown.component.scss'
+    styleUrl: './markdown.component.scss',
+    host: { class: 'markdown-text' }
 })
 export class MarkdownComponent {
     public readonly text = input.required<string>();

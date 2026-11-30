@@ -1,0 +1,45 @@
+:host {
+    position: fixed;
+    inset: auto 12px calc(72px + env(safe-area-inset-bottom)) 12px;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: none;
+    pointer-events: none;
+}
+
+.toast {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: calc(12px * var(--corner));
+    background: var(--toast);
+    color: var(--toast-text);
+    box-shadow: var(--shadow-float);
+    font-size: 0.9rem;
+    pointer-events: auto;
+
+    &.attention {
+        background: var(--warning);
+        color: var(--warning-text);
+    }
+
+    &.error {
+        background: var(--danger);
+        color: var(--danger-text);
+    }
+
+    &-action {
+        padding: 4px 10px;
+        border: var(--border-width) var(--border-style) currentcolor;
+        border-radius: calc(8px * var(--corner));
+        font-weight: 700;
+    }
+}

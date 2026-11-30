@@ -48,8 +48,14 @@
     }
 }
 
-.collect {
+.collect,
+.last {
     position: absolute;
+    background: rgb(0 0 0 / 65%);
+    color: #fff;
+}
+
+.collect {
     top: 12px;
     right: 12px;
     display: flex;
@@ -58,8 +64,6 @@
     width: 48px;
     height: 48px;
     border-radius: 50%;
-    background: rgb(0 0 0 / 65%);
-    color: #fff;
 
     &.on {
         background: var(--accent);
@@ -68,7 +72,6 @@
 }
 
 .last {
-    position: absolute;
     right: 12px;
     bottom: 28px;
     left: 12px;
@@ -77,8 +80,6 @@
     gap: 12px;
     padding: 8px 12px;
     border-radius: calc(10px * var(--corner));
-    background: rgb(0 0 0 / 65%);
-    color: #fff;
     font-size: 0.85rem;
 }
 
@@ -89,17 +90,6 @@
     overscroll-behavior: contain;
     background: var(--page);
     color: var(--text);
-
-    app-to-buy-flow {
-        display: block;
-        max-width: 720px;
-        margin: 0 auto;
-    }
-}
-
-.drawer {
-    position: relative;
-    flex: 0 0 auto;
 }
 
 .handle {
@@ -144,23 +134,16 @@
         visibility: visible;
         transition: grid-template-rows 0.25s ease;
     }
-}
 
-.fold-inner {
-    min-height: 0;
-    overflow: hidden;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .fold,
-    .fold.open {
-        transition: none;
+    &-inner {
+        min-height: 0;
+        overflow: hidden;
     }
-}
 
-.manual {
-    display: flex;
-    gap: 8px;
-    padding: 10px 12px;
-    background: var(--surface);
+    @media (prefers-reduced-motion: reduce) {
+        &,
+        &.open {
+            transition: none;
+        }
+    }
 }

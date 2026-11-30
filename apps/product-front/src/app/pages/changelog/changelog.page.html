@@ -1,14 +1,11 @@
 <div class="page">
-    <a class="back-bar" routerLink="/system">
-        <app-icon name="arrow_back" />
-        {{ 'nav.system' | translate }}
-    </a>
+    <app-back-link path="/system" label="nav.system" />
     <h1 class="page-title">{{ 'changelog.title' | translate }}</h1>
 
     <div class="flex flex-col gap-1">
         @for (release of releases(); track release.version) {
             <div class="card py-2">
-                <button type="button" class="head" [attr.aria-expanded]="isOpen(release)" (click)="toggle(release)">
+                <app-disclosure [open]="isOpen(release)" (openChange)="toggle(release)">
                     <span class="grow">
                         <span class="block font-semibold">{{ release.summary }}</span>
                         <span class="muted block text-xs">
@@ -16,8 +13,7 @@
                             · {{ release.released | date: dates.long }}
                         </span>
                     </span>
-                    <app-icon class="muted" [name]="isOpen(release) ? 'expand_less' : 'expand_more'" />
-                </button>
+                </app-disclosure>
                 @if (isOpen(release)) {
                     <ul class="notes">
                         @for (note of release.notes; track $index) {

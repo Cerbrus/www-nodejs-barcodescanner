@@ -1,8 +1,5 @@
 <div class="page">
-    <a class="back-bar" routerLink="/recipes">
-        <app-icon name="arrow_back" />
-        {{ 'recipe.title' | translate }}
-    </a>
+    <app-back-link path="/recipes" label="recipe.title" />
 
     @if (editing()) {
         <h1 class="page-title">{{ (id() === undefined ? 'recipe.new' : 'recipe.edit') | translate }}</h1>
@@ -32,7 +29,7 @@
             <label class="field-label" for="recipe-description">{{ 'recipe.description' | translate }}</label>
             <textarea
                 id="recipe-description"
-                class="field description"
+                class="field resize-y"
                 [rows]="descriptionRows()"
                 [attr.maxlength]="limits.description"
                 [ngModel]="description()"
@@ -116,11 +113,7 @@
             >
                 @for (row of shown(); track $index) {
                     <div class="ingredient" cdkDrag [cdkDragStartDelay]="dragDelay">
-                        <span class="ingredient-icon">
-                            @if (row.item; as item) {
-                                <app-item-icon [item]="item" />
-                            }
-                        </span>
+                        <app-item-icon size="sm" [boxed]="true" [item]="row.item" />
                         <span class="ingredient-name">{{ row.item?.name }}</span>
                         <input
                             #note
@@ -206,26 +199,13 @@
         }
 
         @if (confirmingDelete()) {
-            <p class="mt-4">{{ 'recipe.deleteConfirm' | translate: { name: recipe()?.name } }}</p>
-            <div class="mt-2 flex gap-2">
-                <button
-                    type="button"
-                    class="btn basis-0 grow"
-                    [attr.aria-label]="'common.cancel' | translate"
-                    (click)="confirmingDelete.set(false)"
-                >
-                    <app-icon name="arrow_back" />
-                </button>
-                <button
-                    type="button"
-                    class="btn danger basis-0 grow"
-                    appFocusOnShow
-                    [attr.aria-label]="'recipe.delete' | translate"
-                    (click)="delete()"
-                >
-                    <app-icon name="check" />
-                </button>
-            </div>
+            <app-confirm
+                class="mt-4"
+                [question]="'recipe.deleteConfirm' | translate: { name: recipe()?.name }"
+                [confirmLabel]="'recipe.delete' | translate"
+                (confirmed)="delete()"
+                (cancelled)="confirmingDelete.set(false)"
+            />
         } @else {
             <div class="mt-4 flex gap-2">
                 <button
@@ -289,7 +269,7 @@
         @if (shown().length || recipe.description || source()) {
             <div class="card">
                 @if (shown().length) {
-                    <div class="ingredient-lines">
+                    <div class="ingredient-lines markdown-text">
                         <h2>{{ 'recipe.ingredientList' | translate }}</h2>
                         <ul>
                             @for (row of shown(); track $index) {
@@ -308,7 +288,7 @@
                     </div>
                 }
                 @if (recipe.description) {
-                    <div class="preparation">
+                    <div class="preparation markdown-text">
                         <h2>{{ 'recipe.preparation' | translate }}</h2>
                         <app-markdown [text]="recipe.description" />
                     </div>
@@ -350,15 +330,12 @@
 }
 
 @if (creatingName(); as newName) {
-    <app-sheet (closed)="creatingName.set(undefined)">
-        <h2 class="page-title">{{ 'naming.newItem' | translate: { name: newName } }}</h2>
-        <app-new-item-form
-            [initialName]="newName"
-            [submitLabel]="'recipe.createAndAdd' | translate"
-            (created)="addIngredient($event)"
-            (cancelled)="creatingName.set(undefined)"
-        />
-    </app-sheet>
+    <app-new-item-sheet
+        [initialName]="newName"
+        [submitLabel]="'recipe.createAndAdd' | translate"
+        (created)="addIngredient($event)"
+        (cancelled)="creatingName.set(undefined)"
+    />
 }
 
 @if (pictureChoice(); as chosen) {

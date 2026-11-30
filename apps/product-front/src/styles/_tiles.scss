@@ -1,0 +1,32 @@
+.tile-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 8px;
+}
+
+.flow {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 6px 8px;
+    overflow: hidden;
+
+    &-cell {
+        position: relative;
+        padding-top: 24px;
+    }
+
+    &-label {
+        position: absolute;
+        top: 4px;
+        left: 0;
+        width: calc(var(--span, 1) * 100% + (var(--span, 1) - 1) * 8px);
+        overflow: hidden;
+        color: var(--text-muted);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        text-overflow: ellipsis;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+}

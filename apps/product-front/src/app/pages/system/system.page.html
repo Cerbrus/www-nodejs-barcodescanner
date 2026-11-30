@@ -5,19 +5,7 @@
     <div class="card group">
         <div class="row choice">
             <span class="label">{{ 'system.language' | translate }}</span>
-            <div class="segments">
-                @for (language of languages; track language) {
-                    <button
-                        type="button"
-                        class="segment"
-                        [class.chosen]="currentLanguage() === language"
-                        [attr.aria-label]="'language.' + language | translate"
-                        (click)="useLanguage(language)"
-                    >
-                        {{ flags[language] }}
-                    </button>
-                }
-            </div>
+            <app-segments [options]="languages" [value]="currentLanguage()" (picked)="useLanguage($event)" />
         </div>
         <div class="row choice look">
             <span class="label">{{ 'system.skin' | translate }}</span>
@@ -33,22 +21,12 @@
             >
                 <app-icon name="celebration" />
             </button>
-            <div class="segments">
-                @for (option of themeOptions; track option.theme) {
-                    <button
-                        [attr.aria-label]="'theme.' + option.theme | translate"
-                        type="button"
-                        class="segment"
-                        [class.chosen]="theme.theme() === option.theme"
-                        (click)="theme.use(option.theme)"
-                    >
-                        <app-icon [name]="option.icon" />
-                        @if (theme.theme() === option.theme) {
-                            {{ (option.theme === 'auto' ? 'theme.autoShort' : 'theme.' + option.theme) | translate }}
-                        }
-                    </button>
-                }
-            </div>
+            <app-segments
+                labels="chosen"
+                [options]="themeOptions"
+                [value]="theme.theme()"
+                (picked)="theme.use($event)"
+            />
         </div>
         <div class="row">
             <span class="label">
@@ -96,7 +74,7 @@
                 }
             </a>
             @if (remarks.ready(); as count) {
-                <span class="count" [attr.aria-label]="'remark.ready' | translate: { count }">{{ count }}</span>
+                <span class="count-badge" [attr.aria-label]="'remark.ready' | translate: { count }">{{ count }}</span>
             }
             <div class="above flex gap-2">
                 <button
@@ -143,26 +121,13 @@
                 }
             </div>
             @if (confirmingLogout()) {
-                <p class="note">{{ 'login.logoutConfirm' | translate }}</p>
-                <div class="row">
-                    <button
-                        [attr.aria-label]="'common.cancel' | translate"
-                        type="button"
-                        class="btn basis-0 grow"
-                        (click)="confirmingLogout.set(false)"
-                    >
-                        <app-icon name="arrow_back" />
-                    </button>
-                    <button
-                        [attr.aria-label]="'login.logout' | translate"
-                        type="button"
-                        class="btn danger basis-0 grow"
-                        appFocusOnShow
-                        (click)="logout()"
-                    >
-                        <app-icon name="check" />
-                    </button>
-                </div>
+                <app-confirm
+                    class="note"
+                    [question]="'login.logoutConfirm' | translate"
+                    [confirmLabel]="'login.logout' | translate"
+                    (confirmed)="logout()"
+                    (cancelled)="confirmingLogout.set(false)"
+                />
             }
         </div>
     }

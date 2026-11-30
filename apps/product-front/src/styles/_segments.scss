@@ -1,0 +1,32 @@
+.segments {
+    display: flex;
+    padding: 2px;
+    border: var(--border-width) var(--border-style) var(--line);
+    border-radius: calc(10px * var(--corner));
+    background: var(--page);
+
+    &.wide .segment {
+        flex: 1 1 0;
+        justify-content: center;
+    }
+}
+
+.segment {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: var(--segment-min-width, auto);
+    padding: var(--segment-padding, 6px 10px);
+    border-radius: calc(8px * var(--corner));
+    font-size: 0.85rem;
+    font-weight: 600;
+
+    app-icon {
+        font-size: 18px;
+    }
+
+    &.chosen {
+        background: var(--accent);
+        color: var(--accent-text);
+    }
+}

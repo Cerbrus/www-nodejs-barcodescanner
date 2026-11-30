@@ -134,7 +134,7 @@ describe('RemarksPage', () => {
         ]);
 
         expect(texts(page, 'article .text')).toEqual(['Remark 1']);
-        expect(texts(page, 'button.group')).toEqual(['expand_moreremark.closed2']);
+        expect(texts(page, 'button.group')).toEqual(['remark.closed2expand_more']);
         expect(page.querySelector('button.group')?.getAttribute('aria-expanded')).toBe('false');
 
         await showHandled();
@@ -315,7 +315,7 @@ describe('RemarksPage', () => {
         await press('remark.reject', page.querySelector('.menu') as Element);
 
         expect(page.querySelector('.menu')).toBeNull();
-        expect(texts(page, 'article p.text-sm')).toEqual(['remark.rejectConfirm']);
+        expect(texts(page, 'article app-confirm p')).toEqual(['remark.rejectConfirm']);
     });
 
     it('edits the text of a remark in place, saves it trimmed, and reloads the list', async () => {

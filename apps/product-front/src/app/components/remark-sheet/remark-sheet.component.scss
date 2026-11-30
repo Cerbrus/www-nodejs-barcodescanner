@@ -5,15 +5,18 @@
     margin-top: 10px;
     color: var(--text-muted);
     font-size: 0.85rem;
+
+    app-icon {
+        font-size: 18px;
+    }
+
+    span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
 }
-.about app-icon {
-    font-size: 18px;
-}
-.about span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
+
 textarea {
     resize: vertical;
 }

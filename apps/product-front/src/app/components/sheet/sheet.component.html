@@ -1,5 +1,15 @@
-<dialog #dialog class="sheet-dialog" [class.full]="full()" (cancel)="$event.preventDefault(); closed.emit()">
+<dialog
+    #dialog
+    class="sheet-dialog"
+    [class.full]="full()"
+    [attr.aria-labelledby]="headingId"
+    (cancel)="$event.preventDefault(); closed.emit()"
+>
     <div class="sheet">
+        <div class="sheet-head">
+            <h2 class="page-title" [id]="headingId">{{ heading() }}</h2>
+            <ng-content select="[sheetActions]" />
+        </div>
         <ng-content />
     </div>
 </dialog>

@@ -14,7 +14,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { catchError, finalize, map, merge, of, switchMap, tap } from 'rxjs';
 
@@ -33,16 +33,16 @@ import {
     recipeCategoryOf
 } from '@barcodescanner/shared';
 
+import { BackLinkComponent } from '../../components/back-link/back-link.component';
+import { ConfirmComponent } from '../../components/confirm/confirm.component';
 import { IconComponent } from '../../components/icon/icon.component';
 import { ItemAutocompleteComponent } from '../../components/item-autocomplete/item-autocomplete.component';
 import { ItemIconComponent } from '../../components/item-icon/item-icon.component';
 import { MarkdownComponent } from '../../components/markdown/markdown.component';
-import { NewItemFormComponent } from '../../components/new-item-form/new-item-form.component';
+import { NewItemSheetComponent } from '../../components/new-item-sheet/new-item-sheet.component';
 import { PictureCutComponent } from '../../components/picture-cut/picture-cut.component';
 import { RecipeCodeComponent } from '../../components/recipe-code/recipe-code.component';
 import { RecipeSheetComponent } from '../../components/recipe-sheet/recipe-sheet.component';
-import { SheetComponent } from '../../components/sheet/sheet.component';
-import { FocusOnShowDirective } from '../../directives/focus-on-show.directive';
 import { CatalogItem } from '../../models';
 import { RECIPE_CATEGORY_ICONS } from '../../recipe-categories';
 import { ApiService } from '../../services/api.service';
@@ -72,17 +72,16 @@ const written = (ingredient: RecipeIngredient): RecipeIngredient => ({
         CdkDrag,
         CdkDropList,
         FormsModule,
-        RouterLink,
         TranslatePipe,
+        BackLinkComponent,
+        ConfirmComponent,
         ItemAutocompleteComponent,
         ItemIconComponent,
         MarkdownComponent,
-        NewItemFormComponent,
+        NewItemSheetComponent,
         PictureCutComponent,
         RecipeCodeComponent,
         RecipeSheetComponent,
-        SheetComponent,
-        FocusOnShowDirective,
         IconComponent
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
