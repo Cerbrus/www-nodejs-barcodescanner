@@ -10,6 +10,7 @@ import { PictureCutComponent } from '../../components/picture-cut/picture-cut.co
 import { Recipe } from '../../models';
 import { ApiService } from '../../services/api.service';
 import { RecipePrintService } from '../../services/recipe-print.service';
+import { RecipeStore } from '../../services/recipe.store';
 import { ShoppingStore } from '../../services/shopping.store';
 import { ToastService } from '../../services/toast.service';
 import { RecipePage } from './recipe.page';
@@ -69,13 +70,14 @@ describe('RecipePage', () => {
 
     beforeEach(() => {
         store = fakeStore([item(1, 'Melk'), item(2, 'Eieren'), item(3, 'Bloem')]);
-        store.recipes.set([PANCAKES]);
-        store.saveRecipe.mockImplementation((id: number | undefined) => of({ ...PANCAKES, id: id ?? 12 }));
+        store.recipeStore.recipes.set([PANCAKES]);
+        store.recipeStore.save.mockImplementation((id: number | undefined) => of({ ...PANCAKES, id: id ?? 12 }));
         TestBed.configureTestingModule({
             imports: [RecipePage, TranslateTesting],
             providers: [
                 provideRouter([]),
                 { provide: ShoppingStore, useValue: store },
+                { provide: RecipeStore, useValue: store.recipeStore },
                 {
                     provide: ApiService,
                     useValue: {
@@ -92,7 +94,7 @@ describe('RecipePage', () => {
     });
 
     it('opens a recipe to read: its name, then its ingredient lines and its description as one text', async () => {
-        store.recipes.set([
+        store.recipeStore.recipes.set([
             {
                 ...PANCAKES,
                 ingredients: [
@@ -125,7 +127,7 @@ describe('RecipePage', () => {
         await open('7');
         expect(page.querySelector('img.picture')).toBeNull();
 
-        store.recipes.set([{ ...PANCAKES, picture: 'abc123' }]);
+        store.recipeStore.recipes.set([{ ...PANCAKES, picture: 'abc123' }]);
         await settle();
         const picture = page.querySelector('img.picture') as HTMLImageElement;
         expect(picture.getAttribute('src')).toBe('/recipes/7/picture?size=large&v=abc123');
@@ -166,8 +168,8 @@ describe('RecipePage', () => {
         button('common.save').click();
         await settle();
 
-        expect(store.saveRecipe).toHaveBeenCalled();
-        expect(store.changeRecipePicture).toHaveBeenCalledWith(7, cut);
+        expect(store.recipeStore.save).toHaveBeenCalled();
+        expect(store.recipeStore.changePicture).toHaveBeenCalledWith(7, cut);
     });
 
     it('fetches a picture by its address and lays it under the cut, and keeps the address when that fails', async () => {
@@ -213,7 +215,7 @@ describe('RecipePage', () => {
     it('leaves the picture alone when the cut is cancelled or nothing about it changed', async () => {
         URL.createObjectURL = vi.fn(() => 'blob:new');
         URL.revokeObjectURL = vi.fn();
-        store.recipes.set([{ ...PANCAKES, picture: 'abc123' }]);
+        store.recipeStore.recipes.set([{ ...PANCAKES, picture: 'abc123' }]);
         await open('7');
         await edit();
         const field = page.querySelector('#recipe-picture') as HTMLInputElement;
@@ -236,12 +238,12 @@ describe('RecipePage', () => {
         button('common.save').click();
         await settle();
 
-        expect(store.saveRecipe).toHaveBeenCalled();
-        expect(store.changeRecipePicture).not.toHaveBeenCalled();
+        expect(store.recipeStore.save).toHaveBeenCalled();
+        expect(store.recipeStore.changePicture).not.toHaveBeenCalled();
     });
 
     it('removes the picture of a recipe with its button, after saving', async () => {
-        store.recipes.set([{ ...PANCAKES, picture: 'abc123' }]);
+        store.recipeStore.recipes.set([{ ...PANCAKES, picture: 'abc123' }]);
         await open('7');
         await edit();
 
@@ -254,12 +256,14 @@ describe('RecipePage', () => {
         button('common.save').click();
         await settle();
 
-        expect(store.changeRecipePicture).toHaveBeenCalledWith(7, null);
+        expect(store.recipeStore.changePicture).toHaveBeenCalledWith(7, null);
     });
 
     it('shows an ingredient line as it was typed, never as markdown or html', async () => {
         const typed = '*x* <b>y</b> [z](http://a)';
-        store.recipes.set([{ ...PANCAKES, ingredients: [{ catalogItemId: 1, quantity: 1, note: '', text: typed }] }]);
+        store.recipeStore.recipes.set([
+            { ...PANCAKES, ingredients: [{ catalogItemId: 1, quantity: 1, note: '', text: typed }] }
+        ]);
         await open('7');
 
         expect(texts(page, '.ingredient-lines li')).toEqual([typed]);
@@ -278,7 +282,7 @@ describe('RecipePage', () => {
     });
 
     it('leaves the preparation heading out of a recipe without a description', async () => {
-        store.recipes.set([{ ...PANCAKES, description: '' }]);
+        store.recipeStore.recipes.set([{ ...PANCAKES, description: '' }]);
         await open('7');
 
         expect(texts(page, '.card h2')).toEqual(['recipe.ingredientList']);
@@ -286,7 +290,7 @@ describe('RecipePage', () => {
     });
 
     it('leaves the ingredient heading out of a recipe without products, and the whole text when there is none', async () => {
-        store.recipes.set([{ ...PANCAKES, ingredients: [] }]);
+        store.recipeStore.recipes.set([{ ...PANCAKES, ingredients: [] }]);
         await open('7');
 
         expect(page.querySelector('.ingredient-lines')).toBeNull();
@@ -294,14 +298,14 @@ describe('RecipePage', () => {
         expect(page.querySelector('.card app-markdown')).not.toBeNull();
         expect(button('recipe.toList').disabled).toBe(true);
 
-        store.recipes.set([{ ...PANCAKES, description: '', ingredients: [] }]);
+        store.recipeStore.recipes.set([{ ...PANCAKES, description: '', ingredients: [] }]);
         await settle();
 
         expect(page.querySelector('.card')).toBeNull();
     });
 
     it('has a field for the ingredient line under each product, with the product as its placeholder', async () => {
-        store.recipes.set([
+        store.recipeStore.recipes.set([
             {
                 ...PANCAKES,
                 ingredients: [
@@ -346,7 +350,7 @@ describe('RecipePage', () => {
 
         button('common.save').click();
 
-        expect(store.saveRecipe.mock.calls[0][1].ingredients).toEqual([
+        expect(store.recipeStore.save.mock.calls[0][1].ingredients).toEqual([
             { catalogItemId: 1, quantity: 2, note: 'vol', text: '' },
             { catalogItemId: 2, quantity: 1, note: '', text: '2 eieren' }
         ]);
@@ -370,7 +374,7 @@ describe('RecipePage', () => {
         await settle();
         button('common.save').click();
 
-        expect(store.saveRecipe.mock.calls[0][1].ingredients).toEqual([
+        expect(store.recipeStore.save.mock.calls[0][1].ingredients).toEqual([
             { catalogItemId: 1, quantity: 2, note: 'vol', text: '5 dl melk' }
         ]);
     });
@@ -469,7 +473,7 @@ describe('RecipePage', () => {
         button('common.cancel').click();
         await settle();
 
-        expect(store.saveRecipe).not.toHaveBeenCalled();
+        expect(store.recipeStore.save).not.toHaveBeenCalled();
         expect(texts(page, 'h1')).toEqual(['Pannenkoeken']);
     });
 
@@ -486,7 +490,7 @@ describe('RecipePage', () => {
         button('common.save').click();
         await settle();
 
-        expect(store.saveRecipe).toHaveBeenCalledWith(7, {
+        expect(store.recipeStore.save).toHaveBeenCalledWith(7, {
             name: 'Flensjes',
             description: PANCAKES.description,
             category: 'dinner',
@@ -525,7 +529,7 @@ describe('RecipePage', () => {
         await settle();
         button('common.save').click();
 
-        expect(store.saveRecipe.mock.calls[0][1].ingredients).toEqual([
+        expect(store.recipeStore.save.mock.calls[0][1].ingredients).toEqual([
             { catalogItemId: 1, quantity: 2, note: 'vol', text: '' },
             { catalogItemId: 2, quantity: 2, note: '', text: '2 eieren' }
         ]);
@@ -557,7 +561,7 @@ describe('RecipePage', () => {
         await settle();
         button('common.save').click();
 
-        expect(store.saveRecipe.mock.calls[0][1].ingredients).toEqual([
+        expect(store.recipeStore.save.mock.calls[0][1].ingredients).toEqual([
             { catalogItemId: 2, quantity: 1, note: '', text: '' },
             { catalogItemId: 1, quantity: 2, note: 'vol', text: '' }
         ]);
@@ -581,7 +585,7 @@ describe('RecipePage', () => {
         button('common.save').click();
         await settle();
 
-        expect(store.saveRecipe).toHaveBeenCalledWith(undefined, {
+        expect(store.recipeStore.save).toHaveBeenCalledWith(undefined, {
             name: 'Vla',
             description: '',
             category: 'dessert',
@@ -596,7 +600,7 @@ describe('RecipePage', () => {
 
         expect(texts(page, 'p.category')).toEqual(['dinner_dining recipe.categories.dinner']);
 
-        store.recipes.set([{ ...PANCAKES, category: undefined } as unknown as Recipe]);
+        store.recipeStore.recipes.set([{ ...PANCAKES, category: undefined } as unknown as Recipe]);
         await settle();
 
         expect(texts(page, 'p.category')).toEqual(['restaurant recipe.categories.other']);
@@ -607,7 +611,7 @@ describe('RecipePage', () => {
 
         expect(page.querySelector('a.source')).toBeNull();
 
-        store.recipes.set([
+        store.recipeStore.recipes.set([
             { ...PANCAKES, description: '', ingredients: [], sourceUrl: 'https://www.example.com/recept/1' }
         ]);
         await settle();
@@ -617,14 +621,14 @@ describe('RecipePage', () => {
         expect([link.target, link.rel]).toEqual(['_blank', 'noopener noreferrer']);
         expect(texts(page, 'a.source')).toEqual(['open_in_new www.example.com']);
 
-        store.recipes.set([{ ...PANCAKES, sourceUrl: 'javascript:alert(1)' }]);
+        store.recipeStore.recipes.set([{ ...PANCAKES, sourceUrl: 'javascript:alert(1)' }]);
         await settle();
 
         expect(page.querySelector('a.source')).toBeNull();
     });
 
     it('has a field for the link in the form, saves it trimmed, and saves nothing that is no web address', async () => {
-        store.recipes.set([{ ...PANCAKES, sourceUrl: 'https://example.com/a' }]);
+        store.recipeStore.recipes.set([{ ...PANCAKES, sourceUrl: 'https://example.com/a' }]);
         await open('7');
         await edit();
         const field = (): HTMLInputElement => page.querySelector('#recipe-source-url') as HTMLInputElement;
@@ -644,7 +648,7 @@ describe('RecipePage', () => {
         await settle();
         button('common.save').click();
 
-        expect(store.saveRecipe.mock.calls[0][1].sourceUrl).toBe('');
+        expect(store.recipeStore.save.mock.calls[0][1].sourceUrl).toBe('');
     });
 
     it('offers the nine categories in the form with the one of the recipe picked, and saves another', async () => {
@@ -672,7 +676,7 @@ describe('RecipePage', () => {
 
         button('common.save').click();
 
-        expect(store.saveRecipe.mock.calls[0][1].category).toBe('baking');
+        expect(store.recipeStore.save.mock.calls[0][1].category).toBe('baking');
     });
 
     it('goes back to the recipes when a new recipe is cancelled', async () => {
@@ -687,16 +691,16 @@ describe('RecipePage', () => {
         await edit();
         button('recipe.delete').click();
         await settle();
-        expect(store.deleteRecipe).not.toHaveBeenCalled();
+        expect(store.recipeStore.delete).not.toHaveBeenCalled();
 
         button('recipe.delete').click();
 
-        expect(store.deleteRecipe).toHaveBeenCalledWith(7);
+        expect(store.recipeStore.delete).toHaveBeenCalledWith(7);
         expect(navigate).toHaveBeenCalledWith(['/recipes']);
     });
 
     it('asks which products go on the list, and puts the ticked ones there without their lines', async () => {
-        store.recipes.set([
+        store.recipeStore.recipes.set([
             { ...PANCAKES, ingredients: PANCAKES.ingredients.map((row) => ({ ...row, text: 'een regel' })) }
         ]);
         await open('7');

@@ -19,20 +19,15 @@ import {
     timeout
 } from 'rxjs';
 
-import {
-    CatalogItemInput,
-    ListEntryChange,
-    RecipeContent,
-    RecipeIngredient,
-    RecipeOffer
-} from '@barcodescanner/shared';
+import { CatalogItemInput, ListEntryChange, RecipeContent, RecipeIngredient } from '@barcodescanner/shared';
 
 import { withNote } from '../display-name';
-import { Barcode, CatalogItem, ListEntry, Recipe, RecipeInput, ScannedRecipeCode, Section } from '../models';
+import { Barcode, CatalogItem, ListEntry, Recipe, ScannedRecipeCode, Section } from '../models';
 import { ApiService } from './api.service';
 import { AuthService } from './auth.service';
 import { EventsService } from './events.service';
 import { PendingChange, loadOutbox, saveOutbox } from './outbox';
+import { RecipeStore } from './recipe.store';
 import { loadSnapshot, saveSnapshot } from './snapshot';
 import { ToastService } from './toast.service';
 
@@ -52,11 +47,9 @@ export class ShoppingStore {
     public readonly items = signal<Array<CatalogItem>>([]);
     public readonly entries = signal<Array<ListEntry>>([]);
     public readonly inbox = signal<Array<Barcode>>([]);
-    public readonly recipes = signal<Array<Recipe>>([]);
-    public readonly recipeOffers = signal<Array<RecipeOffer>>([]);
     public readonly drafts = computed(() => this.items().filter((item) => item.draft));
     public readonly waiting = computed(
-        () => this.inbox().length + this.recipeOffers().length + (this.auth.owner() ? this.drafts().length : 0)
+        () => this.inbox().length + this.recipeStore.offers().length + (this.auth.owner() ? this.drafts().length : 0)
     );
 
     public readonly collecting = signal(false);
@@ -80,6 +73,7 @@ export class ShoppingStore {
     private readonly api = inject(ApiService);
     private readonly auth = inject(AuthService);
     private readonly events = inject(EventsService);
+    private readonly recipeStore = inject(RecipeStore);
     private readonly toasts = inject(ToastService);
     private readonly translate = inject(TranslateService);
 
@@ -92,14 +86,6 @@ export class ShoppingStore {
             .pipe(
                 debounceTime(REFRESH_DELAY_MILLISECONDS),
                 switchMap(() => this.refreshListAndInbox())
-            )
-            .subscribe();
-
-        this.events
-            .on('recipe')
-            .pipe(
-                debounceTime(REFRESH_DELAY_MILLISECONDS),
-                switchMap(() => this.refreshRecipes())
             )
             .subscribe();
 
@@ -128,10 +114,6 @@ export class ShoppingStore {
         return this.items().find((item) => item.id === id);
     }
 
-    public recipeById(id: number): Recipe | undefined {
-        return this.recipes().find((recipe) => recipe.id === id);
-    }
-
     public holdsDraft(recipe: RecipeContent): boolean {
         return recipe.ingredients.some(({ catalogItemId }) => this.itemById(catalogItemId)?.draft);
     }
@@ -144,14 +126,11 @@ export class ShoppingStore {
                     this.api.getCatalog(),
                     this.api.getList(),
                     this.api.getInbox(),
-                    this.api.getRecipes(),
-                    this.api.getRecipeOffers()
+                    this.recipeStore.load()
                 ])
             ),
             timeout(ANSWER_WAIT_MILLISECONDS),
-            tap(([sections, items, entries, inbox, recipes, recipeOffers]) => {
-                this.recipes.set(recipes);
-                this.recipeOffers.set(recipeOffers);
+            tap(([sections, items, entries, inbox]) => {
                 this.sections.set(sections);
                 this.items.set(items);
                 this.entries.set(entries);
@@ -248,34 +227,8 @@ export class ShoppingStore {
             .pipe(switchMap(() => this.refreshListAndInbox()));
     }
 
-    public saveRecipe(id: number | undefined, input: RecipeInput): Observable<Recipe> {
-        const saved = id === undefined ? this.api.createRecipe(input) : this.api.updateRecipe(id, input);
-
-        return saved.pipe(switchMap((recipe) => this.refreshRecipes().pipe(map(() => recipe))));
-    }
-
-    public changeRecipePicture(id: number, picture: Blob | null): Observable<void> {
-        const changed = picture
-            ? this.api.setRecipePicture(id, picture).pipe(map(() => undefined))
-            : this.api.removeRecipePicture(id);
-
-        return changed.pipe(switchMap(() => this.refreshRecipes()));
-    }
-
-    public deleteRecipe(id: number): Observable<void> {
-        return this.api.deleteRecipe(id).pipe(switchMap(() => this.refreshRecipes()));
-    }
-
-    public saveRecipeOffer(id: number): Observable<Recipe> {
-        return this.api.saveRecipeOffer(id).pipe(switchMap((recipe) => this.refreshRecipes().pipe(map(() => recipe))));
-    }
-
     public importRecipe(source: string): Observable<Recipe> {
         return this.api.importRecipe(source).pipe(switchMap((recipe) => this.refreshAll().pipe(map(() => recipe))));
-    }
-
-    public dropRecipeOffer(id: number): Observable<void> {
-        return this.api.dropRecipeOffer(id).pipe(switchMap(() => this.refreshRecipes()));
     }
 
     public putRecipeOnList(recipe: RecipeContent, scanned?: ScannedRecipeCode): Observable<void> {
@@ -325,18 +278,6 @@ export class ShoppingStore {
 
     public replaceDraft(id: number, targetId: number): Observable<void> {
         return this.api.replaceDraft(id, targetId).pipe(switchMap(() => this.refreshAll()));
-    }
-
-    private refreshRecipes(): Observable<void> {
-        return forkJoin([this.api.getRecipes(), this.api.getRecipeOffers()]).pipe(
-            tap(([recipes, recipeOffers]) => {
-                this.recipes.set(recipes);
-                this.recipeOffers.set(recipeOffers);
-                this.saveSnapshotNow(this.updatedAt() ?? new Date().toISOString());
-            }),
-            map(() => undefined),
-            catchError(() => of(undefined))
-        );
     }
 
     private keepForLater(id: string, change: ListEntryChange): Observable<void> {
@@ -476,8 +417,8 @@ export class ShoppingStore {
             items: this.items(),
             entries: this.entries(),
             inbox: this.inbox(),
-            recipes: this.recipes(),
-            recipeOffers: this.recipeOffers()
+            recipes: this.recipeStore.recipes(),
+            recipeOffers: this.recipeStore.offers()
         });
     }
 
@@ -491,8 +432,7 @@ export class ShoppingStore {
         this.items.set(snapshot.items);
         this.entries.set(snapshot.entries);
         this.inbox.set(snapshot.inbox);
-        this.recipes.set(snapshot.recipes ?? []);
-        this.recipeOffers.set(snapshot.recipeOffers ?? []);
+        this.recipeStore.restore(snapshot.recipes ?? [], snapshot.recipeOffers ?? []);
         this.updatedAt.set(snapshot.savedAt);
         this.loaded.set(true);
     }

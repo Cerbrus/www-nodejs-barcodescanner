@@ -1,0 +1,184 @@
+<h1 class="page-title">{{ (recipe() ? 'recipe.edit' : 'recipe.new') | translate }}</h1>
+
+<div class="card">
+    <label class="field-label mt-0" for="recipe-name">{{ 'recipe.name' | translate }}</label>
+    <input
+        id="recipe-name"
+        class="field"
+        type="text"
+        autocomplete="off"
+        [attr.maxlength]="limits.name"
+        [ngModel]="name()"
+        (ngModelChange)="name.set($event)"
+    />
+
+    <label class="field-label" for="recipe-category">{{ 'recipe.category' | translate }}</label>
+    <select id="recipe-category" class="field" [ngModel]="category()" (ngModelChange)="category.set($event)">
+        @if (!category()) {
+            <option value="" disabled></option>
+        }
+        @for (option of categories; track option) {
+            <option [value]="option">{{ 'recipe.categories.' + option | translate }}</option>
+        }
+    </select>
+
+    <label class="field-label" for="recipe-description">{{ 'recipe.description' | translate }}</label>
+    <textarea
+        id="recipe-description"
+        class="field resize-y"
+        [rows]="descriptionRows()"
+        [attr.maxlength]="limits.description"
+        [ngModel]="description()"
+        (ngModelChange)="description.set($event)"
+    ></textarea>
+
+    <label class="field-label" for="recipe-source-url">{{ 'recipe.sourceUrl' | translate }}</label>
+    <input
+        id="recipe-source-url"
+        class="field"
+        type="url"
+        inputmode="url"
+        autocomplete="off"
+        placeholder="https://"
+        [attr.maxlength]="limits.sourceUrl"
+        [ngModel]="sourceUrl()"
+        (ngModelChange)="sourceUrl.set($event)"
+    />
+
+    <app-recipe-picture [current]="currentPicture()" [(picture)]="pictureChange" />
+</div>
+
+<h2 class="section-title">{{ 'recipe.ingredients' | translate }} ({{ rows().length }})</h2>
+@if (rows().length) {
+    <div class="card ingredients" cdkDropList cdkDropListLockAxis="y" (cdkDropListDropped)="moveIngredient($event)">
+        @for (row of rows(); track $index) {
+            <div class="ingredient" cdkDrag [cdkDragStartDelay]="dragDelay">
+                <app-item-icon size="sm" [boxed]="true" [item]="row.item" />
+                <span class="ingredient-name">{{ row.item?.name }}</span>
+                <input
+                    #note
+                    class="field ingredient-note"
+                    type="text"
+                    autocomplete="off"
+                    [id]="'ingredient-note-' + $index"
+                    [attr.maxlength]="limits.note"
+                    [placeholder]="'recipe.note' | translate"
+                    [attr.aria-label]="'recipe.note' | translate"
+                    [value]="row.ingredient.note"
+                    (change)="setNote($index, note.value)"
+                    (mousedown)="$event.stopPropagation()"
+                    (touchstart)="$event.stopPropagation()"
+                />
+                <span class="stepper" (mousedown)="$event.stopPropagation()" (touchstart)="$event.stopPropagation()">
+                    @if (row.ingredient.quantity <= 1) {
+                        <button
+                            type="button"
+                            class="step"
+                            [attr.aria-label]="'recipe.removeProduct' | translate: { name: row.item?.name }"
+                            (click)="removeIngredient($index)"
+                        >
+                            <app-icon name="delete" />
+                        </button>
+                    } @else {
+                        <button
+                            type="button"
+                            class="step"
+                            [attr.aria-label]="'recipe.less' | translate"
+                            (click)="changeQuantity($index, -1)"
+                        >
+                            <app-icon name="remove" />
+                        </button>
+                    }
+                    <span class="quantity">{{ row.ingredient.quantity }}</span>
+                    <button
+                        type="button"
+                        class="step"
+                        [disabled]="row.ingredient.quantity >= limits.quantity"
+                        [attr.aria-label]="'recipe.more' | translate"
+                        (click)="changeQuantity($index, 1)"
+                    >
+                        <app-icon name="add" />
+                    </button>
+                </span>
+                <input
+                    #text
+                    class="field ingredient-text"
+                    type="text"
+                    autocomplete="off"
+                    [id]="'ingredient-text-' + $index"
+                    [attr.maxlength]="limits.text"
+                    [placeholder]="row.fallback"
+                    [attr.aria-label]="'recipe.ingredientText' | translate"
+                    [value]="row.ingredient.text ?? ''"
+                    (input)="setText($index, text.value)"
+                    (mousedown)="$event.stopPropagation()"
+                    (touchstart)="$event.stopPropagation()"
+                />
+            </div>
+        }
+    </div>
+} @else {
+    <p class="empty">{{ 'recipe.noIngredients' | translate }}</p>
+}
+
+@if (rows().length < limits.ingredients) {
+    <div class="mt-2">
+        <app-item-autocomplete
+            [placeholder]="'recipe.addProduct' | translate"
+            [allowCreate]="true"
+            [includeDrafts]="true"
+            [(text)]="search"
+            (picked)="addIngredient($event)"
+            (create)="creatingName.set($event)"
+        />
+    </div>
+}
+
+@if (confirmingDelete()) {
+    <app-confirm
+        class="mt-4"
+        [question]="'recipe.deleteConfirm' | translate: { name: recipe()?.name }"
+        [confirmLabel]="'recipe.delete' | translate"
+        (confirmed)="delete()"
+        (cancelled)="confirmingDelete.set(false)"
+    />
+} @else {
+    <div class="mt-4 flex gap-2">
+        <button
+            type="button"
+            class="btn basis-0 grow"
+            [attr.aria-label]="'common.cancel' | translate"
+            (click)="cancelled.emit()"
+        >
+            <app-icon name="arrow_back" />
+        </button>
+        <button
+            type="button"
+            class="btn primary basis-0 grow"
+            [attr.aria-label]="'common.save' | translate"
+            [disabled]="!canSave()"
+            (click)="save()"
+        >
+            <app-icon name="save" />
+        </button>
+        @if (recipe()) {
+            <button
+                type="button"
+                class="btn danger basis-0 grow"
+                [attr.aria-label]="'recipe.delete' | translate"
+                (click)="confirmingDelete.set(true)"
+            >
+                <app-icon name="delete" />
+            </button>
+        }
+    </div>
+}
+
+@if (creatingName(); as newName) {
+    <app-new-item-sheet
+        [initialName]="newName"
+        [submitLabel]="'recipe.createAndAdd' | translate"
+        (created)="addIngredient($event)"
+        (cancelled)="creatingName.set(undefined)"
+    />
+}

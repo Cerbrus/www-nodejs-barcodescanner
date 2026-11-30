@@ -9,6 +9,7 @@ import { Scan } from '../models';
 import { ApiService } from '../services/api.service';
 import { AuthService } from '../services/auth.service';
 import { EventsService } from '../services/events.service';
+import { RecipeStore } from '../services/recipe.store';
 import { ShoppingStore } from '../services/shopping.store';
 import { CatalogPage } from './catalog/catalog.page';
 import { HistoryPage } from './history/history.page';
@@ -81,6 +82,7 @@ describe('the smaller pages', () => {
             providers: [
                 provideRouter([]),
                 { provide: ShoppingStore, useValue: store },
+                { provide: RecipeStore, useValue: store.recipeStore },
                 { provide: EventsService, useValue: events },
                 { provide: ApiService, useValue: api },
                 { provide: AuthService, useValue: { loginUrl: '/api/v1/auth/google', owner } }
@@ -110,7 +112,7 @@ describe('the smaller pages', () => {
         });
 
         it('offers a scanned recipe it does not know: save opens it for editing, ignore drops it', async () => {
-            store.recipeOffers.set([
+            store.recipeStore.offers.set([
                 {
                     id: 3,
                     name: 'Soep',
@@ -121,7 +123,7 @@ describe('the smaller pages', () => {
                 },
                 { id: 4, name: 'Vla', createdAt: '2026-11-23T16:01:00.000Z', products: 2, unknown: [], nameTaken: true }
             ]);
-            store.saveRecipeOffer.mockReturnValue(
+            store.recipeStore.saveOffer.mockReturnValue(
                 of({ id: 12, name: 'Soep', description: '', category: 'other', ingredients: [] })
             );
             const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
@@ -140,12 +142,12 @@ describe('the smaller pages', () => {
 
             click(page, '.offer button.primary', 0);
 
-            expect(store.saveRecipeOffer).toHaveBeenCalledWith(3);
+            expect(store.recipeStore.saveOffer).toHaveBeenCalledWith(3);
             expect(navigate).toHaveBeenCalledWith(['/recipes', 12], { queryParams: { edit: true } });
 
             click(page, '.offer button:not(.primary)', 1);
 
-            expect(store.dropRecipeOffer).toHaveBeenCalledWith(4);
+            expect(store.recipeStore.dropOffer).toHaveBeenCalledWith(4);
         });
 
         it('lists the draft products for the owner only, each as a link to its product page', async () => {

@@ -1,4 +1,7 @@
-import { SHEET, cellBox, cutMarks, sheetPages, wrapName } from './recipe-sheet-image';
+import { RecipeContent } from '@barcodescanner/shared';
+
+import { recipeCodeModules } from '../components/recipe-code/recipe-code.component';
+import { SHEET, cellBox, cutMarks, sheetImages, sheetPages, wrapName } from './recipe-sheet-image';
 
 const fitsIn =
     (characters: number) =>
@@ -69,5 +72,72 @@ describe('the sheet of recipe codes as a picture', () => {
 
     it('cuts one word that is too long by itself', () => {
         expect(wrapName('Hottentottententententoonstelling', fitsIn(12))).toEqual(['Hottentotte…']);
+    });
+
+    describe('drawn on a canvas', () => {
+        const DOTS = 8;
+        const soup: RecipeContent = {
+            name: 'Tomatensoep',
+            ingredients: [
+                { catalogItemId: 4, quantity: 2, note: 'blik' },
+                { catalogItemId: 9, quantity: 1, note: '' }
+            ]
+        };
+        let squares: Array<{ x: number; y: number; width: number; height: number; colour: string }>;
+        let lines: Array<{ text: string; x: number }>;
+
+        beforeEach(() => {
+            squares = [];
+            lines = [];
+            const context = {
+                fillStyle: '',
+                font: '',
+                textAlign: '',
+                textBaseline: '',
+                fillRect(x: number, y: number, width: number, height: number): void {
+                    squares.push({ x, y, width, height, colour: this.fillStyle });
+                },
+                fillText(text: string, x: number): void {
+                    lines.push({ text, x });
+                },
+                measureText: (text: string) => ({ width: text.length * 10 })
+            };
+            vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
+                context as unknown as CanvasRenderingContext2D
+            );
+            vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue('data:image/png;base64,iVBORw0KGgo=');
+        });
+
+        afterEach(() => vi.restoreAllMocks());
+
+        it('paints a page of paper, the cut marks, and the dark squares of each code where its modules say', () => {
+            const images = sheetImages([soup], '#000', '#fff');
+            const modules = recipeCodeModules(soup);
+            const size = Math.floor((SHEET.code * DOTS) / (modules.length + 8));
+            const box = cellBox(0);
+            const left = Math.round((box.x + box.width / 2) * DOTS - (size * modules.length) / 2);
+            const top = Math.round((box.y + (box.height - SHEET.code - SHEET.nameSize * 3) / 2) * DOTS) + size * 4;
+            const expected = modules.flatMap((row, y) =>
+                row.flatMap((dark, x) =>
+                    dark ? [{ x: left + x * size, y: top + y * size, width: size, height: size, colour: '#000' }] : []
+                )
+            );
+
+            expect(images.map((image) => image.type)).toEqual(['image/png']);
+            expect(squares[0]).toEqual({ x: 0, y: 0, width: 1680, height: 2376, colour: '#fff' });
+            expect(squares.slice(1, 1 + cutMarks().length).every((mark) => mark.colour === '#000')).toBe(true);
+            expect(squares.slice(1 + cutMarks().length)).toEqual(expected);
+            expect(lines).toEqual([{ text: 'Tomatensoep', x: (box.x + box.width / 2) * DOTS }]);
+        });
+
+        it('makes one picture per twelve recipes', () => {
+            expect(
+                sheetImages(
+                    Array.from({ length: 13 }, () => soup),
+                    '#000',
+                    '#fff'
+                )
+            ).toHaveLength(2);
+        });
     });
 });

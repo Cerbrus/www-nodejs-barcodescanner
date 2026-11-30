@@ -7,6 +7,8 @@ import { withCheckDigit, writeBarcodeVideo, writeQrVideo, writeVerticalBarcodeVi
 
 const PORT = 3931;
 const FAKE_CAMERA = ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'];
+const CAMERA_TESTS = ['camera.e2e.ts', 'recipe-camera.e2e.ts', 'vertical-camera.e2e.ts'];
+const A11Y_TEST = 'a11y.e2e.ts';
 
 export const CAMERA_CODE = withCheckDigit('871040099001');
 
@@ -36,23 +38,14 @@ export default defineConfig({
         channel: 'chrome',
         viewport: { width: 390, height: 844 },
         locale: 'nl-NL',
-        permissions: ['camera']
+        permissions: ['camera'],
+        trace: 'retain-on-failure'
     },
     projects: [
         {
             name: 'app',
-            testMatch: [
-                'shopping.e2e.ts',
-                'remarks.e2e.ts',
-                'changelog.e2e.ts',
-                'naming.e2e.ts',
-                'sounds.e2e.ts',
-                'recipes.e2e.ts',
-                'collect-toggle.e2e.ts',
-                'barcode-search.e2e.ts',
-                'drafts.e2e.ts',
-                'themes.e2e.ts'
-            ],
+            testMatch: '**/*.e2e.ts',
+            testIgnore: [...CAMERA_TESTS, A11Y_TEST],
             use: { launchOptions: { args: FAKE_CAMERA } }
         },
         {
@@ -72,6 +65,12 @@ export default defineConfig({
             testMatch: 'vertical-camera.e2e.ts',
             dependencies: ['recipe-camera'],
             use: { launchOptions: { args: [...FAKE_CAMERA, `--use-file-for-fake-video-capture=${verticalVideo}`] } }
+        },
+        {
+            name: 'a11y',
+            testMatch: A11Y_TEST,
+            dependencies: ['vertical-camera'],
+            use: { launchOptions: { args: FAKE_CAMERA } }
         }
     ],
     webServer: {

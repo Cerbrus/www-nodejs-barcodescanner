@@ -26,6 +26,7 @@ import { RECIPE_CATEGORY_ICONS } from '../../recipe-categories';
 import { ApiService } from '../../services/api.service';
 import { AuthService } from '../../services/auth.service';
 import { RecipePrintService } from '../../services/recipe-print.service';
+import { RecipeStore } from '../../services/recipe.store';
 import { ShoppingStore } from '../../services/shopping.store';
 
 @Component({
@@ -49,6 +50,7 @@ import { ShoppingStore } from '../../services/shopping.store';
 })
 export class RecipesPage {
     protected readonly store = inject(ShoppingStore);
+    protected readonly recipeStore = inject(RecipeStore);
     private readonly printing = inject(RecipePrintService);
     private readonly router = inject(Router);
     private readonly api = inject(ApiService);
@@ -67,7 +69,7 @@ export class RecipesPage {
     protected readonly categoryIcons = RECIPE_CATEGORY_ICONS;
 
     protected readonly usedCategories = computed(() => {
-        const used = new Set(this.store.recipes().map(({ category }) => recipeCategoryOf(category)));
+        const used = new Set(this.recipeStore.recipes().map(({ category }) => recipeCategoryOf(category)));
 
         return RECIPE_CATEGORIES.filter((category) => used.has(category));
     });
@@ -89,7 +91,7 @@ export class RecipesPage {
         const term = this.search().trim();
         const only = this.shownCategory();
         const failed = this.failedPictures();
-        const rows = this.store
+        const rows = this.recipeStore
             .recipes()
             .filter((recipe) => matchesName(recipe.name, term))
             .sort((a, b) => a.name.localeCompare(b.name))
@@ -199,7 +201,7 @@ export class RecipesPage {
 
     protected print(): void {
         this.printing.print(
-            this.store
+            this.recipeStore
                 .recipes()
                 .filter((recipe) => this.selected().has(recipe.id) && !this.store.holdsDraft(recipe))
                 .sort((a, b) => a.name.localeCompare(b.name))

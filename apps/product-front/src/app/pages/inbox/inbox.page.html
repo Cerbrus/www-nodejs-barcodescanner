@@ -3,7 +3,7 @@
     <p class="muted mb-3 text-sm">{{ 'inbox.intro' | translate }}</p>
 
     <div class="flex flex-col gap-2">
-        @for (offer of store.recipeOffers(); track offer.id) {
+        @for (offer of recipes.offers(); track offer.id) {
             <div class="card offer flex items-center gap-3">
                 <app-icon class="muted" name="menu_book" />
                 <span class="grow">
@@ -66,7 +66,7 @@
                 <app-icon class="muted" name="chevron_right" />
             </button>
         } @empty {
-            @if (!store.recipeOffers().length && !drafts().length) {
+            @if (!recipes.offers().length && !drafts().length) {
                 <p class="empty">{{ 'inbox.empty' | translate }}</p>
             }
         }

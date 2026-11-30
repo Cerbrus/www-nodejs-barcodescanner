@@ -23,6 +23,7 @@ import { RecipeChoice, RecipeSheetComponent } from '../../components/recipe-shee
 import { ToBuyFlowComponent } from '../../components/to-buy-flow/to-buy-flow.component';
 import { withNote } from '../../display-name';
 import { ApiService } from '../../services/api.service';
+import { RecipeStore } from '../../services/recipe.store';
 import { ShoppingStore } from '../../services/shopping.store';
 import { ToastService } from '../../services/toast.service';
 import { TurningReader } from './turning-reader';
@@ -66,6 +67,7 @@ export class ScanPage {
     private readonly video = viewChild.required<ElementRef<HTMLVideoElement>>('video');
     private readonly api = inject(ApiService);
     private readonly store = inject(ShoppingStore);
+    private readonly recipeStore = inject(RecipeStore);
     private readonly toasts = inject(ToastService);
     private readonly translate = inject(TranslateService);
 
@@ -73,7 +75,7 @@ export class ScanPage {
     protected readonly savable = computed(() => {
         const name = this.scanned()?.recipe.name.trim();
 
-        return !this.store.recipes().some((recipe) => recipe.name === name);
+        return !this.recipeStore.recipes().some((recipe) => recipe.name === name);
     });
 
     private controls?: IScannerControls;

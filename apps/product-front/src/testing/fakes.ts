@@ -31,17 +31,40 @@ export function entry(catalogItem: CatalogItem, state: ListEntry['state'], quant
     };
 }
 
+export interface FakeRecipeStore {
+    recipes: WritableSignal<Array<Recipe>>;
+    offers: WritableSignal<Array<RecipeOffer>>;
+    recipeById: (id: number) => Recipe | undefined;
+    save: ReturnType<typeof vi.fn>;
+    changePicture: ReturnType<typeof vi.fn>;
+    delete: ReturnType<typeof vi.fn>;
+    saveOffer: ReturnType<typeof vi.fn>;
+    dropOffer: ReturnType<typeof vi.fn>;
+}
+
+export function fakeRecipeStore(): FakeRecipeStore {
+    const recipes = signal<Array<Recipe>>([]);
+
+    return {
+        recipes,
+        offers: signal<Array<RecipeOffer>>([]),
+        recipeById: (id: number) => recipes().find((row) => row.id === id),
+        save: vi.fn(),
+        changePicture: vi.fn(() => of(undefined)),
+        delete: vi.fn(() => of(undefined)),
+        saveOffer: vi.fn(),
+        dropOffer: vi.fn(() => of(undefined))
+    };
+}
+
 export interface FakeStore {
     sections: WritableSignal<Array<Section>>;
     items: WritableSignal<Array<CatalogItem>>;
     drafts: Signal<Array<CatalogItem>>;
     entries: WritableSignal<Array<ListEntry>>;
     inbox: WritableSignal<Array<Barcode>>;
-    recipes: WritableSignal<Array<Recipe>>;
-    recipeOffers: WritableSignal<Array<RecipeOffer>>;
+    recipeStore: FakeRecipeStore;
     waiting: Signal<number>;
-    saveRecipeOffer: ReturnType<typeof vi.fn>;
-    dropRecipeOffer: ReturnType<typeof vi.fn>;
     loaded: WritableSignal<boolean>;
     failed: WritableSignal<boolean>;
     settled: WritableSignal<boolean>;
@@ -54,14 +77,10 @@ export interface FakeStore {
     toBuyGroups: Signal<Array<{ section: Section; rows: Array<ListEntry> }>>;
     itemGroups: Signal<Array<{ section: Section; rows: Array<CatalogItem> }>>;
     itemById: (id: number) => CatalogItem | undefined;
-    recipeById: (id: number) => Recipe | undefined;
     holdsDraft: (recipe: RecipeContent) => boolean;
     confirmDraft: ReturnType<typeof vi.fn>;
     replaceDraft: ReturnType<typeof vi.fn>;
-    saveRecipe: ReturnType<typeof vi.fn>;
     importRecipe: ReturnType<typeof vi.fn>;
-    deleteRecipe: ReturnType<typeof vi.fn>;
-    changeRecipePicture: ReturnType<typeof vi.fn>;
     putRecipeOnList: ReturnType<typeof vi.fn>;
     undoLastScan: ReturnType<typeof vi.fn>;
     changeEntry: ReturnType<typeof vi.fn>;
@@ -76,13 +95,15 @@ export interface FakeStore {
     forgetLocalData: ReturnType<typeof vi.fn>;
 }
 
-export function fakeStore(items: Array<CatalogItem> = [], entries: Array<ListEntry> = []): FakeStore {
+export function fakeStore(
+    items: Array<CatalogItem> = [],
+    entries: Array<ListEntry> = [],
+    recipeStore: FakeRecipeStore = fakeRecipeStore()
+): FakeStore {
     const sections = signal(SECTIONS);
     const catalog = signal(items);
     const list = signal(entries);
     const pending = signal<Array<{ id?: string }>>([]);
-    const recipes = signal<Array<Recipe>>([]);
-    const recipeOffers = signal<Array<RecipeOffer>>([]);
     const inbox = signal<Array<Barcode>>([]);
     const toBuy = computed(() => list().filter((row) => row.state === 'to_buy'));
     const group = <T>(rows: Array<T>, sectionOf: (row: T) => string): Array<{ section: Section; rows: Array<T> }> =>
@@ -96,11 +117,8 @@ export function fakeStore(items: Array<CatalogItem> = [], entries: Array<ListEnt
         drafts: computed(() => catalog().filter((row) => row.draft)),
         entries: list,
         inbox,
-        recipes,
-        recipeOffers,
-        waiting: computed(() => inbox().length + recipeOffers().length),
-        saveRecipeOffer: vi.fn(),
-        dropRecipeOffer: vi.fn(() => of(undefined)),
+        recipeStore,
+        waiting: computed(() => inbox().length + recipeStore.offers().length),
         loaded: signal(true),
         failed: signal(false),
         settled: signal(true),
@@ -113,15 +131,11 @@ export function fakeStore(items: Array<CatalogItem> = [], entries: Array<ListEnt
         toBuyGroups: computed(() => group(toBuy(), (row) => row.catalogItem.sectionId)),
         itemGroups: computed(() => group(catalog(), (row) => row.sectionId)),
         itemById: (id: number) => catalog().find((row) => row.id === id),
-        recipeById: (id: number) => recipes().find((row) => row.id === id),
         holdsDraft: (recipe: RecipeContent) =>
             recipe.ingredients.some(({ catalogItemId }) => catalog().find((row) => row.id === catalogItemId)?.draft),
         confirmDraft: vi.fn(() => of(undefined)),
         replaceDraft: vi.fn(() => of(undefined)),
-        saveRecipe: vi.fn(),
         importRecipe: vi.fn(),
-        deleteRecipe: vi.fn(() => of(undefined)),
-        changeRecipePicture: vi.fn(() => of(undefined)),
         putRecipeOnList: vi.fn(() => of(undefined)),
         undoLastScan: vi.fn(),
         changeEntry: vi.fn(() => of(undefined)),

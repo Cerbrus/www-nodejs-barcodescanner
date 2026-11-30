@@ -8,6 +8,7 @@ import { ScanOutcome } from '@barcodescanner/shared';
 
 import { TranslateTesting } from '../../../testing/translate';
 import { ApiService } from '../../services/api.service';
+import { RecipeStore } from '../../services/recipe.store';
 import { ShoppingStore } from '../../services/shopping.store';
 import { ToastService } from '../../services/toast.service';
 import { ScanPage } from './scan.page';
@@ -54,9 +55,9 @@ describe('ScanPage', () => {
     const store = {
         refreshListAndInbox: vi.fn(),
         collecting: signal(false),
-        recipes: signal<Array<{ name: string }>>([]),
         putRecipeOnList: vi.fn()
     };
+    const recipeStore = { recipes: signal<Array<{ name: string }>>([]) };
     const sheet = (page: HTMLElement): (HTMLElement & { savable?: boolean; name?: string }) | null =>
         page.querySelector('app-recipe-sheet');
 
@@ -93,7 +94,7 @@ describe('ScanPage', () => {
         camera.refuse = false;
         camera.starts = 0;
         store.collecting.set(false);
-        store.recipes.set([]);
+        recipeStore.recipes.set([]);
         store.putRecipeOnList.mockReturnValue(of(undefined));
         api.scan.mockImplementation((code: string) => of(outcome(code, 'added')));
         api.undoScan.mockReturnValue(of({}));
@@ -104,7 +105,8 @@ describe('ScanPage', () => {
             imports: [ScanPage, TranslateTesting],
             providers: [
                 { provide: ApiService, useValue: api },
-                { provide: ShoppingStore, useValue: store }
+                { provide: ShoppingStore, useValue: store },
+                { provide: RecipeStore, useValue: recipeStore }
             ]
         });
         TestBed.overrideComponent(ScanPage, {
@@ -240,7 +242,7 @@ describe('ScanPage', () => {
     });
 
     it('offers no box to keep a recipe whose name the app has', async () => {
-        store.recipes.set([{ name: 'Soep' }]);
+        recipeStore.recipes.set([{ name: 'Soep' }]);
         const page = await open();
         see(SOUP);
 

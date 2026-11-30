@@ -1,0 +1,75 @@
+<div class="flex items-start justify-between gap-3">
+    <h1 class="page-title grow">{{ recipe().name }}</h1>
+    <button
+        type="button"
+        class="btn"
+        [disabled]="holdsDraft()"
+        [attr.aria-label]="'recipe.print' | translate"
+        (click)="printing.print([recipe()])"
+    >
+        <app-icon name="print" />
+    </button>
+    <button type="button" class="btn" [attr.aria-label]="'recipe.edit' | translate" (click)="edit.emit()">
+        <app-icon name="edit" />
+    </button>
+</div>
+<p class="category">
+    <app-icon [name]="categoryIcons[category()]" />
+    {{ 'recipe.categories.' + category() | translate }}
+</p>
+@if (picture(); as picture) {
+    <img class="picture mb-3 block w-full object-cover" alt="" [src]="picture" (error)="pictureFailed.set(true)" />
+}
+
+@if (rows().length || recipe().description || source()) {
+    <div class="card">
+        @if (rows().length) {
+            <div class="ingredient-lines markdown-text">
+                <h2>{{ 'recipe.ingredientList' | translate }}</h2>
+                <ul>
+                    @for (row of rows(); track $index) {
+                        <li>
+                            {{ row.ingredient.text || row.fallback }}
+                            @if (row.item?.draft) {
+                                <app-icon class="draft-mark" name="warning" [label]="'item.draft' | translate" />
+                            }
+                        </li>
+                    }
+                </ul>
+            </div>
+        }
+        @if (recipe().description) {
+            <div class="preparation markdown-text">
+                <h2>{{ 'recipe.preparation' | translate }}</h2>
+                <app-markdown [text]="recipe().description" />
+            </div>
+        }
+        @if (source(); as source) {
+            <a class="source" target="_blank" rel="noopener noreferrer" [href]="source.url">
+                <app-icon name="open_in_new" />
+                {{ source.host }}
+            </a>
+        }
+    </div>
+}
+
+<button
+    [attr.aria-label]="'recipe.toList' | translate"
+    type="button"
+    class="btn primary mt-4 w-full"
+    [disabled]="!rows().length"
+    (click)="adding.set(true)"
+>
+    <app-icon name="add_shopping_cart" />
+</button>
+
+<app-recipe-code class="code" [recipe]="recipe()" [unprintable]="holdsDraft()" />
+
+@if (adding()) {
+    <app-recipe-sheet
+        [name]="recipe().name"
+        [ingredients]="recipe().ingredients"
+        (confirmed)="putOnList($event.ingredients)"
+        (closed)="adding.set(false)"
+    />
+}

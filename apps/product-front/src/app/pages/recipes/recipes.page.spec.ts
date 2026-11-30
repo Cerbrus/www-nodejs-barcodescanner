@@ -10,6 +10,7 @@ import { Recipe } from '../../models';
 import { ApiService } from '../../services/api.service';
 import { AuthService } from '../../services/auth.service';
 import { RecipePrintService } from '../../services/recipe-print.service';
+import { RecipeStore } from '../../services/recipe.store';
 import { ShoppingStore } from '../../services/shopping.store';
 import { RecipesPage } from './recipes.page';
 
@@ -76,12 +77,13 @@ describe('RecipesPage', () => {
         HTMLDialogElement.prototype.showModal ??= vi.fn();
         HTMLDialogElement.prototype.close ??= vi.fn();
         store = fakeStore([item(1, 'Melk'), item(2, 'Eieren')]);
-        store.recipes.set([SOUP, PANCAKES, NOTHING]);
+        store.recipeStore.recipes.set([SOUP, PANCAKES, NOTHING]);
         TestBed.configureTestingModule({
             imports: [RecipesPage, TranslateTesting],
             providers: [
                 provideRouter([]),
                 { provide: ShoppingStore, useValue: store },
+                { provide: RecipeStore, useValue: store.recipeStore },
                 { provide: ApiService, useValue: api },
                 { provide: AuthService, useValue: { owner } },
                 { provide: RecipePrintService, useValue: printing }
@@ -105,7 +107,7 @@ describe('RecipesPage', () => {
     });
 
     it('shows a recipe as a tile with its small picture, or with the icon of its category when it has none', async () => {
-        store.recipes.set([{ ...SOUP, picture: 'abc123' }, PANCAKES]);
+        store.recipeStore.recipes.set([{ ...SOUP, picture: 'abc123' }, PANCAKES]);
         await open();
         const tiles = Array.from(page.querySelectorAll('.recipe'));
 
@@ -179,7 +181,7 @@ describe('RecipesPage', () => {
         click(page, '.categories .segment', 2);
         await settle();
 
-        store.recipes.set([PANCAKES, NOTHING]);
+        store.recipeStore.recipes.set([PANCAKES, NOTHING]);
         await settle();
 
         expect(page.querySelector('.categories')).toBeNull();
@@ -187,7 +189,7 @@ describe('RecipesPage', () => {
     });
 
     it('files a recipe without a known category, as one kept before categories, under other', async () => {
-        store.recipes.set([{ ...SOUP, category: undefined } as unknown as Recipe]);
+        store.recipeStore.recipes.set([{ ...SOUP, category: undefined } as unknown as Recipe]);
         await open();
 
         expect(texts(page, '.section-title')).toEqual(['restaurant recipe.categories.other']);
@@ -215,7 +217,7 @@ describe('RecipesPage', () => {
     });
 
     it('says there are no recipes yet, and that it is loading before that', async () => {
-        store.recipes.set([]);
+        store.recipeStore.recipes.set([]);
         store.loaded.set(false);
         await open();
         expect(texts(page, '.empty')).toEqual(['common.loading']);
@@ -309,7 +311,7 @@ describe('RecipesPage', () => {
         ]);
 
         click(page, 'button[aria-label="common.cancel"]');
-        store.recipes.set([]);
+        store.recipeStore.recipes.set([]);
         await settle();
 
         expect((page.querySelector('button[aria-label="recipe.select"]') as HTMLButtonElement).disabled).toBe(true);

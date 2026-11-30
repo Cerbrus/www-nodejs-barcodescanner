@@ -18,6 +18,7 @@ import { ApiService } from '../../services/api.service';
 import { AuthService } from '../../services/auth.service';
 import { EventsService } from '../../services/events.service';
 import { PullRefreshService } from '../../services/pull-refresh.service';
+import { RecipeStore } from '../../services/recipe.store';
 import { RemarkService } from '../../services/remark.service';
 import { ShoppingStore } from '../../services/shopping.store';
 import { ToastService } from '../../services/toast.service';
@@ -54,6 +55,7 @@ describe('ShellComponent', () => {
             providers: [
                 provideRouter(['list', 'scan', 'inbox', 'catalog', 'system'].map((path) => ({ path, children: [] }))),
                 { provide: ShoppingStore, useValue: store },
+                { provide: RecipeStore, useValue: store.recipeStore },
                 { provide: EventsService, useValue: events },
                 { provide: ApiService, useValue: api },
                 { provide: RemarkService, useValue: remarks },
@@ -88,7 +90,7 @@ describe('ShellComponent', () => {
 
     it('counts an offered recipe on the inbox tab too', () => {
         store.inbox.set([{ code: '1', scanCount: 1 }]);
-        store.recipeOffers.set([
+        store.recipeStore.offers.set([
             { id: 3, name: 'Soep', createdAt: '2026-11-23T16:00:00.000Z', products: 4, unknown: [], nameTaken: false }
         ]);
         open();

@@ -6,11 +6,12 @@ import { NEVER, Observable, Subject, filter, of, throwError } from 'rxjs';
 
 import { RecipeOffer } from '@barcodescanner/shared';
 
-import { CatalogItem, ListEntry, Recipe, RecipeInput, Section } from '../models';
+import { CatalogItem, ListEntry, Recipe, Section } from '../models';
 import { ApiService } from './api.service';
 import { AuthService } from './auth.service';
 import { EventsService } from './events.service';
 import { loadOutbox } from './outbox';
+import { RecipeStore } from './recipe.store';
 import { ShoppingStore } from './shopping.store';
 import { loadSnapshot, saveSnapshot } from './snapshot';
 import { ToastService } from './toast.service';
@@ -58,11 +59,7 @@ describe('ShoppingStore', () => {
         getInbox: vi.fn(),
         getRecipes: vi.fn(),
         getRecipeOffers: vi.fn(),
-        saveRecipeOffer: vi.fn(),
         dropRecipeOffer: vi.fn(),
-        createRecipe: vi.fn(),
-        updateRecipe: vi.fn(),
-        deleteRecipe: vi.fn(),
         addRecipe: vi.fn(),
         undoScan: vi.fn(),
         changeListEntry: vi.fn(),
@@ -107,7 +104,6 @@ describe('ShoppingStore', () => {
         api.getRecipes.mockReturnValue(of([pancakes]));
         api.getRecipeOffers.mockReturnValue(of([offer]));
         api.dropRecipeOffer.mockReturnValue(of(undefined));
-        api.deleteRecipe.mockReturnValue(of(undefined));
         api.undoScan.mockReturnValue(of({}));
         api.changeListEntry.mockReturnValue(of(entry(milk, 'recent')));
         api.sendOfflineChanges.mockReturnValue(of({ applied: 1, skipped: [] }));
@@ -128,7 +124,8 @@ describe('ShoppingStore', () => {
     });
 
     it('loads the recipes with the rest, keeps them in the snapshot, and reloads them when one changes', () => {
-        const store = create();
+        create();
+        const store = TestBed.inject(RecipeStore);
 
         expect(store.recipes()).toEqual([pancakes]);
         expect(store.recipeById(7)?.name).toBe('Pannenkoeken');
@@ -142,22 +139,15 @@ describe('ShoppingStore', () => {
         expect(loadSnapshot()?.recipes).toEqual([]);
     });
 
-    it('counts offered recipes with the unnamed barcodes, and keeps or drops an offer', () => {
+    it('counts offered recipes with the unnamed barcodes', () => {
         const store = create();
-        api.saveRecipeOffer.mockReturnValue(of({ ...pancakes, id: 9 }));
-        const saved: Array<number> = [];
 
-        expect(store.recipeOffers()).toEqual([offer]);
         expect(store.waiting()).toBe(1);
         expect(loadSnapshot()?.recipeOffers).toEqual([offer]);
 
         api.getRecipeOffers.mockReturnValue(of([]));
-        store.saveRecipeOffer(3).subscribe((recipe) => saved.push(recipe.id));
-        store.dropRecipeOffer(4).subscribe();
+        TestBed.inject(RecipeStore).dropOffer(4).subscribe();
 
-        expect(saved).toEqual([9]);
-        expect(api.saveRecipeOffer).toHaveBeenCalledWith(3);
-        expect(api.dropRecipeOffer).toHaveBeenCalledWith(4);
         expect(store.waiting()).toBe(0);
     });
 
@@ -202,7 +192,7 @@ describe('ShoppingStore', () => {
         expect(api.importRecipe).toHaveBeenCalledWith('https://food.example/paella');
         expect(imported).toEqual([12]);
         expect(store.drafts()).toEqual([saffron]);
-        expect(store.recipeById(12)?.name).toBe('Pannenkoeken');
+        expect(TestBed.inject(RecipeStore).recipeById(12)?.name).toBe('Pannenkoeken');
     });
 
     it('reloads nothing and passes the failure on when the import fails', () => {
@@ -244,30 +234,6 @@ describe('ShoppingStore', () => {
 
         expect(store.toBuy().map((row) => row.catalogItem.name)).toEqual(['Brood', 'Melk']);
         expect(translate).toHaveBeenCalledWith('recipe.added', { name: 'Paella', count: 1 });
-    });
-
-    it('makes a new recipe or changes an existing one, and deletes one', () => {
-        const store = create();
-        const input: RecipeInput = {
-            name: 'Vla',
-            description: '',
-            category: 'dessert',
-            sourceUrl: '',
-            ingredients: []
-        };
-        api.createRecipe.mockReturnValue(of({ ...input, id: 8 }));
-        api.updateRecipe.mockReturnValue(of({ ...input, id: 7 }));
-        const saved: Array<number> = [];
-
-        store.saveRecipe(undefined, input).subscribe((recipe) => saved.push(recipe.id));
-        store.saveRecipe(7, input).subscribe((recipe) => saved.push(recipe.id));
-        store.deleteRecipe(7).subscribe();
-
-        expect(saved).toEqual([8, 7]);
-        expect(api.createRecipe).toHaveBeenCalledWith(input);
-        expect(api.updateRecipe).toHaveBeenCalledWith(7, input);
-        expect(api.deleteRecipe).toHaveBeenCalledWith(7);
-        expect(api.getRecipes).toHaveBeenCalledTimes(4);
     });
 
     it('puts a recipe on the list, says so with an undo, and warns when a product was unknown', () => {

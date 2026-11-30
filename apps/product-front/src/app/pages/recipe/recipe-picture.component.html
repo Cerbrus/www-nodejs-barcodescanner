@@ -1,0 +1,51 @@
+<span class="field-label">{{ 'recipe.picture' | translate }}</span>
+<div class="flex items-center gap-2">
+    @if (shown(); as shown) {
+        <img class="picture-preview h-[60px] w-20 rounded-lg object-cover" alt="" [src]="shown" />
+    }
+    <label class="btn">
+        <app-icon name="photo_camera" />
+        <input
+            #file
+            id="recipe-picture"
+            class="sr-only"
+            type="file"
+            accept="image/*"
+            [attr.aria-label]="'recipe.pictureChoose' | translate"
+            (change)="choose(file)"
+        />
+    </label>
+    @if (shown()) {
+        <button type="button" class="btn" [attr.aria-label]="'recipe.pictureRemove' | translate" (click)="remove()">
+            <app-icon name="no_photography" />
+        </button>
+    }
+</div>
+<div class="mt-2 flex gap-2">
+    <input
+        id="recipe-picture-link"
+        class="field"
+        type="url"
+        inputmode="url"
+        autocomplete="off"
+        placeholder="https://"
+        [attr.maxlength]="linkLength"
+        [attr.aria-label]="'recipe.pictureLink' | translate"
+        [ngModel]="link()"
+        (ngModelChange)="link.set($event)"
+    />
+    <button
+        type="button"
+        class="btn"
+        [attr.aria-label]="'recipe.pictureFetch' | translate"
+        [attr.aria-busy]="fetching()"
+        [disabled]="fetching() || !link().trim()"
+        (click)="fetch()"
+    >
+        <app-icon [name]="fetching() ? 'schedule' : 'add_link'" />
+    </button>
+</div>
+
+@if (choice(); as chosen) {
+    <app-picture-cut [picture]="chosen" (finished)="use($event)" (cancelled)="choice.set(undefined)" />
+}

@@ -9,6 +9,7 @@ import { ItemIconComponent } from '../../components/item-icon/item-icon.componen
 import { NamingPromptComponent } from '../../components/naming-prompt/naming-prompt.component';
 import { DATE_FORMATS } from '../../date-formats';
 import { AuthService } from '../../services/auth.service';
+import { RecipeStore } from '../../services/recipe.store';
 import { ShoppingStore } from '../../services/shopping.store';
 
 @Component({
@@ -21,6 +22,7 @@ import { ShoppingStore } from '../../services/shopping.store';
 export class InboxPage {
     protected readonly dates = DATE_FORMATS;
     protected readonly store = inject(ShoppingStore);
+    protected readonly recipes = inject(RecipeStore);
     protected readonly namingCode = signal<string | undefined>(undefined);
 
     private readonly auth = inject(AuthService);
@@ -36,13 +38,13 @@ export class InboxPage {
     );
 
     protected saveRecipe(id: number): void {
-        this.store
-            .saveRecipeOffer(id)
+        this.recipes
+            .saveOffer(id)
             .pipe(tap((recipe) => void this.router.navigate(['/recipes', recipe.id], { queryParams: { edit: true } })))
             .subscribe();
     }
 
     protected ignoreRecipe(id: number): void {
-        this.store.dropRecipeOffer(id).subscribe();
+        this.recipes.dropOffer(id).subscribe();
     }
 }

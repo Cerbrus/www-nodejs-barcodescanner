@@ -19,7 +19,7 @@
             <button
                 type="button"
                 class="btn"
-                [disabled]="!store.recipes().length"
+                [disabled]="!recipeStore.recipes().length"
                 [attr.aria-label]="'recipe.select' | translate"
                 (click)="selecting.set(true)"
             >
@@ -109,8 +109,12 @@
     } @empty {
         <p class="empty mt-3">
             {{
-                (!store.loaded() ? 'common.loading' : store.recipes().length ? 'recipe.noResults' : 'recipe.empty')
-                    | translate
+                (!store.loaded()
+                    ? 'common.loading'
+                    : recipeStore.recipes().length
+                      ? 'recipe.noResults'
+                      : 'recipe.empty'
+                ) | translate
             }}
         </p>
     }

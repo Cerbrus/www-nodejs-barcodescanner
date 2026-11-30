@@ -42,3 +42,10 @@ export function clearSnapshot(): void {
         return;
     }
 }
+
+export function updateSnapshot(part: Partial<Omit<Snapshot, 'savedAt'>>): void {
+    const current = loadSnapshot();
+    if (current) {
+        saveSnapshot({ ...current, ...part });
+    }
+}
