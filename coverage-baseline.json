@@ -1,0 +1,27 @@
+{
+    "api-unit": {
+        "lines": 97.82,
+        "branches": 92.72,
+        "functions": 92.32
+    },
+    "api-integration": {
+        "lines": 96.45,
+        "branches": 89.85,
+        "functions": 94.67
+    },
+    "shared": {
+        "lines": 97.82,
+        "branches": 98.14,
+        "functions": 85.91
+    },
+    "web": {
+        "lines": 96.89,
+        "branches": 91.11,
+        "functions": 94.21
+    },
+    "agent": {
+        "lines": 89.09,
+        "branches": 89.58,
+        "functions": 90.47
+    }
+}
