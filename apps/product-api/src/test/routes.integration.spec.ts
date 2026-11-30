@@ -224,11 +224,10 @@ describe('data routes over HTTP', () => {
         assert.deepEqual([late.body.applied, late.body.skipped], [0, [id]]);
         assert.deepEqual([(await entryOf(id))?.state, (await entryOf(id))?.quantity], ['to_buy', 2]);
 
-        await new Promise((resolve) => setTimeout(resolve, 1100));
         const twice = await call<Sent>('POST', '/list/offline-changes', asUser, {
             changes: [
-                { id, quantity: 3, changedAt: at(0.6) },
-                { catalogItemId: butter, quantity: 4, changedAt: at(0.3) }
+                { id, quantity: 3, changedAt: at(-0.3) },
+                { catalogItemId: butter, quantity: 4, changedAt: at(-0.6) }
             ]
         });
         assert.deepEqual([twice.body.applied, twice.body.skipped], [2, []]);

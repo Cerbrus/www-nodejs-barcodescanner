@@ -53,6 +53,9 @@ interface ReceivedIssue {
     body: { title: string; body: string; labels: Array<string> };
 }
 
+const LATER = 60 * 60 * 1000;
+const SLOW_GITHUB_MILLISECONDS = 200;
+
 @Module({ imports: [AppConfigModule, ApiModule] })
 class TestModule {}
 
@@ -410,7 +413,7 @@ describe('remarks over HTTP', () => {
         assert.notEqual((await listed(asOwner)).find((remark) => remark.id === onGitHub)?.text, 'late');
     });
 
-    it('shows how far the issue on GitHub has come, and keeps the last answer when GitHub fails', async () => {
+    it('shows how far the issue on GitHub has come, and keeps the last answer when GitHub fails', async (t) => {
         const id = (await listed(asGuest)).find((remark) => remark.issueUrl)?.id;
         const progress = async (): Promise<Remark['progress']> =>
             (await listed(asGuest)).find((remark) => remark.id === id)?.progress;
@@ -433,8 +436,8 @@ describe('remarks over HTTP', () => {
         await progress();
         assert.equal(githubReads, reads);
 
-        const remark = app.get(RemarkService) as unknown as { progressCache: Map<number, { at: number }> };
-        const forget = (): void => remark.progressCache.forEach((entry) => (entry.at = 0));
+        t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
+        const forget = (): void => t.mock.timers.tick(LATER);
 
         githubIssue = { state: 'open', labels: [{ name: 'agent: implemented' }] };
         githubTimeline = [{ event: 'labeled' }, pull('open', null)];
@@ -469,21 +472,23 @@ describe('remarks over HTTP', () => {
 
     it('does not make the list wait for a slow GitHub, and shows the last answer meanwhile', async () => {
         const service = app.get(RemarkService);
-        const sent = (await service.list({ email: OWNER, owner: true })).filter((remark) => remark.issueNumber);
-        const cache = (service as unknown as { progressCache: Map<number, { at: number }> }).progressCache;
-        const forget = (): void => cache.forEach((entry) => (entry.at = 0));
-        const before = await service.progressOf(sent);
-        assert.ok(before.size > 0);
+        const unseen = [{ id: -1, issueNumber: 99 } as RemarkEntity];
+        const kept = { issue: githubIssue, timeline: githubTimeline };
+        githubIssue = { state: 'open', labels: [{ name: 'investigate' }] };
+        githubTimeline = [];
+        githubDelay = SLOW_GITHUB_MILLISECONDS;
 
-        githubDelay = 400;
-        forget();
-        const started = Date.now();
-        const slow = await service.progressOf(sent, Date.now(), 50);
-        const took = Date.now() - started;
+        assert.deepEqual([...(await service.progressOf(unseen, Date.now(), 0)).entries()], []);
+        assert.deepEqual(await service.progressOf(unseen), new Map([[-1, { stage: 'investigating' }]]));
+
+        githubIssue = { state: 'closed', labels: [] };
+        const meanwhile = await service.progressOf(unseen, Date.now() + LATER, 0);
+        assert.deepEqual(meanwhile, new Map([[-1, { stage: 'investigating' }]]));
+        assert.deepEqual(await service.progressOf(unseen, Date.now() + LATER), new Map([[-1, { stage: 'closed' }]]));
+
         githubDelay = 0;
-
-        assert.ok(took < 300, `waited ${took} ms`);
-        assert.deepEqual([...slow.entries()], [...before.entries()]);
+        githubIssue = kept.issue;
+        githubTimeline = kept.timeline;
     });
 
     it('stops an account after thirty remarks in an hour, also when they claim to be written long ago, without stopping the others', async () => {

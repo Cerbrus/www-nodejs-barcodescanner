@@ -63,3 +63,66 @@ describe('Open Food Facts search', () => {
         await assert.rejects(connector.search('melk'), /search answered 503/);
     });
 });
+
+describe('Open Food Facts lookup', () => {
+    const connector = new OpenFoodFactsConnector();
+
+    afterEach(() => mock.restoreAll());
+
+    it('prefers the Dutch name and turns the last category into words', async () => {
+        const asked = answerWith(200, {
+            status: 1,
+            product: {
+                product_name: 'Semi-skimmed milk',
+                product_name_nl: 'Halfvolle melk',
+                brands: 'Campina',
+                categories_tags: ['en:dairies', 'en:milks', 'nl:halfvolle-melk'],
+                image_front_small_url: 'https://images.openfoodfacts.org/melk.jpg'
+            }
+        });
+
+        assert.deepEqual(await connector.lookup('8710400335481'), {
+            connectorId: 'off',
+            title: 'Halfvolle melk',
+            brand: 'Campina',
+            category: 'halfvolle melk',
+            imageUrl: 'https://images.openfoodfacts.org/melk.jpg'
+        });
+        assert.equal(asked[0].pathname, '/api/v2/product/8710400335481');
+        assert.equal(
+            asked[0].searchParams.get('fields'),
+            'product_name,product_name_nl,brands,categories_tags,image_front_small_url'
+        );
+    });
+
+    it('takes the other name when there is no Dutch one, and leaves out an empty brand and missing categories', async () => {
+        answerWith(200, { status: 1, product: { product_name: 'Hagelslag', product_name_nl: '', brands: '' } });
+
+        assert.deepEqual(await connector.lookup('8710400002994'), {
+            connectorId: 'off',
+            title: 'Hagelslag',
+            brand: undefined,
+            category: undefined,
+            imageUrl: undefined
+        });
+    });
+
+    it('gives nothing for a product that is not found, has no name or answers 404', async () => {
+        answerWith(200, { status: 0, product: { product_name: 'Oud' } });
+        assert.equal(await connector.lookup('8710400335481'), undefined);
+
+        mock.restoreAll();
+        answerWith(200, { status: 1, product: { brands: 'Campina' } });
+        assert.equal(await connector.lookup('8710400335481'), undefined);
+
+        mock.restoreAll();
+        answerWith(404, {});
+        assert.equal(await connector.lookup('8710400335481'), undefined);
+    });
+
+    it('fails on another answer, so the lookup counts this source as failed', async () => {
+        answerWith(502, {});
+
+        await assert.rejects(connector.lookup('8710400335481'), /Open Food Facts answered 502/);
+    });
+});

@@ -82,7 +82,7 @@ export class RecipeAdditionService {
     }
 
     public async addRecipe(recipe: RecipeContent, source: ScanSource, scannedAt?: Date): Promise<ScanOutcome> {
-        const sent = { at: acceptedTime(new Date(), scannedAt), sentAt: scannedAt ?? null };
+        const sent = { at: acceptedTime(this.scans.now(), scannedAt), sentAt: scannedAt ?? null };
         const outcome = await this.transactions.run((manager) => this.writeRecipe(recipe, source, sent, manager));
 
         this.logger.log(

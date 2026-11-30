@@ -68,7 +68,7 @@ export class ScanService {
         source: ScanSource,
         { scannedAt, collecting = false }: ScanOptions = {}
     ): Promise<ScanOutcome> {
-        const now = acceptedTime(new Date(), scannedAt);
+        const now = acceptedTime(this.now(), scannedAt);
         const outcome = await this.transactions.run((manager) =>
             this.write({ code, source, now, collecting }, manager)
         );
@@ -80,6 +80,10 @@ export class ScanService {
         }
 
         return outcome;
+    }
+
+    public now(): Date {
+        return new Date();
     }
 
     public async writeRecipeScan(

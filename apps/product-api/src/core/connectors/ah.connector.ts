@@ -34,10 +34,8 @@ export class AHConnector implements ProductConnector {
     private tokenRequest?: Promise<string>;
 
     public async lookup(code: string): Promise<ProductSuggestion | undefined> {
-        const response = await fetch(`${PRODUCT_URL}/${encodeURIComponent(code)}`, {
-            headers: { ...HEADERS, authorization: `Bearer ${await this.getToken()}` },
-            signal: AbortSignal.timeout(TIMEOUT_MILLISECONDS)
-        });
+        const first = await this.fetchProduct(code);
+        const response = first.status === 401 ? await this.fetchWithNewToken(code) : first;
 
         if (response.status === 404) {
             return undefined;
@@ -58,6 +56,19 @@ export class AHConnector implements ProductConnector {
             category: product.mainCategory,
             imageUrl: product.images?.[0]?.url
         };
+    }
+
+    private async fetchProduct(code: string): Promise<Response> {
+        return fetch(`${PRODUCT_URL}/${encodeURIComponent(code)}`, {
+            headers: { ...HEADERS, authorization: `Bearer ${await this.getToken()}` },
+            signal: AbortSignal.timeout(TIMEOUT_MILLISECONDS)
+        });
+    }
+
+    private fetchWithNewToken(code: string): Promise<Response> {
+        this.token = undefined;
+
+        return this.fetchProduct(code);
     }
 
     private async getToken(): Promise<string> {

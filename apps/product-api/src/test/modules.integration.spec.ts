@@ -2,9 +2,10 @@ import 'reflect-metadata';
 
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { after, before, describe, it } from 'node:test';
+import { after, before, describe, it, mock } from 'node:test';
 import { setTimeout as wait } from 'node:timers/promises';
 
 import {
@@ -50,6 +51,24 @@ import { testFolder } from './test-env';
 
 const folder = testFolder;
 const CODE = '8710400335481';
+const UNTIL_MILLISECONDS = 5000;
+
+let scanClockOffset = 0;
+const scanClock = (): Date => new Date(Date.now() + scanClockOffset);
+const later = (milliseconds: number): void => {
+    scanClockOffset += milliseconds;
+};
+const laterThanDebounce = (): void => later(DEBOUNCE_MILLISECONDS + 1);
+
+async function until(done: () => boolean | Promise<boolean>, what: string): Promise<void> {
+    const deadline = Date.now() + UNTIL_MILLISECONDS;
+    while (!(await done())) {
+        if (Date.now() > deadline) {
+            throw new Error(`Gave up waiting until ${what}`);
+        }
+        await wait(10);
+    }
+}
 
 @Module({ imports: [AppConfigModule, CoreModule] })
 class TestModule {}
@@ -249,6 +268,40 @@ async function checkRemoveFromList(list: ListService, catalogItemId: number): Pr
     await list.remove(id);
 }
 
+describe('seeding an empty database', () => {
+    const fresh = mkdtempSync(join(tmpdir(), 'barcodescanner-seed-'));
+    let app: INestApplicationContext;
+
+    before(async () => {
+        const shared = process.env['DATABASE_PATH'];
+        process.env['DATABASE_PATH'] = join(fresh, 'seed.db');
+        try {
+            app = await NestFactory.createApplicationContext(TestModule, { logger: false });
+            await app.init();
+        } finally {
+            process.env['DATABASE_PATH'] = shared;
+        }
+    });
+
+    after(async () => {
+        await app.close();
+        rmSync(fresh, { recursive: true, force: true });
+    });
+
+    it('fills the sections, the products and the current list from the seed file', async () => {
+        const catalog = app.get(CatalogService);
+        const list = app.get(ListService);
+        const items = await catalog.getItems();
+        const milk = items.find((item) => item.name === 'Melk');
+        assert.equal((await catalog.getSections()).length, 13);
+        assert.equal(items.length, 358);
+        assert.equal(items.find((item) => item.name === 'Wattenstaafjes')?.emoji, '🦴');
+        assert.equal((await list.getEntries()).length, 16);
+        assert.ok(milk);
+        assert.deepEqual(await list.getSnapshot(milk.id, ''), { state: 'to_buy', quantity: 1 });
+    });
+});
+
 describe('scan flow against a real database', () => {
     let app: INestApplicationContext;
     let scans: ScanService;
@@ -276,23 +329,14 @@ describe('scan flow against a real database', () => {
         catalog = app.get(CatalogService);
         barcodes = app.get(BarcodeService);
         list = app.get(ListService);
+        milkId = (await catalog.getItems()).find((item) => item.name === 'Melk')?.id as number;
+        mock.method(scans, 'now', scanClock);
     });
 
     after(async () => {
+        mock.restoreAll();
         await app.close();
         rmSync(folder, { recursive: true, force: true });
-    });
-
-    it('seeds sections, items and the current list', async () => {
-        const items = await catalog.getItems();
-        const milk = items.find((item) => item.name === 'Melk');
-        assert.equal((await catalog.getSections()).length, 13);
-        assert.equal(items.length, 358);
-        assert.equal(items.find((item) => item.name === 'Wattenstaafjes')?.emoji, '🦴');
-        assert.equal((await list.getEntries()).length, 16);
-        assert.ok(milk);
-        milkId = milk.id;
-        assert.deepEqual(await list.getSnapshot(milkId, ''), { state: 'to_buy', quantity: 1 });
     });
 
     it('puts an unknown barcode in the inbox and ignores a double read', async () => {
@@ -322,11 +366,11 @@ describe('scan flow against a real database', () => {
         await list.change(await entryIdOf(list, milkId), { state: 'recent' });
         assert.deepEqual(await list.getSnapshot(milkId, ''), { state: 'recent', quantity: 0 });
 
-        await wait(DEBOUNCE_MILLISECONDS + 100);
+        laterThanDebounce();
         const added = await barcodeNaming.scan(CODE, 'phone');
         assert.deepEqual([added.result, added.quantity, added.itemName], ['added', 1, 'Melk']);
 
-        await wait(DEBOUNCE_MILLISECONDS + 100);
+        laterThanDebounce();
         const incremented = await barcodeNaming.scan(CODE, 'phone');
         assert.deepEqual([incremented.result, incremented.quantity], ['incremented', 2]);
     });
@@ -346,7 +390,7 @@ describe('scan flow against a real database', () => {
     it('moves a product scanned as collected from the list to recent, and adds nothing', async () => {
         const code = '8712345678920';
         const nextScan = async (collecting: boolean): Promise<string> => {
-            await wait(DEBOUNCE_MILLISECONDS + 100);
+            laterThanDebounce();
             return (await barcodeNaming.scan(code, 'phone', { collecting })).result;
         };
 
@@ -438,7 +482,7 @@ describe('scan flow against a real database', () => {
 
     it('removes an entry from the list altogether', () => checkRemoveFromList(list, milkId));
 
-    it('remembers which lookup source gave no answer, and fills it in on a repeat', async () => {
+    it('remembers which lookup source gave no answer, and fills it in on a repeat', async (t) => {
         const connectors = app.get(ConnectorService) as unknown as { connectors: Array<ProductConnector> };
         let supermarketDown = true;
         const askSupermarket = (): Promise<ProductSuggestion> =>
@@ -447,13 +491,13 @@ describe('scan flow against a real database', () => {
                 : Promise.resolve({ connectorId: 'ah', title: 'AH Pindakaas', category: 'Ontbijtgranen, beleg' });
         const askOpenData = (): Promise<ProductSuggestion> =>
             Promise.resolve({ connectorId: 'off', title: 'Peanut butter' });
-        connectors.connectors = [
+        t.mock.property(connectors, 'connectors', [
             { id: 'ah', lookup: askSupermarket },
             { id: 'off', lookup: askOpenData }
-        ];
+        ]);
 
         await barcodeNaming.scan('8712345678906', 'handheld');
-        await wait(100);
+        await until(async () => (await barcodes.get('8712345678906')).lookupFailed !== undefined, 'the lookup is kept');
         const first = await barcodes.get('8712345678906');
         assert.deepEqual(first.lookupFailed, ['ah']);
         assert.deepEqual(
@@ -474,39 +518,39 @@ describe('scan flow against a real database', () => {
         const proposal = (await naming.getWithProposal('8712345678906')).proposal;
         assert.deepEqual([proposal?.name, proposal?.note, typeof proposal?.catalogItemId], ['Pindakaas', '', 'number']);
 
-        connectors.connectors = [];
         await barcodeNaming.discardBarcode('8712345678906');
     });
 
-    it('names an unknown barcode as the AI service proposes, keeps that with the barcode, and falls back to the rules', async () => {
+    it('names an unknown barcode as the AI service proposes, keeps that with the barcode, and falls back to the rules', async (t) => {
         const code = '8712345678951';
         const connectors = app.get(ConnectorService) as unknown as { connectors: Array<ProductConnector> };
         const shop = { connectorId: 'ah', title: 'AH Halfvolle melk 1,5 L', brand: 'AH', category: 'Zuivel, eieren' };
-        connectors.connectors = [{ id: 'ah', lookup: (): Promise<ProductSuggestion> => Promise.resolve(shop) }];
+        t.mock.property(connectors, 'connectors', [
+            { id: 'ah', lookup: (): Promise<ProductSuggestion> => Promise.resolve(shop) }
+        ]);
         const gemini = app.get(GeminiService);
         const push = app.get(PushService);
         const naming = app.get(NamingService);
-        const [ask, notify] = [gemini.ask, push.notifyUnknownBarcode];
         const asked: Array<Question> = [];
         const pushed: Array<[string, string | undefined]> = [];
         let answer: unknown = { productId: milkId, newName: '', note: 'Halfvol', sectionId: '', icon: '' };
-        Object.defineProperty(gemini, 'enabled', { value: true, configurable: true });
-        gemini.ask = (question: Question): Promise<Answer> => {
+        const enabled = t.mock.getter(gemini, 'enabled', () => true);
+        t.mock.method(gemini, 'ask', (question: Question): Promise<Answer> => {
             asked.push(question);
 
             return answer instanceof Error
                 ? Promise.reject(answer)
                 : Promise.resolve({ value: answer, linkRead: false });
-        };
-        push.notifyUnknownBarcode = (scanned: string, title?: string): Promise<void> => {
+        });
+        t.mock.method(push, 'notifyUnknownBarcode', (scanned: string, title?: string): Promise<void> => {
             pushed.push([scanned, title]);
 
             return Promise.resolve();
-        };
+        });
         const draft = await catalog.createItem({ name: 'Conceptmelk', sectionId: 'zuivel', draft: true });
 
         await barcodeNaming.scan(code, 'handheld');
-        await wait(100);
+        await until(() => pushed.length > 0, 'the unknown barcode is pushed');
         assert.deepEqual([asked.length, asked[0].schema, asked[0].readLinks], [1, NAMING_SCHEMA, false]);
         assert.match(asked[0].input, /<shops>\nAH Halfvolle melk 1,5 L\tAH\tZuivel, eieren\n<\/shops>/);
         assert.ok(asked[0].input.includes(`\n${milkId}\tMelk\tzuivel\n`));
@@ -538,37 +582,35 @@ describe('scan flow against a real database', () => {
         askedAt.clear();
         assert.deepEqual((await barcodeNaming.repeatLookup(code)).proposal, byRules);
 
-        Reflect.deleteProperty(gemini, 'enabled');
+        enabled.mock.mockImplementation(() => false);
         askedAt.clear();
         await barcodeNaming.repeatLookup(code);
         assert.equal(asked.length, 4);
 
-        Object.assign(gemini, { ask });
-        Object.assign(push, { notifyUnknownBarcode: notify });
-        connectors.connectors = [];
         await barcodeNaming.discardBarcode(code);
         await catalog.deleteItem(draft.id);
     });
 
-    it('says the AI service is still being asked about a barcode until its answer is kept', async () => {
+    it('says the AI service is still being asked about a barcode until its answer is kept', async (t) => {
         const code = '8712345678968';
         const connectors = app.get(ConnectorService) as unknown as { connectors: Array<ProductConnector> };
         const shop = { connectorId: 'ah', title: 'AH Karnemelk', brand: 'AH', category: 'Zuivel, eieren' };
-        connectors.connectors = [{ id: 'ah', lookup: (): Promise<ProductSuggestion> => Promise.resolve(shop) }];
+        t.mock.property(connectors, 'connectors', [
+            { id: 'ah', lookup: (): Promise<ProductSuggestion> => Promise.resolve(shop) }
+        ]);
         const gemini = app.get(GeminiService);
         const naming = app.get(NamingService);
-        const ask = gemini.ask;
         let answer: (value: Answer) => void = () => undefined;
         let questions = 0;
-        Object.defineProperty(gemini, 'enabled', { value: true, configurable: true });
-        gemini.ask = (): Promise<Answer> => {
+        t.mock.getter(gemini, 'enabled', () => true);
+        t.mock.method(gemini, 'ask', (): Promise<Answer> => {
             questions++;
 
             return new Promise((resolve) => (answer = resolve));
-        };
+        });
 
         await barcodeNaming.scan(code, 'phone');
-        await wait(100);
+        await until(() => questions > 0, 'the AI service is asked');
         const asking = await naming.getWithProposal(code);
         assert.deepEqual([asking.proposing, asking.proposal?.name], [true, 'Karnemelk']);
         await barcodeNaming.repeatLookup(code);
@@ -576,13 +618,10 @@ describe('scan flow against a real database', () => {
         assert.equal(questions, 1);
 
         answer({ value: { productId: milkId, newName: '', note: 'Karne', sectionId: '', icon: '' }, linkRead: false });
-        await wait(100);
+        await until(async () => !(await naming.getWithProposal(code)).proposing, 'the answer is kept');
         const answered = await naming.getWithProposal(code);
         assert.deepEqual([answered.proposing, answered.proposal?.name], [false, 'Melk']);
 
-        Reflect.deleteProperty(gemini, 'enabled');
-        Object.assign(gemini, { ask });
-        connectors.connectors = [];
         await barcodeNaming.discardBarcode(code);
     });
 
@@ -593,7 +632,7 @@ describe('scan flow against a real database', () => {
         assert.equal((await barcodes.get(code)).note, 'Volkoren');
         assert.deepEqual(await list.getSnapshot(milkId, 'Volkoren'), { state: 'to_buy', quantity: 1 });
 
-        await wait(DEBOUNCE_MILLISECONDS + 100);
+        laterThanDebounce();
         const again = await barcodeNaming.scan(code, 'phone');
         assert.deepEqual([again.result, again.note, again.quantity], ['incremented', 'Volkoren', 2]);
 
@@ -620,7 +659,7 @@ describe('scan flow against a real database', () => {
         await barcodes.unlink(code);
     });
 
-    it('writes nothing when a scan fails halfway', async () => {
+    it('writes nothing when a scan fails halfway', async (t) => {
         const before = {
             scans: (await scans.history(100)).length,
             entry: await list.getSnapshot(milkId, ''),
@@ -628,36 +667,36 @@ describe('scan flow against a real database', () => {
         };
         await barcodeNaming.nameBarcode(CODE, milkId);
         const mapped = { entry: await list.getSnapshot(milkId, ''), count: (await barcodes.get(CODE)).scanCount };
-        const original = list.writeSnapshot.bind(list);
-        list.writeSnapshot = (): Promise<void> => Promise.reject(new Error('disk full'));
+        const failing = t.mock.method(list, 'writeSnapshot', (): Promise<void> =>
+            Promise.reject(new Error('disk full'))
+        );
 
-        await wait(DEBOUNCE_MILLISECONDS + 100);
+        laterThanDebounce();
         await assert.rejects(barcodeNaming.scan(CODE, 'phone'), /disk full/);
-        list.writeSnapshot = original;
+        failing.mock.restore();
 
         assert.equal((await scans.history(100)).length, before.scans);
         assert.deepEqual(await list.getSnapshot(milkId, ''), mapped.entry);
         assert.equal((await barcodes.get(CODE)).scanCount, mapped.count);
     });
 
-    it('writes nothing of a failing scan when a list change comes in while it runs', async () => {
+    it('writes nothing of a failing scan when a list change comes in while it runs', async (t) => {
         const [butterId] = await otherProducts();
         const before = {
             scans: (await scans.history(100)).length,
             entry: await list.getSnapshot(milkId, ''),
             count: (await barcodes.get(CODE)).scanCount
         };
-        const original = list.writeSnapshot.bind(list);
-        list.writeSnapshot = async (): Promise<void> => {
+        const slowFailing = t.mock.method(list, 'writeSnapshot', async (): Promise<void> => {
             await wait(100);
             throw new Error('disk full');
-        };
+        });
 
-        await wait(DEBOUNCE_MILLISECONDS + 100);
+        laterThanDebounce();
         const failing = barcodeNaming.scan(CODE, 'phone');
         const changed = list.change(randomUUID(), { catalogItemId: butterId, note: 'tussendoor', state: 'to_buy' });
         await assert.rejects(failing, /disk full/);
-        list.writeSnapshot = original;
+        slowFailing.mock.restore();
         await changed;
 
         assert.equal((await scans.history(100)).length, before.scans);
@@ -757,36 +796,37 @@ describe('scan flow against a real database', () => {
         await list.writeSnapshot(milkId, '', { state: 'to_buy', quantity: 1 });
     });
 
-    it('adds a recipe that is sent again only once: a held handheld scan, or an addition sent hours later', async () => {
+    it('adds a recipe that is sent again only once: a held handheld scan, or an addition sent hours later', async (t) => {
         const [butterId] = await otherProducts();
         const butter = async (): Promise<number | undefined> => (await list.getSnapshot(butterId, ''))?.quantity;
         const code = `R1;Dubbel;${butterId}*2`;
         await list.writeSnapshot(butterId, '', undefined);
 
-        const scannedAt = new Date(Date.now() - 3000);
+        const scannedAt = new Date(scanClock().getTime() - 3000);
         const first = await additions.scanRecipe(code, 'handheld');
         const resent = await additions.scanRecipe(code, 'handheld', scannedAt);
         const resentAgain = await additions.scanRecipe(code, 'handheld', scannedAt);
         assert.deepEqual([resent.scanId, resentAgain.scanId], [first.scanId, first.scanId]);
         assert.equal(await butter(), 2);
 
-        await wait(5);
-        const held = new Date();
+        later(5);
+        const held = scanClock();
         const heldFirst = await additions.scanRecipe(code, 'handheld', held);
         assert.notEqual(heldFirst.scanId, first.scanId);
         assert.equal((await additions.scanRecipe(code, 'handheld', held)).scanId, heldFirst.scanId);
         assert.equal(await butter(), 4);
 
-        const addedAt = new Date(Date.now() - 2 * 60 * 60 * 1000);
+        const addedAt = new Date(scanClock().getTime() - 2 * 60 * 60 * 1000);
         const chosen = { name: 'Dubbel', ingredients: [{ catalogItemId: butterId, quantity: 2, note: '' }], addedAt };
         const late = await additions.addChosen(chosen);
         assert.equal((await additions.addChosen(chosen)).scanId, late.scanId);
         assert.equal(await butter(), 6);
 
-        const offer = recipes.offerIfUnknown.bind(recipes);
-        recipes.offerIfUnknown = (): Promise<boolean> => Promise.reject(new Error('disk full'));
+        const failingOffer = t.mock.method(recipes, 'offerIfUnknown', (): Promise<boolean> =>
+            Promise.reject(new Error('disk full'))
+        );
         assert.equal((await additions.scanRecipe(code, 'handheld')).result, 'recipe');
-        recipes.offerIfUnknown = offer;
+        failingOffer.mock.restore();
         assert.equal(await butter(), 8);
 
         for (let undo = 0; undo < 4; undo++) {
@@ -920,7 +960,7 @@ describe('scan flow against a real database', () => {
         const made = await catalog.createItem({ name: 'Kaneelstokje', sectionId: 'zuivel' });
         assert.equal((await barcodeNaming.scan(code, 'phone')).result, 'needs_name');
         await barcodeNaming.nameBarcode(code, made.id, '');
-        await wait(DEBOUNCE_MILLISECONDS + 100);
+        laterThanDebounce();
         assert.equal((await barcodeNaming.scan(code, 'phone')).result, 'incremented');
         await catalog.deleteItem(made.id);
 
@@ -930,9 +970,9 @@ describe('scan flow against a real database', () => {
         await barcodeNaming.discardBarcode(code);
     });
 
-    it('imports a recipe from what the AI service answers, with a draft for a product the app has not', async () => {
+    it('imports a recipe from what the AI service answers, with a draft for a product the app has not', async (t) => {
         const imports = app.get(RecipeImportService);
-        app.get(RecipePageService).read = (): Promise<undefined> => Promise.resolve(undefined);
+        t.mock.method(app.get(RecipePageService), 'read', (): Promise<undefined> => Promise.resolve(undefined));
         const asked: Array<Question> = [];
         const blank = {
             line: '',
@@ -965,11 +1005,11 @@ describe('scan flow against a real database', () => {
         };
         let linkRead = true;
         let page: object = { found: true, recipe: 'Zalmwraps\n500 ml melk\nzalmflakes' };
-        app.get(GeminiService).ask = (question: Question): Promise<Answer> => {
+        t.mock.method(app.get(GeminiService), 'ask', (question: Question): Promise<Answer> => {
             asked.push(question);
 
             return Promise.resolve({ value: question.readLinks ? page : answer, linkRead });
-        };
+        });
 
         const recipe = await imports.import('https://example.com/recept/zalmwraps');
         const [draft] = await catalog.getItems('Zalmflakes');
@@ -1027,10 +1067,10 @@ describe('scan flow against a real database', () => {
         await catalog.deleteItem(draft.id);
     });
 
-    it('leaves no draft product behind when an import fails halfway', async () => {
+    it('leaves no draft product behind when an import fails halfway', async (t) => {
         const imports = app.get(RecipeImportService);
         const blank = { line: '', productId: 0, sectionId: 'vlees-vis', icon: '', emoji: '', quantity: 1, note: '' };
-        app.get(GeminiService).ask = (): Promise<Answer> =>
+        t.mock.method(app.get(GeminiService), 'ask', (): Promise<Answer> =>
             Promise.resolve({
                 value: {
                     found: true,
@@ -1043,17 +1083,16 @@ describe('scan flow against a real database', () => {
                     ]
                 },
                 linkRead: true
-            });
+            })
+        );
         const emitted: Array<string> = [];
         const watch = app
             .get(EventsService)
             .stream()
             .subscribe((event) => emitted.push(String(event.type)));
-        const original = recipes.createIn.bind(recipes);
-        recipes.createIn = (): Promise<number> => Promise.reject(new Error('disk full'));
+        t.mock.method(recipes, 'createIn', (): Promise<number> => Promise.reject(new Error('disk full')));
 
         await assert.rejects(imports.import('Halve soep: kladvis, kladkreeft'), /disk full/);
-        recipes.createIn = original;
         watch.unsubscribe();
 
         assert.deepEqual(await catalog.getItems('Klad'), []);
@@ -1064,9 +1103,9 @@ describe('scan flow against a real database', () => {
         assert.deepEqual(emitted, []);
     });
 
-    it('keeps the picture of an imported page in two sizes, and keeps the recipe when the picture fails', async () => {
+    it('keeps the picture of an imported page in two sizes, and keeps the recipe when the picture fails', async (t) => {
         const imports = app.get(RecipeImportService);
-        app.get(RecipePageService).read = (): Promise<undefined> => Promise.resolve(undefined);
+        t.mock.method(app.get(RecipePageService), 'read', (): Promise<undefined> => Promise.resolve(undefined));
         const pictures = app.get(RecipePictureService);
         const address = 'https://static.example.com/soep.jpg';
         const blank = { productId: 0, newName: '', sectionId: '', icon: '', emoji: '', quantity: 1, note: '' };
@@ -1077,7 +1116,7 @@ describe('scan flow against a real database', () => {
         })
             .png()
             .toBuffer();
-        app.get(GeminiService).ask = (question: Question): Promise<Answer> =>
+        t.mock.method(app.get(GeminiService), 'ask', (question: Question): Promise<Answer> =>
             Promise.resolve({
                 value: question.readLinks
                     ? { found: true, recipe: 'Soep\n1 l melk', picture }
@@ -1089,12 +1128,13 @@ describe('scan flow against a real database', () => {
                           ingredients: [{ ...blank, line: '1 l melk', productId: milkId, newName: 'Melk' }]
                       },
                 linkRead: true
-            });
-        pictures.download = (source: string): Promise<Buffer> => {
+            })
+        );
+        t.mock.method(pictures, 'download', (source: string): Promise<Buffer> => {
             fetched.push(source);
 
             return photo ? Promise.resolve(photo) : Promise.reject(new Error('answered 404'));
-        };
+        });
 
         const soup = await imports.import('https://example.com/recept/soep');
         assert.deepEqual(fetched, [address]);
@@ -1137,11 +1177,13 @@ describe('scan flow against a real database', () => {
         await recipes.delete(refused.id);
     });
 
-    it('reads a recipe page itself when the site allows it, and leaves a refused or empty page to the AI service', async () => {
+    it('reads a recipe page itself when the site allows it, and leaves a refused or empty page to the AI service', async (t) => {
         const imports = app.get(RecipeImportService);
         const pictures = app.get(RecipePictureService);
         const pages = new RecipePageService(pictures);
-        app.get(RecipePageService).read = (link: string): ReturnType<RecipePageService['read']> => pages.read(link);
+        t.mock.method(app.get(RecipePageService), 'read', (link: string): ReturnType<RecipePageService['read']> =>
+            pages.read(link)
+        );
         const asked: Array<Question> = [];
         const fetched: Array<[string, string | undefined]> = [];
         const blank = { productId: 0, newName: '', sectionId: '', icon: '', emoji: '', quantity: 1, note: '' };
@@ -1157,7 +1199,7 @@ describe('scan flow against a real database', () => {
             recipeInstructions: [{ '@type': 'HowToStep', text: 'Kook de melk.' }]
         });
         let html: string | undefined = `<html><script type="application/ld+json">${recipeData}</script></html>`;
-        pictures.download = (source: string, accept?: string): Promise<Buffer> => {
+        t.mock.method(pictures, 'download', (source: string, accept?: string): Promise<Buffer> => {
             fetched.push([source, accept]);
             if (accept?.startsWith('text/html')) {
                 return html === undefined
@@ -1166,8 +1208,8 @@ describe('scan flow against a real database', () => {
             }
 
             return Promise.resolve(photo);
-        };
-        app.get(GeminiService).ask = (question: Question): Promise<Answer> => {
+        });
+        t.mock.method(app.get(GeminiService), 'ask', (question: Question): Promise<Answer> => {
             asked.push(question);
 
             return Promise.resolve({
@@ -1182,7 +1224,7 @@ describe('scan flow against a real database', () => {
                       },
                 linkRead: true
             });
-        };
+        });
 
         const own = await imports.import('https://example.com/recept/pap');
         assert.deepEqual(
@@ -1218,14 +1260,16 @@ describe('scan flow against a real database', () => {
         await recipes.delete(preview.id);
     });
 
-    it('hands back a fetched picture as a JPEG of at most 1600 wide, and says which way it failed', async () => {
+    it('hands back a fetched picture as a JPEG of at most 1600 wide, and says which way it failed', async (t) => {
         const pictures = new RecipePictureService(app.get(AppConfig));
         let photo: Buffer | undefined = await sharp({
             create: { width: 2400, height: 1200, channels: 4, background: '#33669980' }
         })
             .png()
             .toBuffer();
-        pictures.download = (): Promise<Buffer> => (photo ? Promise.resolve(photo) : Promise.reject(new Error('404')));
+        t.mock.method(pictures, 'download', (): Promise<Buffer> =>
+            photo ? Promise.resolve(photo) : Promise.reject(new Error('404'))
+        );
 
         const { format, width, height } = await sharp(await pictures.fetch('https://example.com/a.png')).metadata();
         assert.deepEqual([format, width, height], ['jpeg', 1600, 800]);
@@ -1248,7 +1292,7 @@ describe('scan flow against a real database', () => {
     });
 
     it('handles scans that arrive at the same moment one after the other', async () => {
-        await wait(DEBOUNCE_MILLISECONDS + 100);
+        laterThanDebounce();
         const start = (await list.getSnapshot(milkId, ''))?.quantity ?? 0;
         const results = await Promise.all([barcodeNaming.scan(CODE, 'phone'), barcodeNaming.scan(CODE, 'handheld')]);
 

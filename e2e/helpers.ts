@@ -23,9 +23,16 @@ export const productOffTheList = async (request: APIRequestContext): Promise<Cat
     const listed = new Set((await listOf(request)).map((entry) => entry.catalogItemId));
     const names = catalog.map((item) => item.name.toLowerCase());
 
-    return catalog.find(
+    const product = catalog.find(
         (item) => !listed.has(item.id) && names.filter((name) => name.includes(item.name.toLowerCase())).length === 1
-    ) as CatalogItem;
+    );
+    if (!product) {
+        throw new Error(
+            'Every product with a name of its own is on the list; the e2e database has no product left to add'
+        );
+    }
+
+    return product;
 };
 export const tile = (page: Page, tone: 'buy' | 'recent', name: string): Locator =>
     page
