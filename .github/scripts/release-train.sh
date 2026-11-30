@@ -15,6 +15,7 @@ MERGED_ATTEMPTS=12
 LABELS_SCRIPT="$(dirname "${BASH_SOURCE[0]}")/pull-request-labels.sh"
 STATE_LABELS=('train: on board' 'train: left behind' 'train: derailed')
 UNSTARTED_BUILD_ATTEMPTS=6
+GUARDED_PATHS='^(\.github/|deployment/|Dockerfile$|apps/hardware-agent/Dockerfile$)'
 
 open_pulls() {
     gh api --paginate "repos/$REPO/pulls?state=open&base=$BASE_BRANCH&per_page=100" \
@@ -43,8 +44,38 @@ carried_to() {
     grep -qF -- "$(carried_marker "$head")" <<<"$notes"
 }
 
+changed_files() {
+    git diff --no-renames --name-only "$1" "$2"
+}
+
+file_change() {
+    git diff --no-renames "$1" "$2" -- "$3" | git patch-id --stable | cut -d' ' -f1
+}
+
+rebase_overreach() {
+    local before=$1 head=$2 master old_base new_base approved rebased conflicted file
+    master=$(git rev-parse "refs/remotes/origin/$BASE_BRANCH")
+    old_base=$(git merge-base "$master" "$before")
+    new_base=$(git merge-base "$master" "$head")
+    approved=$(changed_files "$old_base" "$before")
+    rebased=$(changed_files "$new_base" "$head")
+    conflicted=$(comm -12 <(sort <<<"$approved") <(changed_files "$old_base" "$new_base" | sort))
+    while read -r file; do
+        if [ -z "$file" ] || [ "$(file_change "$old_base" "$before" "$file")" = "$(file_change "$new_base" "$head" "$file")" ]; then
+            continue
+        fi
+        if ! grep -qxF -- "$file" <<<"$approved" && grep -qE "$GUARDED_PATHS" <<<"$file"; then
+            echo "- \`$file\` is a workflow, deployment or image file that the approved change did not touch"
+        elif ! grep -qxF -- "$file" <<<"$approved"; then
+            echo "- \`$file\` was not in the approved change"
+        elif ! grep -qxF -- "$file" <<<"$conflicted"; then
+            echo "- \`$file\` changed, but \`$BASE_BRANCH\` did not touch it"
+        fi
+    done < <(sort -u <(echo "$approved") <(echo "$rebased"))
+}
+
 carry_approval() {
-    local number=$1 before=$2 head
+    local number=$1 before=$2 head overreach
     head=$(head_of "$number")
     if [ "$head" = "$before" ]; then
         echo "#$number was not rebased; nothing to carry over."
@@ -54,8 +85,25 @@ carry_approval() {
         echo "#$number was not approved at ${before:0:7}; its rebase needs a look by $OWNER."
         return
     fi
+    git fetch --quiet origin "+refs/heads/$BASE_BRANCH:refs/remotes/origin/$BASE_BRANCH" "refs/pull/$number/head"
+    git cat-file -e "$before^{commit}" 2>/dev/null || git fetch --quiet origin "$before" || true
+    if ! git cat-file -e "$before^{commit}" 2>/dev/null || ! git cat-file -e "$head^{commit}" 2>/dev/null; then
+        echo "#$number: the commits before and after the rebase are not both at hand; its rebase needs a look by $OWNER."
+        return
+    fi
+    overreach=$(rebase_overreach "$before" "$head")
+    if [ -n "$overreach" ]; then
+        echo "#$number: the rebase changed more than the conflict needed:"
+        echo "$overreach"
+        comment_once "$number" "<!-- release-train approval-not-carried $head -->" "**🎫 Ticket not carried over.** The agent rebased this pull request onto \`$BASE_BRANCH\` (\`${before:0:7}\` became \`${head:0:7}\`), but the rebase changed more than the conflict needed, so the approval by $OWNER does not carry over:
+
+$overreach
+
+Look at the rebase and approve it again to send it with the next train. ($RUN_URL)"
+        return
+    fi
     gh api "repos/$REPO/issues/$number/comments" --silent -f body="$(carried_marker "$head")
-**🎫 Ticket still valid.** The agent rebased this pull request onto \`$BASE_BRANCH\` (\`${before:0:7}\` became \`${head:0:7}\`) and its checks pass, so the approval by $OWNER carries over. It rides the next train. ($RUN_URL)"
+**🎫 Ticket still valid.** The agent rebased this pull request onto \`$BASE_BRANCH\` (\`${before:0:7}\` became \`${head:0:7}\`), changing only what the conflict needed, and its checks pass, so the approval by $OWNER carries over. It rides the next train. ($RUN_URL)"
     echo "carried=true" >>"${GITHUB_OUTPUT:-/dev/null}"
 }
 

@@ -1,0 +1,12 @@
+rules:
+    unpinned-uses:
+        config:
+            policies:
+                actions/*: ref-pin
+                Cerbrus/*: ref-pin
+                '*': hash-pin
+    dangerous-triggers:
+        ignore:
+            - pull-request-labels.yml
+    self-repository:
+        disable: true

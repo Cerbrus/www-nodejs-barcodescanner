@@ -9460,6 +9460,17 @@ __metadata:
     webpack: "npm:5.113.0"
     webpack-cli: "npm:^7.0.0"
     webpack-dev-server: "npm:5.2.7"
+  dependenciesMeta:
+    "@parcel/watcher":
+      built: true
+    better-sqlite3:
+      built: true
+    lmdb:
+      built: true
+    msgpackr-extract:
+      built: true
+    nx:
+      built: true
   languageName: unknown
   linkType: soft
 

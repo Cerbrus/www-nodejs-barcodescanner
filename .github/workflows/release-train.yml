@@ -37,7 +37,7 @@ jobs:
         env:
             GH_TOKEN: ${{ github.token }}
         steps:
-            - uses: actions/checkout@v7
+            - uses: actions/checkout@v7 # zizmor: ignore[artipacked]
               with:
                   fetch-depth: 0
             - name: Take the scripts out of the checkout
@@ -78,6 +78,8 @@ jobs:
             issues: write
         steps:
             - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
             - name: Land the pull requests
               env:
                   GH_TOKEN: ${{ github.token }}
@@ -123,6 +125,8 @@ jobs:
             BRANCH: ${{ needs.assemble.outputs.branch }}
         steps:
             - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
             - name: 🚨 Tell the pull requests that the train derailed
               if: needs.land.result != 'success'
               run: bash .github/scripts/release-train.sh report-failure "$TRAIN"

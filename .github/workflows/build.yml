@@ -36,7 +36,6 @@ on:
 
 permissions:
     contents: read
-    packages: write
 
 concurrency:
     group: build-${{ github.event.pull_request.number || github.run_id }}
@@ -49,6 +48,9 @@ env:
 jobs:
     plan:
         runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            packages: read
         outputs:
             version: ${{ steps.version.outputs.version }}
             built: ${{ steps.version.outputs.built }}
@@ -59,15 +61,18 @@ jobs:
               with:
                   fetch-depth: 0
                   ref: ${{ inputs.ref }}
+                  persist-credentials: false
             - name: Work out the version
               id: version
               run: |
                   VERSION=$(bash .github/scripts/version.sh)
                   BUILT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
                   COMMIT=$(git rev-parse HEAD)
-                  echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-                  echo "built=$BUILT" >> "$GITHUB_OUTPUT"
-                  echo "commit=$COMMIT" >> "$GITHUB_OUTPUT"
+                  {
+                      echo "version=$VERSION"
+                      echo "built=$BUILT"
+                      echo "commit=$COMMIT"
+                  } >> "$GITHUB_OUTPUT"
                   {
                       echo "## Version $VERSION"
                       echo
@@ -110,6 +115,7 @@ jobs:
               with:
                   fetch-depth: 0
                   ref: ${{ inputs.ref }}
+                  persist-credentials: false
             - uses: actions/setup-node@v7
               with:
                   node-version: 26
@@ -129,12 +135,32 @@ jobs:
               run: python3 -m unittest discover -s apps/hardware-agent -p "test_*.py"
             - name: Check the shell scripts
               run: shellcheck deployment/*.sh .github/scripts/*.sh
+            - name: Test that an approval carries over only an unchanged rebase
+              run: bash .github/scripts/release-train.test.sh
+
+    workflows:
+        name: workflow audit
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  ref: ${{ inputs.ref }}
+                  persist-credentials: false
+            - name: Audit the workflows with zizmor
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: pipx run zizmor==1.33.1 --format=github .github/workflows
+            - name: Lint the workflows with actionlint
+              run: docker run --rm --volume "$PWD:/repo" --workdir /repo rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -color
 
     images:
         name: ${{ matrix.name }} image ${{ needs.plan.outputs.version }}
         needs: plan
         if: needs.plan.outputs.promote != 'true'
         runs-on: ubuntu-24.04-arm
+        permissions:
+            contents: read
+            packages: write
         strategy:
             fail-fast: false
             matrix:
@@ -150,28 +176,32 @@ jobs:
               with:
                   fetch-depth: 0
                   ref: ${{ inputs.ref }}
+                  persist-credentials: false
 
             - uses: actions/setup-node@v7
               if: matrix.name == 'app'
               with:
                   node-version: 26
+                  package-manager-cache: false
 
             - name: Write the changelog into the web app
               if: matrix.name == 'app'
-              run: node tools/changelog.mjs --upcoming "${{ needs.plan.outputs.version }}"
+              env:
+                  VERSION: ${{ needs.plan.outputs.version }}
+              run: node tools/changelog.mjs --upcoming "$VERSION"
 
-            - uses: docker/setup-buildx-action@v4
+            - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
             - name: Log in to the registry
               if: github.event_name == 'push' || inputs.publish_commit == true
-              uses: docker/login-action@v4
+              uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
               with:
                   registry: ${{ env.REGISTRY }}
                   username: ${{ github.actor }}
                   password: ${{ secrets.GITHUB_TOKEN }}
 
             - name: Build and push
-              uses: docker/build-push-action@v7
+              uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
               with:
                   context: ${{ matrix.context }}
                   file: ${{ matrix.file }}
@@ -195,9 +225,12 @@ jobs:
             (needs.plan.outputs.promote == 'true' ||
             (needs.checks.result == 'success' && needs.images.result == 'success'))
         runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            packages: write
         steps:
             - name: Log in to the registry
-              uses: docker/login-action@v4
+              uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
               with:
                   registry: ${{ env.REGISTRY }}
                   username: ${{ github.actor }}
@@ -239,7 +272,7 @@ jobs:
             pull-requests: write
             issues: write
         steps:
-            - uses: actions/checkout@v7
+            - uses: actions/checkout@v7 # zizmor: ignore[artipacked]
               with:
                   fetch-depth: 0
                   ref: ${{ inputs.ref }}

@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
     review:
-        uses: Cerbrus/workflows/.github/workflows/dependabot-helper.yml@master
+        uses: Cerbrus/workflows/.github/workflows/dependabot-helper.yml@v1
         permissions:
             contents: write
             pull-requests: write

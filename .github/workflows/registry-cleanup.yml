@@ -36,6 +36,8 @@ jobs:
             packages: write
         steps:
             - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
             - name: Remove the versions that no kept tag points at
               shell: bash
               env:
