@@ -535,14 +535,14 @@
         "shape": "Hoeken en schaduwen",
         "icons": "Iconen",
         "components": "Onderdelen",
-        "sample": "Havermelk, 2 te kopen",
+        "sample": "Halfvolle melk, 2 te kopen",
         "low": "Onder 4,5:1",
         "name": "Naam",
-        "oatMilk": "Havermelk",
+        "product": "Halfvolle melk",
         "eggs": "Eieren",
         "search": "Zoek producten",
         "add": "Toevoegen",
         "new": "Nieuw",
-        "question": "Havermelk verwijderen?"
+        "question": "Halfvolle melk verwijderen?"
     }
 }

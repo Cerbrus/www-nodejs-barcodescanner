@@ -11,13 +11,14 @@
         --text: light-dark(#3b2010, #f3e3c3);
         --text-muted: light-dark(#7a5a3a, #c2a47c);
         --line: light-dark(#d9bf8f, #5c3b1e);
-        --accent: light-dark(#c2570c, #e8892b);
+        --accent: light-dark(#b34f06, #e8892b);
         --accent-text: light-dark(#fff8e8, #2b1a0e);
-        --tile-buy: #c2570c;
+        --tile-buy: #c05508;
         --tile-recent: #6b7a1f;
         --tile-neutral: light-dark(#8a5a2b, #6b4423);
         --warning: #d9a520;
         --warning-text: #3b2010;
+        --danger: light-dark(#d61c20, #f87171);
         --font: ui-rounded, 'Arial Rounded MT Bold', 'Varela Round', system-ui, sans-serif;
         --corner: 1.8;
         --photo-filter: sepia(0.5) saturate(1.2) hue-rotate(-8deg);

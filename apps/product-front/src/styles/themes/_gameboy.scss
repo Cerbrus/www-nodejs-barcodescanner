@@ -9,21 +9,21 @@
     :scope[data-skin='gameboy'] {
         --page: light-dark(#9bbc0f, #0f380f);
         --surface: light-dark(#8bac0f, #306230);
-        --text: light-dark(#0f380f, #9bbc0f);
-        --text-muted: light-dark(#306230, #8bac0f);
+        --text: light-dark(#0f380f, #badd46);
+        --text-muted: light-dark(#0a3f0d, #b9dd55);
         --line: light-dark(#306230, #0f380f);
-        --accent: light-dark(#0f380f, #9bbc0f);
+        --accent: light-dark(#0f380f, #badd46);
         --accent-text: light-dark(#9bbc0f, #0f380f);
         --tile-buy: light-dark(#0f380f, #9bbc0f);
-        --tile-recent: #306230;
-        --tile-neutral: light-dark(#306230, #8bac0f);
+        --tile-recent: #194b1a;
+        --tile-neutral: light-dark(#194b1a, #8bac0f);
         --tile-recent-text: #9bbc0f;
         --tile-recent-icon-invert: 0;
         --tile-text: light-dark(#9bbc0f, #0f380f);
         --tile-icon-invert: var(--dark);
         --warning: light-dark(#0f380f, #9bbc0f);
         --warning-text: light-dark(#9bbc0f, #0f380f);
-        --danger: light-dark(#0f380f, #9bbc0f);
+        --danger: light-dark(#0f380f, #badd46);
         --danger-text: light-dark(#fff, #0f380f);
         --toast: light-dark(#0f380f, #9bbc0f);
         --toast-text: light-dark(#9bbc0f, #0f380f);

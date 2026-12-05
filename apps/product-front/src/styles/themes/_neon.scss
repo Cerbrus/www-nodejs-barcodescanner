@@ -18,6 +18,7 @@
         --tile-neutral: light-dark(#e6d4ff, #3a1f66);
         --tile-text: light-dark(#1a0626, #fff);
         --tile-icon-invert: calc(1 - var(--dark));
+        --tile-tint: 16%;
         --tile-border-width: 2px;
         --shadow: 0 0 10px color-mix(in srgb, var(--accent) 25%, transparent);
         --shadow-float: 0 0 18px color-mix(in srgb, var(--accent) 55%, transparent);
@@ -27,7 +28,7 @@
 
         .tile {
             border-color: var(--tone);
-            background: color-mix(in srgb, var(--tone) 16%, var(--page));
+            background: color-mix(in srgb, var(--tone) var(--tile-tint), var(--page));
             box-shadow:
                 0 0 10px color-mix(in srgb, var(--tone) 70%, transparent),
                 inset 0 0 10px color-mix(in srgb, var(--tone) 30%, transparent);

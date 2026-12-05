@@ -1,4 +1,4 @@
-import { contrast, parseColour, toHex } from './colours';
+import { contrast, mix, parseColour, toHex } from './colours';
 
 describe('colours', () => {
     it('reads the colours a browser computes', () => {
@@ -16,6 +16,14 @@ describe('colours', () => {
 
     it('writes a colour as hex', () => {
         expect(toHex({ red: 220, green: 38, blue: 6 })).toBe('#dc2606');
+    });
+
+    it('mixes two colours by the share of the first', () => {
+        expect(mix({ red: 255, green: 0, blue: 100 }, { red: 0, green: 255, blue: 100 }, 0.25)).toEqual({
+            red: 64,
+            green: 191,
+            blue: 100
+        });
     });
 
     it('measures contrast as WCAG does, in either order', () => {

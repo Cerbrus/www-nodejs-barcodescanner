@@ -19,6 +19,7 @@
         --tile-neutral: light-dark(#d5e9f0, #0d2a33);
         --tile-text: light-dark(#06202b, #fff);
         --tile-icon-invert: calc(1 - var(--dark));
+        --tile-tint: 16%;
         --tile-border-width: 1px;
         --corner: 0.3;
         --shadow-float: 0 0 0 1px var(--accent);
@@ -31,7 +32,7 @@
 
         .tile {
             border-color: var(--tone);
-            background: color-mix(in srgb, var(--tone) 16%, var(--page));
+            background: color-mix(in srgb, var(--tone) var(--tile-tint), var(--page));
             box-shadow: 0 0 4px var(--tone);
         }
 

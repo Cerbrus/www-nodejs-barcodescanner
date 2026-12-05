@@ -13,6 +13,7 @@ import { ConfirmComponent } from './confirm.component';
         confirmLabel="Verwijderen"
         [canConfirm]="canConfirm()"
         [busy]="busy()"
+        [focusOnShow]="focusOnShow()"
         (confirmed)="answers.push('confirmed')"
         (cancelled)="answers.push('cancelled')"
     />`
@@ -20,6 +21,7 @@ import { ConfirmComponent } from './confirm.component';
 class HostComponent {
     public readonly canConfirm = signal(true);
     public readonly busy = signal(false);
+    public readonly focusOnShow = signal(true);
     public readonly answers: Array<string> = [];
 }
 
@@ -49,6 +51,12 @@ describe('ConfirmComponent', () => {
         click(page, 'button');
         click(page, 'button.danger');
         expect(host.answers).toEqual(['cancelled', 'confirmed']);
+    });
+
+    it('leaves the focus where it is when told to, as on the design page with one per theme', async () => {
+        const { page } = await render((host) => host.focusOnShow.set(false));
+
+        expect(page.querySelector('button.danger')).not.toBe(document.activeElement);
     });
 
     it('offers only the way back when there is nothing to confirm, and blocks the check while busy', async () => {

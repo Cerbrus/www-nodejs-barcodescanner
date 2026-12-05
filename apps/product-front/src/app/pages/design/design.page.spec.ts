@@ -35,10 +35,11 @@ describe('DesignPage', { timeout: ALL_THEMES_MILLISECONDS }, () => {
         });
     };
 
+    const computed = window.getComputedStyle.bind(window);
+
     beforeEach(() => {
         localStorage.clear();
         localStorage.setItem('skin', 'comic');
-        const computed = window.getComputedStyle.bind(window);
         vi.spyOn(window, 'getComputedStyle').mockImplementation((element, pseudo) => {
             const token = (element as HTMLElement).dataset['token'];
             return token
@@ -77,6 +78,26 @@ describe('DesignPage', { timeout: ALL_THEMES_MILLISECONDS }, () => {
         expect(pairs[0].querySelector('.ratio.low')).toBeNull();
         expect(pairs[1].textContent).toContain('1.0');
         expect(pairs[1].querySelector('.ratio.low app-icon')).not.toBeNull();
+    });
+
+    it('measures a tile against the page as a theme that tints its tiles draws it', async () => {
+        vi.mocked(window.getComputedStyle).mockImplementation((element, pseudo) => {
+            const target = element as HTMLElement;
+            const token = target.dataset['token'];
+            if (token) {
+                return { backgroundColor: token === 'tile-buy' ? BLACK : WHITE } as CSSStyleDeclaration;
+            }
+            return target.dataset['column']
+                ? ({
+                      getPropertyValue: () => (target.dataset['column'] === 'comic-light' ? '50%' : '')
+                  } as unknown as CSSStyleDeclaration)
+                : computed(element, pseudo);
+        });
+        await open();
+
+        const [light, dark] = columns(strips()[1]).map((column) => column.querySelectorAll<HTMLElement>('.pair')[6]);
+        expect(light.textContent).toContain('3.9');
+        expect(dark.textContent).toContain('21.0');
     });
 
     it('scrolls every section sideways together', async () => {

@@ -69,10 +69,6 @@ code {
     gap: 2px;
     font-size: var(--text-xs);
 
-    &.low {
-        color: var(--danger);
-    }
-
     app-icon {
         font-size: var(--icon-xs);
     }

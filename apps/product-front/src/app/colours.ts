@@ -42,6 +42,15 @@ function luminance({ red, green, blue }: Rgb): number {
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
+export function mix(first: Rgb, second: Rgb, share: number): Rgb {
+    const blend = (a: number, b: number): number => Math.round(a * share + b * (1 - share));
+    return {
+        red: blend(first.red, second.red),
+        green: blend(first.green, second.green),
+        blue: blend(first.blue, second.blue)
+    };
+}
+
 export function contrast(first: Rgb, second: Rgb): number {
     const [darker, lighter] = [luminance(first), luminance(second)].sort((a, b) => a - b);
     return (lighter + LUMINANCE_OFFSET) / (darker + LUMINANCE_OFFSET);

@@ -39,7 +39,7 @@
                                 <span
                                     class="sample"
                                     [style.color]="'var(--' + pair.text + ')'"
-                                    [style.background]="'var(--' + pair.background + ')'"
+                                    [style.background]="pair.fill"
                                     >Aa</span
                                 >
                                 <code>{{ pair.text }} / {{ pair.background }}</code>
@@ -124,7 +124,7 @@
                         </div>
                         <label class="field-label">
                             {{ 'design.name' | translate }}
-                            <input class="field" [value]="'design.oatMilk' | translate" />
+                            <input class="field" [value]="'design.product' | translate" />
                         </label>
                         <app-search-field [placeholder]="'design.search' | translate" />
                         <app-segments labels="shown" [options]="segments" [value]="column.mode" />
@@ -132,7 +132,7 @@
                             <div class="check-item">
                                 <label class="check-row">
                                     <input type="checkbox" checked />
-                                    {{ 'design.oatMilk' | translate }}
+                                    {{ 'design.product' | translate }}
                                 </label>
                             </div>
                             <div class="check-item">
@@ -143,7 +143,7 @@
                             </div>
                         </div>
                         <div class="card">
-                            <strong>{{ 'design.oatMilk' | translate }}</strong>
+                            <strong>{{ 'design.product' | translate }}</strong>
                             <p class="muted">{{ 'design.sample' | translate }}</p>
                         </div>
                         <div class="row">
@@ -157,6 +157,7 @@
                         <app-confirm
                             [question]="'design.question' | translate"
                             [confirmLabel]="'common.delete' | translate"
+                            [focusOnShow]="false"
                         />
                     }
                 }

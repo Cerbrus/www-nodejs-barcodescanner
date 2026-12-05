@@ -535,14 +535,14 @@
         "shape": "Corners and shadows",
         "icons": "Icons",
         "components": "Components",
-        "sample": "Oat milk, 2 to buy",
+        "sample": "Semi-skimmed milk, 2 to buy",
         "low": "Below 4.5:1",
         "name": "Name",
-        "oatMilk": "Oat milk",
+        "product": "Semi-skimmed milk",
         "eggs": "Eggs",
         "search": "Search products",
         "add": "Add",
         "new": "New",
-        "question": "Delete oat milk?"
+        "question": "Delete semi-skimmed milk?"
     }
 }

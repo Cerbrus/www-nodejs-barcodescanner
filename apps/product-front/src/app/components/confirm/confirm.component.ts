@@ -17,6 +17,7 @@ export class ConfirmComponent {
     public readonly confirmLabel = input.required<string>();
     public readonly canConfirm = input(true);
     public readonly busy = input(false);
+    public readonly focusOnShow = input(true);
 
     public readonly confirmed = output<void>();
     public readonly cancelled = output<void>();

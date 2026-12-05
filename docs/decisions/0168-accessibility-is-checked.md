@@ -1,6 +1,6 @@
 # 0168. Accessibility is checked by lint and in the browser test
 
-- Status: accepted
+- Status: accepted, partly changed by [0173](0173-every-theme-passes-the-contrast-check.md)
 - Date: 2026-11-30
 - Decided by: the owner, in the audit of 2026-11-29 (findings `FRONT-10`, `FRONT-11`, `FRONT-13` and `FRONT-14`)
 

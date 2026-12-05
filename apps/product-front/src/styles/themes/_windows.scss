@@ -1,15 +1,16 @@
 @scope ([data-skin='windows']) to ([data-skin]) {
     :scope[data-skin='windows'] {
-        --page: light-dark(#008080, #003c3c);
+        --page: light-dark(#088383, #003c3c);
         --surface: light-dark(#c0c0c0, #3a3a3a);
         --text: light-dark(#000, #f0f0f0);
-        --text-muted: light-dark(#404040, #b0b0b0);
+        --text-muted: light-dark(#000, #b0b0b0);
         --line: light-dark(#808080, #1a1a1a);
-        --accent: light-dark(#000080, #1084d0);
-        --accent-text: #fff;
+        --accent: light-dark(#000080, #48acfb);
+        --accent-text: light-dark(#fff, #000);
         --tile-buy: light-dark(#000080, #0a4a9a);
-        --tile-recent: light-dark(#808080, #5a5a5a);
+        --tile-recent: light-dark(#757575, #5a5a5a);
         --tile-neutral: light-dark(#606060, #4a4a4a);
+        --danger: light-dark(#800000, #ff7e7d);
         --font: Tahoma, 'MS Sans Serif', 'Segoe UI', Arial, sans-serif;
         --corner: 0;
         --border-width: 0px;

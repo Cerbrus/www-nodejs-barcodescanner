@@ -25,7 +25,7 @@ describe('NewItemSheetComponent', () => {
             ]
         });
         fixture = TestBed.createComponent(NewItemSheetComponent);
-        fixture.componentRef.setInput('initialName', 'Havermelk');
+        fixture.componentRef.setInput('initialName', 'Halfvolle melk');
         fixture.componentRef.setInput('submitLabel', 'Maken en toevoegen');
         fixture.componentInstance.created.subscribe((made) => answers.push(`created ${made.name}`));
         fixture.componentInstance.cancelled.subscribe(() => answers.push('cancelled'));
@@ -38,7 +38,7 @@ describe('NewItemSheetComponent', () => {
 
         expect(heading.textContent?.trim()).toBe('naming.newItem');
         expect(page.querySelector('dialog')?.getAttribute('aria-labelledby')).toBe(heading.id);
-        expect((page.querySelector('#new-item-name') as HTMLInputElement).value).toBe('Havermelk');
+        expect((page.querySelector('#new-item-name') as HTMLInputElement).value).toBe('Halfvolle melk');
         expect(page.querySelector('button.primary')?.getAttribute('aria-label')).toBe('Maken en toevoegen');
     });
 
@@ -48,6 +48,6 @@ describe('NewItemSheetComponent', () => {
         click(page, 'button[aria-label="common.cancel"]');
         page.querySelector('dialog')?.dispatchEvent(new Event('cancel', { cancelable: true }));
 
-        expect(answers).toEqual(['created Havermelk', 'cancelled', 'cancelled']);
+        expect(answers).toEqual(['created Halfvolle melk', 'cancelled', 'cancelled']);
     });
 });

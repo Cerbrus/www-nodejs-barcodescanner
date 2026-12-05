@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { READABLE_CONTRAST, Rgb, contrast, parseColour, toHex } from '../../colours';
+import { READABLE_CONTRAST, Rgb, contrast, mix, parseColour, toHex } from '../../colours';
 import { BackLinkComponent } from '../../components/back-link/back-link.component';
 import { ConfirmComponent } from '../../components/confirm/confirm.component';
 import { IconComponent } from '../../components/icon/icon.component';
@@ -65,6 +65,8 @@ const PAIRS: ReadonlyArray<readonly [Colour, Colour]> = [
     ['toast-text', 'toast']
 ];
 
+const PERCENT = 100;
+
 const MODES = ['light', 'dark'] as const;
 type Mode = (typeof MODES)[number];
 
@@ -81,7 +83,7 @@ interface Column {
 
 interface Reading {
     hex: Partial<Record<Colour, string>>;
-    pairs: Array<{ text: Colour; background: Colour; ratio?: number; low: boolean }>;
+    pairs: Array<{ text: Colour; background: Colour; fill: string; ratio?: number; low: boolean }>;
 }
 
 @Component({
@@ -115,6 +117,7 @@ export class DesignPage {
     private readonly destroyRef = inject(DestroyRef);
     private readonly strips = viewChildren<ElementRef<HTMLElement>>('strip');
     private readonly measured = signal<Record<string, Rgb | undefined>>({});
+    private readonly tints = signal<Record<string, number>>({});
 
     protected readonly columns = computed((): Array<Column> => {
         const first = this.theme.shown();
@@ -125,6 +128,7 @@ export class DesignPage {
 
     protected readonly readings = computed((): Record<string, Reading> => {
         const measured = this.measured();
+        const tints = this.tints();
         return Object.fromEntries(
             this.columns().map((column) => {
                 const colour = (token: Colour): Rgb | undefined => measured[`${column.id}:${token}`];
@@ -133,10 +137,20 @@ export class DesignPage {
                         rgb ? [[token, toHex(rgb as Rgb)]] : []
                     )
                 );
+                const tint = tints[column.id] ?? 1;
+                const page = colour('page');
+                const tinted = (token: Colour): Rgb | undefined => {
+                    const rgb = colour(token);
+                    return rgb && page && tint < 1 ? mix(rgb, page, tint) : rgb;
+                };
                 const pairs = PAIRS.map(([text, background]) => {
-                    const [front, back] = [colour(text), colour(background)];
+                    const tile = background.startsWith('tile-');
+                    const [front, back] = [colour(text), tile ? tinted(background) : colour(background)];
                     const ratio = front && back ? contrast(front, back) : undefined;
-                    return { text, background, ratio, low: ratio !== undefined && ratio < READABLE_CONTRAST };
+                    const fill = tile
+                        ? `color-mix(in srgb, var(--${background}) var(--tile-tint), var(--page))`
+                        : `var(--${background})`;
+                    return { text, background, fill, ratio, low: ratio !== undefined && ratio < READABLE_CONTRAST };
                 });
                 return [column.id, { hex, pairs }];
             })
@@ -149,19 +163,33 @@ export class DesignPage {
                 this.columns();
                 return this.measure();
             },
-            write: (found) => this.measured.set(found())
+            write: (found) => {
+                const { colours, tints } = found();
+                this.measured.set(colours);
+                this.tints.set(tints);
+            }
         });
         afterNextRender(() => this.syncScrolling());
     }
 
-    private measure(): Record<string, Rgb | undefined> {
-        const chips = this.host.nativeElement.querySelectorAll<HTMLElement>('[data-token]');
-        return Object.fromEntries(
-            Array.from(chips, (chip) => [
-                `${chip.closest('[data-column]')?.getAttribute('data-column')}:${chip.dataset['token']}`,
-                parseColour(getComputedStyle(chip).backgroundColor)
-            ])
-        );
+    private measure(): { colours: Record<string, Rgb | undefined>; tints: Record<string, number> } {
+        const host = this.host.nativeElement;
+        const chips = host.querySelectorAll<HTMLElement>('[data-token]');
+        const columns = host.querySelectorAll<HTMLElement>('[data-column]');
+        return {
+            colours: Object.fromEntries(
+                Array.from(chips, (chip) => [
+                    `${chip.closest('[data-column]')?.getAttribute('data-column')}:${chip.dataset['token']}`,
+                    parseColour(getComputedStyle(chip).backgroundColor)
+                ])
+            ),
+            tints: Object.fromEntries(
+                Array.from(columns, (column) => [
+                    column.dataset['column'],
+                    (parseFloat(getComputedStyle(column).getPropertyValue('--tile-tint')) || PERCENT) / PERCENT
+                ])
+            )
+        };
     }
 
     private syncScrolling(): void {

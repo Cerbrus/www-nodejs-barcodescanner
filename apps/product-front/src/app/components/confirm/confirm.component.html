@@ -12,7 +12,7 @@
         <button
             type="button"
             class="btn danger basis-0 grow"
-            appFocusOnShow
+            [appFocusOnShow]="focusOnShow()"
             [attr.aria-label]="confirmLabel()"
             [disabled]="busy()"
             (click)="confirmed.emit()"
