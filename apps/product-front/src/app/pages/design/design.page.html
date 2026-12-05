@@ -135,6 +135,7 @@
                         </div>
                     }
                     @case ('components') {
+                        <app-back-link path="/system" label="nav.system" />
                         <p class="page-title">{{ 'skin.' + column.skin | translate }}</p>
                         <div class="row">
                             <button type="button" class="btn primary">
@@ -198,6 +199,53 @@
                             <span class="pill warning">{{ 'item.draft' | translate }}</span>
                             <span class="count-badge">4</span>
                             <app-icon class="draft-mark" name="warning" [label]="'item.draft' | translate" />
+                        </div>
+                        <app-disclosure>
+                            <span class="grow">{{ 'design.more' | translate }}</span>
+                        </app-disclosure>
+                        <div class="row">
+                            @for (sample of iconSamples(); track $index) {
+                                @if ($first) {
+                                    <app-icon-choice [item]="sample" />
+                                } @else {
+                                    <app-item-icon size="lg" [boxed]="true" [item]="sample" />
+                                }
+                            }
+                        </div>
+                        <p class="empty">{{ 'list.empty' | translate }}</p>
+                        <p class="version">{{ 'system.version' | translate }} <span class="font-mono">1.2.3</span></p>
+                        <app-toast [text]="'design.saved' | translate" />
+                        <app-toast
+                            kind="attention"
+                            [text]="'design.unknown' | translate"
+                            [actionLabel]="'design.nameIt' | translate"
+                        />
+                        <app-toast
+                            kind="error"
+                            actionIcon="undo"
+                            [text]="'design.removed' | translate"
+                            [actionLabel]="'design.undo' | translate"
+                        />
+                        <div class="sheet">
+                            <div class="sheet-head">
+                                <p class="page-title">{{ 'design.sheet' | translate }}</p>
+                            </div>
+                            <input
+                                class="field"
+                                [attr.aria-label]="'design.name' | translate"
+                                [value]="'design.product' | translate"
+                            />
+                            <app-sheet-actions submitIcon="check" [submitLabel]="'common.save' | translate" />
+                        </div>
+                        <div class="card">
+                            @for (line of logLines; track $index) {
+                                <app-log-line
+                                    [level]="line.level"
+                                    [time]="line.time"
+                                    [source]="line.source"
+                                    [message]="line.message"
+                                />
+                            }
                         </div>
                         <div class="busy-bar" role="progressbar" [attr.aria-label]="'common.loading' | translate"></div>
                         <app-confirm

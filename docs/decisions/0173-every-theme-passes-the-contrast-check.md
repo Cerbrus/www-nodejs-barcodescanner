@@ -1,6 +1,6 @@
 # 0173. Every theme passes the contrast check, and the accessibility baseline is empty
 
-- Status: accepted
+- Status: accepted, partly changed by [0175](0175-design-page-shows-every-themed-piece.md)
 - Date: 2026-12-05
 - Decided by: the owner asked to fix every contrast problem the design page shows (2026-12-05); how each theme was fixed was left to Claude
 - Changes: [0168](0168-accessibility-is-checked.md), its consequence that the baseline waits for a theme pass. The rest of 0168 stands.

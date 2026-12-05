@@ -13,33 +13,3 @@
     background: none;
     pointer-events: none;
 }
-
-.toast {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 14px;
-    border-radius: var(--radius-lg);
-    background: var(--toast);
-    color: var(--toast-text);
-    box-shadow: var(--shadow-float);
-    font-size: var(--text-sm);
-    pointer-events: auto;
-
-    &.attention {
-        background: var(--warning);
-        color: var(--warning-text);
-    }
-
-    &.error {
-        background: var(--danger);
-        color: var(--danger-text);
-    }
-
-    &-action {
-        padding: 4px 10px;
-        border: var(--border-width) var(--border-style) currentcolor;
-        border-radius: var(--radius-sm);
-        font-weight: var(--font-weight-bold);
-    }
-}

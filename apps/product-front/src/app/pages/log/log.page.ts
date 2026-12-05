@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, ElementRef, effect, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
@@ -8,7 +7,7 @@ import { tap } from 'rxjs';
 import { LogLine } from '@barcodescanner/shared';
 
 import { IconComponent } from '../../components/icon/icon.component';
-import { DATE_FORMATS } from '../../date-formats';
+import { LogLineComponent } from '../../components/log-line/log-line.component';
 import { ApiService } from '../../services/api.service';
 import { EventsService } from '../../services/events.service';
 
@@ -18,13 +17,12 @@ const STICK_TO_BOTTOM_PIXELS = 40;
 @Component({
     selector: 'app-log-page',
     standalone: true,
-    imports: [DatePipe, RouterLink, TranslatePipe, IconComponent],
+    imports: [RouterLink, TranslatePipe, IconComponent, LogLineComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './log.page.html',
     styleUrl: './log.page.scss'
 })
 export class LogPage {
-    protected readonly dates = DATE_FORMATS;
     protected readonly events = inject(EventsService);
     protected readonly lines = signal<Array<LogLine>>([]);
 

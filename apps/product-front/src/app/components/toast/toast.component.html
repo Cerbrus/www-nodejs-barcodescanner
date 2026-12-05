@@ -1,0 +1,10 @@
+<span class="grow">{{ text() }}</span>
+@if (actionLabel(); as label) {
+    <button type="button" class="toast-action" [attr.aria-label]="actionIcon() ? label : null" (click)="acted.emit()">
+        @if (actionIcon(); as icon) {
+            <app-icon [name]="icon" />
+        } @else {
+            {{ label }}
+        }
+    </button>
+}

@@ -11,19 +11,27 @@ import {
     signal,
     viewChildren
 } from '@angular/core';
-import { TranslatePipe } from '@ngx-translate/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { merge } from 'rxjs';
 
-import { recipeCategoryOf } from '@barcodescanner/shared';
+import { LogLine, recipeCategoryOf } from '@barcodescanner/shared';
 
 import { READABLE_CONTRAST, Rgb, contrast, mix, parseColour, toHex } from '../../colours';
 import { BackLinkComponent } from '../../components/back-link/back-link.component';
 import { ConfirmComponent } from '../../components/confirm/confirm.component';
+import { DisclosureComponent } from '../../components/disclosure/disclosure.component';
 import { IconComponent } from '../../components/icon/icon.component';
+import { IconChoiceComponent } from '../../components/icon-choice/icon-choice.component';
+import { ItemIconComponent } from '../../components/item-icon/item-icon.component';
 import { ItemTileComponent } from '../../components/item-tile/item-tile.component';
+import { LogLineComponent } from '../../components/log-line/log-line.component';
 import { RecipeFaceComponent, recipeFaceIcons } from '../../components/recipe-face/recipe-face.component';
 import { SearchFieldComponent } from '../../components/search-field/search-field.component';
 import { Segment, SegmentsComponent } from '../../components/segments/segments.component';
-import { Recipe } from '../../models';
+import { SheetActionsComponent } from '../../components/sheet-actions/sheet-actions.component';
+import { ToastComponent } from '../../components/toast/toast.component';
+import { CatalogItem, Recipe } from '../../models';
 import { RECIPE_CATEGORY_ICONS } from '../../recipe-categories';
 import { ApiService } from '../../services/api.service';
 import { RecipeStore } from '../../services/recipe.store';
@@ -75,6 +83,12 @@ const PAIRS: ReadonlyArray<readonly [Colour, Colour]> = [
 ];
 
 const PERCENT = 100;
+const LOG_LINES: ReadonlyArray<Pick<LogLine, 'level' | 'source' | 'message' | 'time'>> = [
+    { level: 'info', source: 'agent', message: 'scanner connected', time: '2026-12-05T08:00:00Z' },
+    { level: 'debug', source: 'app', message: 'lookup 8710400000000 in 4 shops', time: '2026-12-05T08:00:02Z' },
+    { level: 'warning', source: 'app', message: 'jumbo did not answer in time', time: '2026-12-05T08:00:05Z' },
+    { level: 'error', source: 'phone', message: 'push failed: subscription gone', time: '2026-12-05T08:00:09Z' }
+];
 const BUY_TILES = 3;
 const SAMPLE_TILES = 5;
 
@@ -105,8 +119,14 @@ interface Reading {
         TranslatePipe,
         BackLinkComponent,
         ConfirmComponent,
+        DisclosureComponent,
         IconComponent,
+        IconChoiceComponent,
+        ItemIconComponent,
         ItemTileComponent,
+        LogLineComponent,
+        SheetActionsComponent,
+        ToastComponent,
         RecipeFaceComponent,
         SearchFieldComponent,
         SegmentsComponent
@@ -124,11 +144,14 @@ export class DesignPage {
     protected readonly shadows = ['shadow', 'shadow-control', 'shadow-float'];
     protected readonly iconSizes = ['xs', 'sm', 'md', 'lg', 'xl', '2xl'];
     protected readonly segments = SAMPLE_SEGMENTS;
+    protected readonly logLines = LOG_LINES;
 
     private readonly theme = inject(ThemeService);
     private readonly store = inject(ShoppingStore);
     private readonly recipeStore = inject(RecipeStore);
     private readonly api = inject(ApiService);
+    private readonly translate = inject(TranslateService);
+    private readonly languageChanged = toSignal(merge(this.translate.onLangChange, this.translate.onTranslationChange));
     private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
     private readonly destroyRef = inject(DestroyRef);
     private readonly strips = viewChildren<ElementRef<HTMLElement>>('strip');
@@ -164,6 +187,16 @@ export class DesignPage {
                 icons: iconsOf(pictured)
             }
         };
+    });
+
+    protected readonly iconSamples = computed((): Array<Pick<CatalogItem, 'name' | 'icon' | 'emoji'>> => {
+        this.languageChanged();
+        const withIcon = this.store.items().find(({ icon }) => icon);
+        return [
+            ...(withIcon ? [withIcon] : []),
+            { name: this.translate.instant('design.eggs'), emoji: '🥚' },
+            { name: this.translate.instant('design.bread') }
+        ];
     });
 
     protected readonly readings = computed((): Record<string, Reading> => {

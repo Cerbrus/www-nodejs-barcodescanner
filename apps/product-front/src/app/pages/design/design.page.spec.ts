@@ -128,6 +128,30 @@ describe('DesignPage', { timeout: ALL_THEMES_MILLISECONDS }, () => {
         expect(dark.textContent).toContain('21.0');
     });
 
+    it('shows every shared piece a theme styles, from the back link to the toasts and the log', async () => {
+        await open();
+        const column = columns(strips()[6])[0];
+
+        expect(column.querySelector('app-back-link .back-bar')).not.toBeNull();
+        expect(column.querySelector('app-disclosure button.disclosure')).not.toBeNull();
+        expect(column.querySelectorAll('app-icon-choice')).toHaveLength(1);
+        expect(texts(column, 'app-item-icon')).toEqual(['', '🥚', 'D']);
+        expect(column.querySelector('.empty')).not.toBeNull();
+        expect(column.querySelector('.version')).not.toBeNull();
+        expect(Array.from(column.querySelectorAll('app-toast'), (toast) => toast.classList[1])).toEqual([
+            'ok',
+            'attention',
+            'error'
+        ]);
+        expect(column.querySelector('.sheet app-sheet-actions')).not.toBeNull();
+        expect(Array.from(column.querySelectorAll('app-log-line'), (line) => line.classList[1])).toEqual([
+            'info',
+            'debug',
+            'warning',
+            'error'
+        ]);
+    });
+
     it('shows list tiles of every tone and recipe tiles from the catalog, products with an icon first', async () => {
         store.recipeStore.recipes.set([
             {

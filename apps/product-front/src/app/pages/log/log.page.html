@@ -13,16 +13,10 @@
     </header>
     <div #screen class="screen" (scroll)="onScroll()">
         @for (line of lines(); track line.id) {
-            <div class="line" [class]="line.level">
-                <span class="time">{{ line.time | date: dates.time }}</span>
-                <span class="source" [class]="line.source">{{ line.source }}</span>
-                <span class="message">{{ line.message }}</span>
-            </div>
+            <app-log-line [level]="line.level" [time]="line.time" [source]="line.source" [message]="line.message" />
         } @empty {
-            <div class="line">
-                <span class="message dim">{{ 'log.empty' | translate }}</span>
-            </div>
+            <app-log-line level="debug" [message]="'log.empty' | translate" />
         }
-        <div class="line"><span class="prompt">$</span><span class="cursor"></span></div>
+        <div class="prompt-line"><span class="prompt">$</span><span class="cursor"></span></div>
     </div>
 </div>

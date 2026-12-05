@@ -1,19 +1,9 @@
 @for (toast of toasts.toasts(); track toast.id) {
-    <div class="toast" [class]="toast.kind">
-        <span class="grow">{{ toast.text }}</span>
-        @if (toast.action; as action) {
-            <button
-                type="button"
-                class="toast-action"
-                [attr.aria-label]="toast.actionIcon ? toast.actionLabel : null"
-                (click)="action(); toasts.dismiss(toast.id)"
-            >
-                @if (toast.actionIcon; as icon) {
-                    <app-icon [name]="icon" />
-                } @else {
-                    {{ toast.actionLabel }}
-                }
-            </button>
-        }
-    </div>
+    <app-toast
+        [text]="toast.text"
+        [kind]="toast.kind"
+        [actionLabel]="toast.action ? toast.actionLabel : undefined"
+        [actionIcon]="toast.actionIcon"
+        (acted)="toast.action?.(); toasts.dismiss(toast.id)"
+    />
 }

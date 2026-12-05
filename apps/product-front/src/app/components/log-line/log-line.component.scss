@@ -1,0 +1,37 @@
+:host {
+    display: flex;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+:host(.warning) {
+    background: color-mix(in srgb, var(--warning) 22%, transparent);
+}
+
+:host(.error) .message {
+    color: var(--danger);
+}
+
+:host(.debug) .message {
+    color: var(--text-muted);
+}
+
+.time {
+    flex: 0 0 auto;
+    color: var(--text-muted);
+}
+
+.source {
+    flex: 0 0 auto;
+    width: 5ch;
+    color: var(--accent);
+}
+
+.message {
+    flex: 1 1 auto;
+    min-width: 0;
+}

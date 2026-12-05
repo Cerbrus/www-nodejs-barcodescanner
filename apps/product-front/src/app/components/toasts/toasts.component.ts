@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, ElementRef, effect, inject } from '@angular/core';
 
 import { ToastService } from '../../services/toast.service';
-import { IconComponent } from '../icon/icon.component';
+import { ToastComponent } from '../toast/toast.component';
 
 @Component({
     selector: 'app-toasts',
     standalone: true,
-    imports: [IconComponent],
+    imports: [ToastComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './toasts.component.html',
     styleUrl: './toasts.component.scss',

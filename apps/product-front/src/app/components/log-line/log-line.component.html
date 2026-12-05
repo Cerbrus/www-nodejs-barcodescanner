@@ -1,0 +1,7 @@
+@if (time(); as time) {
+    <span class="time">{{ time | date: dates.time }}</span>
+}
+@if (source(); as source) {
+    <span class="source" [class]="source">{{ source }}</span>
+}
+<span class="message">{{ message() }}</span>

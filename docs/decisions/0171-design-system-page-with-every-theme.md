@@ -1,6 +1,6 @@
 # 0171. The design system is a page of the app that shows every theme side by side
 
-- Status: accepted, partly changed by [0174](0174-design-page-shows-tiles-and-sticky-buttons-fold.md)
+- Status: accepted, partly changed by [0174](0174-design-page-shows-tiles-and-sticky-buttons-fold.md) and [0175](0175-design-page-shows-every-themed-piece.md)
 - Date: 2026-12-05
 - Decided by: the owner (asked on 2026-12-05 for the design system to live in the web app, reached from the System page for the owner, with every theme shown at the same time and the sideways scrolling kept in step; took scoped themes and all themes in light and dark from the options)
 - Changes: [0120](0120-themes-beside-light-and-dark.md), only where a theme's rules live: a theme applies to any element that carries `data-skin`, not only to the page. The rest of 0120 stands. [0170](0170-design-system-scales-and-stylelint.md), only its published reference page: the page of the app replaces it as the visual reference. The rest of 0170 stands.
