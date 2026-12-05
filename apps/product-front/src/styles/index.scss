@@ -4,6 +4,7 @@
     @include meta.load-css('icons');
     @include meta.load-css('page');
     @include meta.load-css('tiles');
+    @include meta.load-css('recipes');
     @include meta.load-css('forms');
     @include meta.load-css('buttons');
     @include meta.load-css('segments');

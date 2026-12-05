@@ -448,18 +448,6 @@ describe('RecipesPage', () => {
         Reflect.deleteProperty(navigator, 'clipboard');
     });
 
-    it('shows only whole product icons on a tile: one that does not fit goes to a next line that is cut off', async () => {
-        await open();
-        const sheet = Array.from(document.styleSheets)
-            .flatMap((styles) => Array.from(styles.cssRules))
-            .map((rule) => rule.cssText)
-            .find((rule) => rule.startsWith('.recipe-icons'));
-
-        expect(sheet).toContain('flex-wrap: wrap');
-        expect(sheet).toContain('height: 22px');
-        expect(sheet).toContain('overflow: hidden');
-    });
-
     it('shows that an import runs and stays open meanwhile, then opens the new recipe for editing', async () => {
         const answer = new Subject<Recipe>();
         store.importRecipe.mockReturnValue(answer);

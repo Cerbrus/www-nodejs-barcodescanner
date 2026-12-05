@@ -13,12 +13,21 @@ import {
 } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { recipeCategoryOf } from '@barcodescanner/shared';
+
 import { READABLE_CONTRAST, Rgb, contrast, mix, parseColour, toHex } from '../../colours';
 import { BackLinkComponent } from '../../components/back-link/back-link.component';
 import { ConfirmComponent } from '../../components/confirm/confirm.component';
 import { IconComponent } from '../../components/icon/icon.component';
+import { ItemTileComponent } from '../../components/item-tile/item-tile.component';
+import { RecipeFaceComponent, recipeFaceIcons } from '../../components/recipe-face/recipe-face.component';
 import { SearchFieldComponent } from '../../components/search-field/search-field.component';
 import { Segment, SegmentsComponent } from '../../components/segments/segments.component';
+import { Recipe } from '../../models';
+import { RECIPE_CATEGORY_ICONS } from '../../recipe-categories';
+import { ApiService } from '../../services/api.service';
+import { RecipeStore } from '../../services/recipe.store';
+import { ShoppingStore } from '../../services/shopping.store';
 import { ThemeService } from '../../services/theme.service';
 import { SKINS, Skin } from '../../skins';
 
@@ -66,6 +75,8 @@ const PAIRS: ReadonlyArray<readonly [Colour, Colour]> = [
 ];
 
 const PERCENT = 100;
+const BUY_TILES = 3;
+const SAMPLE_TILES = 5;
 
 const MODES = ['light', 'dark'] as const;
 type Mode = (typeof MODES)[number];
@@ -95,6 +106,8 @@ interface Reading {
         BackLinkComponent,
         ConfirmComponent,
         IconComponent,
+        ItemTileComponent,
+        RecipeFaceComponent,
         SearchFieldComponent,
         SegmentsComponent
     ],
@@ -103,7 +116,7 @@ interface Reading {
     styleUrl: './design.page.scss'
 })
 export class DesignPage {
-    protected readonly sections = ['colours', 'contrast', 'type', 'shape', 'icons', 'components'];
+    protected readonly sections = ['colours', 'contrast', 'type', 'shape', 'icons', 'tiles', 'components'];
     protected readonly colours = COLOURS;
     protected readonly textSizes = ['2xs', 'xs', 'sm', 'base', 'lg', 'xl'];
     protected readonly weights = ['normal', 'semibold', 'bold'];
@@ -113,6 +126,9 @@ export class DesignPage {
     protected readonly segments = SAMPLE_SEGMENTS;
 
     private readonly theme = inject(ThemeService);
+    private readonly store = inject(ShoppingStore);
+    private readonly recipeStore = inject(RecipeStore);
+    private readonly api = inject(ApiService);
     private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
     private readonly destroyRef = inject(DestroyRef);
     private readonly strips = viewChildren<ElementRef<HTMLElement>>('strip');
@@ -124,6 +140,30 @@ export class DesignPage {
         return [first, ...SKINS.filter((skin) => skin !== first)].flatMap((skin) =>
             MODES.map((mode) => ({ id: `${skin}-${mode}`, skin, mode }))
         );
+    });
+
+    protected readonly samples = computed(() => {
+        const all = this.store.items();
+        const items = [...all.filter(({ icon }) => icon), ...all.filter(({ icon }) => !icon)].slice(0, SAMPLE_TILES);
+        const pictured = this.recipeStore.recipes().find(({ picture }) => picture);
+        const iconsOf = (recipe: Recipe): ReturnType<typeof recipeFaceIcons> =>
+            recipeFaceIcons(
+                recipe.ingredients.flatMap(({ catalogItemId }) => this.store.itemById(catalogItemId) ?? []),
+                this.api.iconsUrl
+            );
+        return {
+            buy: items.slice(0, BUY_TILES),
+            recent: items.at(BUY_TILES),
+            neutral: items.at(BUY_TILES + 1),
+            section: this.store.sections().find(({ id }) => id === items[0]?.sectionId),
+            icons: recipeFaceIcons(items, this.api.iconsUrl),
+            pictured: pictured && {
+                name: pictured.name,
+                picture: this.api.recipePictureUrl(pictured, 'small'),
+                categoryIcon: RECIPE_CATEGORY_ICONS[recipeCategoryOf(pictured.category)],
+                icons: iconsOf(pictured)
+            }
+        };
     });
 
     protected readonly readings = computed((): Record<string, Reading> => {

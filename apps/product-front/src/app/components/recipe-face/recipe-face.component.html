@@ -1,0 +1,26 @@
+@if (picture(); as source) {
+    <img
+        class="recipe-picture"
+        alt=""
+        loading="lazy"
+        [class.faded]="faded()"
+        [src]="source"
+        (error)="pictureFailed.emit()"
+    />
+} @else {
+    <span class="recipe-picture none" [class.faded]="faded()">
+        <app-icon [name]="categoryIcon()" />
+    </span>
+}
+<span class="recipe-band" [class.plain]="!picture()">
+    <span class="recipe-name font-semibold">{{ name() }}</span>
+    <span class="recipe-icons">
+        @for (item of icons(); track item.id) {
+            @if (item.mask) {
+                <span class="recipe-icon masked" [style.--icon]="item.mask"></span>
+            } @else {
+                <span class="recipe-icon">{{ item.sign }}</span>
+            }
+        }
+    </span>
+</span>

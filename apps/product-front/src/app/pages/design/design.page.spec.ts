@@ -1,20 +1,26 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
-import { texts } from '../../../testing/fakes';
+import { FakeStore, fakeStore, item, texts } from '../../../testing/fakes';
 import { TranslateTesting } from '../../../testing/translate';
+import { Recipe } from '../../models';
+import { ApiService } from '../../services/api.service';
+import { RecipeStore } from '../../services/recipe.store';
+import { ShoppingStore } from '../../services/shopping.store';
 import { SKINS } from '../../skins';
 import { DesignPage } from './design.page';
 
 const BLACK = 'rgb(0, 0, 0)';
 const WHITE = 'rgb(255, 255, 255)';
-const SECTIONS = 6;
+const SECTIONS = 7;
+const TILES = 5;
 
 const ALL_THEMES_MILLISECONDS = 30_000;
 
 describe('DesignPage', { timeout: ALL_THEMES_MILLISECONDS }, () => {
     let fixture: ComponentFixture<DesignPage>;
     let page: HTMLElement;
+    let store: FakeStore;
 
     const open = async (): Promise<void> => {
         fixture = TestBed.createComponent(DesignPage);
@@ -46,7 +52,29 @@ describe('DesignPage', { timeout: ALL_THEMES_MILLISECONDS }, () => {
                 ? ({ backgroundColor: token === 'text' ? BLACK : WHITE } as CSSStyleDeclaration)
                 : computed(element, pseudo);
         });
-        TestBed.configureTestingModule({ imports: [DesignPage, TranslateTesting], providers: [provideRouter([])] });
+        store = fakeStore([
+            item(1, 'Melk'),
+            { ...item(2, 'Kaas'), icon: 'kaas' },
+            item(3, 'Brood', 'brood'),
+            item(4, 'Eieren'),
+            item(5, 'Koffie'),
+            item(6, 'Thee')
+        ]);
+        TestBed.configureTestingModule({
+            imports: [DesignPage, TranslateTesting],
+            providers: [
+                provideRouter([]),
+                { provide: ShoppingStore, useValue: store },
+                { provide: RecipeStore, useValue: store.recipeStore },
+                {
+                    provide: ApiService,
+                    useValue: {
+                        iconsUrl: '/icons',
+                        recipePictureUrl: ({ id, picture }: Recipe) => picture && `/recipes/${id}/picture`
+                    }
+                }
+            ]
+        });
     });
 
     afterEach(() => vi.restoreAllMocks());
@@ -98,6 +126,34 @@ describe('DesignPage', { timeout: ALL_THEMES_MILLISECONDS }, () => {
         const [light, dark] = columns(strips()[1]).map((column) => column.querySelectorAll<HTMLElement>('.pair')[6]);
         expect(light.textContent).toContain('3.9');
         expect(dark.textContent).toContain('21.0');
+    });
+
+    it('shows list tiles of every tone and recipe tiles from the catalog, products with an icon first', async () => {
+        store.recipeStore.recipes.set([
+            {
+                id: 7,
+                name: 'Soep',
+                category: 'soup',
+                picture: 'abc',
+                ingredients: [{ catalogItemId: 2, quantity: 1, note: '' }]
+            } as Recipe
+        ]);
+        await open();
+        const column = columns(strips()[5])[0];
+
+        expect(texts(column, 'app-item-tile .name')).toEqual(['Kaas', 'Melk', 'Brood', 'Eieren', 'Koffie']);
+        expect(column.querySelectorAll('app-item-tile')).toHaveLength(TILES);
+        expect(Array.from(column.querySelectorAll('.tile'), (tile) => tile.classList[1])).toEqual([
+            'buy',
+            'buy',
+            'buy',
+            'recent',
+            'neutral'
+        ]);
+        expect(column.querySelectorAll('.flow-label')).toHaveLength(1);
+        expect(texts(column, '.recipe-name')).toEqual(['design.recipe', 'Soep']);
+        expect(column.querySelector('img.recipe-picture')?.getAttribute('src')).toBe('/recipes/7/picture');
+        expect(column.querySelectorAll('.recipe-icon')).toHaveLength(TILES + 1);
     });
 
     it('scrolls every section sideways together', async () => {

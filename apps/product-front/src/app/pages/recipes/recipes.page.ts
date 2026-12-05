@@ -15,6 +15,7 @@ import {
 } from '@barcodescanner/shared';
 
 import { IconComponent } from '../../components/icon/icon.component';
+import { RecipeFaceComponent, recipeFaceIcons } from '../../components/recipe-face/recipe-face.component';
 import { RecipeSheetComponent } from '../../components/recipe-sheet/recipe-sheet.component';
 import { SearchFieldComponent } from '../../components/search-field/search-field.component';
 import { Segment, SegmentsComponent } from '../../components/segments/segments.component';
@@ -37,6 +38,7 @@ import { ShoppingStore } from '../../services/shopping.store';
         NgTemplateOutlet,
         RouterLink,
         TranslatePipe,
+        RecipeFaceComponent,
         RecipeSheetComponent,
         SearchFieldComponent,
         SegmentsComponent,
@@ -101,13 +103,10 @@ export class RecipesPage {
                 categoryIcon: RECIPE_CATEGORY_ICONS[recipeCategoryOf(recipe.category)],
                 printable: !this.store.holdsDraft(recipe),
                 picture: failed.has(recipe.id) ? undefined : this.api.recipePictureUrl(recipe, 'small'),
-                icons: recipe.ingredients
-                    .flatMap(({ catalogItemId }) => this.store.itemById(catalogItemId) ?? [])
-                    .map(({ id, name, icon, emoji }) => ({
-                        id,
-                        mask: icon ? `url("${this.api.iconsUrl}/${encodeURIComponent(icon)}.png")` : undefined,
-                        sign: emoji || name.charAt(0).toUpperCase()
-                    }))
+                icons: recipeFaceIcons(
+                    recipe.ingredients.flatMap(({ catalogItemId }) => this.store.itemById(catalogItemId) ?? []),
+                    this.api.iconsUrl
+                )
             }));
 
         return RECIPE_CATEGORIES.filter((category) => !only || category === only)

@@ -44,6 +44,31 @@
             }
         }
 
+        .btn {
+            --fold: var(--line);
+
+            background-image: linear-gradient(315deg, transparent 50%, color-mix(in srgb, var(--fold) 80%, #000) 50%);
+            background-position: right bottom;
+            background-origin: border-box;
+            background-clip: border-box;
+            background-repeat: no-repeat;
+            background-size: 9px 9px;
+            clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%);
+            rotate: -1deg;
+
+            &:nth-child(even) {
+                rotate: 1deg;
+            }
+
+            &.primary {
+                --fold: var(--accent);
+            }
+
+            &.danger {
+                --fold: var(--danger);
+            }
+        }
+
         app-item-tile {
             rotate: -1.2deg;
         }

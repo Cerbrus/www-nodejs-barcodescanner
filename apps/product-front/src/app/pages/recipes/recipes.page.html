@@ -121,25 +121,14 @@
 </div>
 
 <ng-template #face let-row>
-    @if (row.picture; as picture) {
-        <img class="recipe-picture" alt="" loading="lazy" [src]="picture" (error)="pictureFailed(row.recipe.id)" />
-    } @else {
-        <span class="recipe-picture none">
-            <app-icon [name]="row.categoryIcon" />
-        </span>
-    }
-    <span class="recipe-band" [class.plain]="!row.picture">
-        <span class="recipe-name font-semibold">{{ row.recipe.name }}</span>
-        <span class="recipe-icons">
-            @for (item of row.icons; track item.id) {
-                @if (item.mask) {
-                    <span class="recipe-icon masked" [style.--icon]="item.mask"></span>
-                } @else {
-                    <span class="recipe-icon">{{ item.sign }}</span>
-                }
-            }
-        </span>
-    </span>
+    <app-recipe-face
+        [name]="row.recipe.name"
+        [categoryIcon]="row.categoryIcon"
+        [icons]="row.icons"
+        [picture]="row.picture"
+        [faded]="selecting() && !row.printable"
+        (pictureFailed)="pictureFailed(row.recipe.id)"
+    />
 </ng-template>
 
 @if (importing()) {

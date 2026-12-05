@@ -10,7 +10,7 @@ One record per decision, in the MADR layout. Read this page first; open a record
 - Each record has: status, date, who decided, context, the options weighed, the decision, the consequences. "Not recorded" means the old text did not say.
 - Records marked "found afterwards" are choices that were made but never written down; their date and the person who decided are not known. Their source is named in the context.
 - To change a decision: add the new record, mark the old one, add a row here, then change the affected documents.
-- Number the next record 0174 or higher: the highest number plus one.
+- Number the next record 0175 or higher: the highest number plus one.
 
 ## Product
 
@@ -185,9 +185,10 @@ One record per decision, in the MADR layout. Read this page first; open a record
 | [0167](0167-shared-pieces-of-the-web-app-are-components.md)       | Pieces of markup that repeat in the web app are shared components                                     | accepted                                            | 2026-11-30   |
 | [0168](0168-accessibility-is-checked.md)                          | Accessibility is checked by lint and in the browser test                                              | accepted, partly changed by 0173                    | 2026-11-30   |
 | [0170](0170-design-system-scales-and-stylelint.md)                | Sizes, weights and corners are scales of tokens, and stylelint checks the styles                      | accepted, partly changed by 0171                    | 2026-12-05   |
-| [0171](0171-design-system-page-with-every-theme.md)               | The design system is a page of the app that shows every theme side by side                            | accepted                                            | 2026-12-05   |
+| [0171](0171-design-system-page-with-every-theme.md)               | The design system is a page of the app that shows every theme side by side                            | accepted, partly changed by 0174                    | 2026-12-05   |
 | [0172](0172-tar-advisories-ignored-until-node-gyp-takes-tar-8.md) | The image audit ignores the tar advisories that reach it through node-gyp, until node-gyp takes tar 8 | accepted                                            | 2026-12-05   |
 | [0173](0173-every-theme-passes-the-contrast-check.md)             | Every theme passes the contrast check, and the accessibility baseline is empty                        | accepted                                            | 2026-12-05   |
+| [0174](0174-design-page-shows-tiles-and-sticky-buttons-fold.md)   | The design page shows the list and recipe tiles, and Sticky notes folds its buttons                   | accepted                                            | 2026-12-05   |
 
 ## Release train
 

@@ -88,6 +88,52 @@
                             }
                         </div>
                     }
+                    @case ('tiles') {
+                        <div class="flow">
+                            @for (item of samples().buy; track item.id; let first = $first; let index = $index) {
+                                <div class="flow-cell">
+                                    @if (first && samples().section; as section) {
+                                        <span class="flow-label" [style.--span]="samples().buy.length">
+                                            {{ section.emoji }} {{ section.name }}
+                                        </span>
+                                    }
+                                    <app-item-tile
+                                        tone="buy"
+                                        [item]="item"
+                                        [quantity]="index + 1"
+                                        [note]="index === 1 ? ('design.note' | translate) : ''"
+                                    />
+                                </div>
+                            }
+                        </div>
+                        <div class="tile-grid">
+                            @if (samples().recent; as item) {
+                                <app-item-tile tone="recent" [item]="item" />
+                            }
+                            @if (samples().neutral; as item) {
+                                <app-item-tile [item]="item" />
+                            }
+                        </div>
+                        <div class="recipe-grid">
+                            <div class="recipe card">
+                                <app-recipe-face
+                                    categoryIcon="egg_alt"
+                                    [name]="'design.recipe' | translate"
+                                    [icons]="samples().icons"
+                                />
+                            </div>
+                            @if (samples().pictured; as recipe) {
+                                <div class="recipe card">
+                                    <app-recipe-face
+                                        [name]="recipe.name"
+                                        [categoryIcon]="recipe.categoryIcon"
+                                        [picture]="recipe.picture"
+                                        [icons]="recipe.icons"
+                                    />
+                                </div>
+                            }
+                        </div>
+                    }
                     @case ('components') {
                         <p class="page-title">{{ 'skin.' + column.skin | translate }}</p>
                         <div class="row">
