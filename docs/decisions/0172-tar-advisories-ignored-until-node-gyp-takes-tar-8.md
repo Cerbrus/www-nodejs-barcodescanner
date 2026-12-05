@@ -1,6 +1,6 @@
 # 0172. The image audit ignores the tar advisories that reach it through node-gyp, until node-gyp takes tar 8
 
-- Status: accepted
+- Status: dropped
 - Date: 2026-12-05
 - Decided by: the owner (first chose on 2026-12-05 to wait for node-gyp, then, after asking what the ignore does, chose to ignore the advisories and to have a pull request ready that clears the list once the package is updated)
 
