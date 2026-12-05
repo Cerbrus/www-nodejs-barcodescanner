@@ -91,7 +91,7 @@ The updater, `deployment/update.sh`, reads the version of the app image on the P
 
 Built by `.github/workflows/build.yml` on a GitHub-hosted ARM runner, so no emulation:
 
-- `ghcr.io/cerbrus/barcodescanner-app`: root `Dockerfile`. Builds API and frontend, then installs only the API's runtime packages, with Yarn from the lockfile the API build writes (`dist/apps/product/yarn.lock`), and rebuilds `better-sqlite3` for the image. What ships is the tree the image audit checks. The version, commit hash and build time are baked in as `APP_VERSION`, `APP_COMMIT` and `APP_BUILT` and shown by the health endpoint and the System page.
+- `ghcr.io/cerbrus/barcodescanner-app`: root `Dockerfile`. Builds API and frontend, then installs only the API's runtime packages, with Yarn from the lockfile the API build writes (`dist/apps/product/yarn.lock`), and rebuilds `better-sqlite3` for the image. What ships is the tree the image audit checks; the audit skips only the advisory ids that `.yarnrc.yml` lists ([0172](decisions/0172-tar-advisories-ignored-until-node-gyp-takes-tar-8.md)). The version, commit hash and build time are baked in as `APP_VERSION`, `APP_COMMIT` and `APP_BUILT` and shown by the health endpoint and the System page.
 - `ghcr.io/cerbrus/barcodescanner-agent`: `apps/hardware-agent/Dockerfile`.
 
 Both start from base images pinned by digest (`node:26-slim@sha256:...`, `debian:trixie-slim@sha256:...`); Dependabot proposes the new digests.

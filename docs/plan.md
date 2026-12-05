@@ -46,6 +46,7 @@ This page holds open work only ([0169](decisions/0169-plan-holds-only-open-work.
 
 Deferred or blocked:
 
+- **The ignored `tar` advisories** ([0172](decisions/0172-tar-advisories-ignored-until-node-gyp-takes-tar-8.md)): 19 high advisories in `tar` 7.5.24, published on 2026-12-05, reach the image only through `node-gyp` 12.2.0, the build tool Yarn adds for `better-sqlite3`; `.yarnrc.yml` ignores their 19 ids so releases go on. `node-gyp` 13.1.0, the newest, still asks for `tar` ^7; the upgrade is [nodejs/node-gyp#3396](https://github.com/nodejs/node-gyp/pull/3396). Once a `node-gyp` release takes `tar` 8: `yarn up -R node-gyp`, empty the ignore list, and land the draft pull request that does both.
 - TypeScript 7 (Angular 22's compiler and typescript-eslint accept TypeScript below 6.1 only) and better-sqlite3 13 (TypeORM 1 accepts up to 12).
 - Angular's build tools 22.3 (`@angular/build`, `@angular/cli`): they stay at 22.2 while the rest of Angular is at 22.3. Nx 24.0.6, the newest, loads `@angular-devkit/architect/node/index.js`, a path that architect 0.2203 no longer exposes, so every Angular target fails before it starts. Dependabot skips 22.3 and up for these (`.github/dependabot.yml`); remove that when an Nx release loads `@angular-devkit/architect/node` (seen 2026-11-23).
 
