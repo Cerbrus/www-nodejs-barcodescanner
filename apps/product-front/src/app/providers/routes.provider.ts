@@ -63,6 +63,11 @@ export const appRoutes: Array<Route> = [
                 loadComponent: () => import('../pages/sounds/sounds.page').then((m) => m.SoundsPage)
             },
             {
+                path: 'design',
+                canActivate: [requireOwner],
+                loadComponent: () => import('../pages/design/design.page').then((m) => m.DesignPage)
+            },
+            {
                 path: 'remarks',
                 loadComponent: () => import('../pages/remarks/remarks.page').then((m) => m.RemarksPage)
             },

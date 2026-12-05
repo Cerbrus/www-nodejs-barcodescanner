@@ -7,7 +7,7 @@ import { SKINS, SKIN_GROUPS } from '../skins';
 import { ThemeService } from './theme.service';
 
 const SOURCE_FOLDER = join(process.cwd(), 'apps/product-front/src');
-const SKIN_RULE = /:root\[data-skin='([a-z]+)'\] \{([^}]*)\}/g;
+const SKIN_RULE = /:scope\[data-skin='([a-z]+)'\] \{([^}]*)\}/g;
 const THEME_FOLDER = 'styles/themes';
 const SHARED_FILES = ['_comic-shape.scss'];
 const BOOT_SCRIPT_SKIN = "localStorage.getItem('shownSkin') || localStorage.getItem('skin')";

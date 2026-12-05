@@ -526,5 +526,23 @@
             "live": "Live: released in {version}",
             "closed": "Closed without a change"
         }
+    },
+    "design": {
+        "title": "Design system",
+        "colours": "Colours",
+        "contrast": "Contrast",
+        "type": "Type",
+        "shape": "Corners and shadows",
+        "icons": "Icons",
+        "components": "Components",
+        "sample": "Oat milk, 2 to buy",
+        "low": "Below 4.5:1",
+        "name": "Name",
+        "oatMilk": "Oat milk",
+        "eggs": "Eggs",
+        "search": "Search products",
+        "add": "Add",
+        "new": "New",
+        "question": "Delete oat milk?"
     }
 }

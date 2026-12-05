@@ -526,5 +526,23 @@
             "live": "Live: uitgebracht in {version}",
             "closed": "Gesloten zonder aanpassing"
         }
+    },
+    "design": {
+        "title": "Ontwerpsysteem",
+        "colours": "Kleuren",
+        "contrast": "Contrast",
+        "type": "Tekst",
+        "shape": "Hoeken en schaduwen",
+        "icons": "Iconen",
+        "components": "Onderdelen",
+        "sample": "Havermelk, 2 te kopen",
+        "low": "Onder 4,5:1",
+        "name": "Naam",
+        "oatMilk": "Havermelk",
+        "eggs": "Eieren",
+        "search": "Zoek producten",
+        "add": "Toevoegen",
+        "new": "Nieuw",
+        "question": "Havermelk verwijderen?"
     }
 }

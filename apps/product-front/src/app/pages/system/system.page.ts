@@ -30,7 +30,8 @@ const MANAGEMENT_LINKS: Array<{ path: string; icon: IconName; title: string }> =
     { path: '/catalog', icon: 'category', title: 'catalog.title' },
     { path: '/sounds', icon: 'volume_up', title: 'sound.title' },
     { path: '/history', icon: 'history', title: 'history.title' },
-    { path: '/log', icon: 'terminal', title: 'log.title' }
+    { path: '/log', icon: 'terminal', title: 'log.title' },
+    { path: '/design', icon: 'palette', title: 'design.title' }
 ];
 const THEME_OPTIONS: ReadonlyArray<Segment<Theme>> = [
     { value: 'auto', label: 'theme.auto', shortLabel: 'theme.autoShort', icon: 'brightness_auto' },

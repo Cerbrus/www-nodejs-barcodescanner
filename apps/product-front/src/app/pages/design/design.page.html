@@ -1,0 +1,166 @@
+<app-back-link path="/system" label="nav.system" />
+<h1 class="page-title">{{ 'design.title' | translate }}</h1>
+
+@for (section of sections; track section) {
+    <h2 class="section-title">{{ 'design.' + section | translate }}</h2>
+    <div #strip class="strip">
+        @for (column of columns(); track column.id) {
+            <section
+                class="column"
+                [attr.data-skin]="column.skin"
+                [attr.data-theme]="column.mode"
+                [attr.data-column]="column.id"
+                [attr.aria-label]="('skin.' + column.skin | translate) + ' · ' + ('theme.' + column.mode | translate)"
+            >
+                <p class="column-name">
+                    {{ 'skin.' + column.skin | translate }}
+                    <app-icon
+                        [name]="column.mode === 'dark' ? 'dark_mode' : 'light_mode'"
+                        [label]="'theme.' + column.mode | translate"
+                    />
+                </p>
+                @switch (section) {
+                    @case ('colours') {
+                        @for (token of colours; track token) {
+                            <div class="swatch">
+                                <span
+                                    class="chip"
+                                    [attr.data-token]="token"
+                                    [style.background]="'var(--' + token + ')'"
+                                ></span>
+                                <code>--{{ token }}</code>
+                                <code class="muted">{{ readings()[column.id]?.hex?.[token] }}</code>
+                            </div>
+                        }
+                    }
+                    @case ('contrast') {
+                        @for (pair of readings()[column.id]?.pairs; track pair.text + pair.background) {
+                            <div class="pair">
+                                <span
+                                    class="sample"
+                                    [style.color]="'var(--' + pair.text + ')'"
+                                    [style.background]="'var(--' + pair.background + ')'"
+                                    >Aa</span
+                                >
+                                <code>{{ pair.text }} / {{ pair.background }}</code>
+                                <span class="ratio" [class.low]="pair.low">
+                                    @if (pair.low) {
+                                        <app-icon name="warning" [label]="'design.low' | translate" />
+                                    }
+                                    {{ pair.ratio | number: '1.1-1' }}
+                                </span>
+                            </div>
+                        }
+                    }
+                    @case ('type') {
+                        @for (size of textSizes; track size) {
+                            <p class="type" [style.font-size]="'var(--text-' + size + ')'">
+                                <code>text-{{ size }}</code> {{ 'design.sample' | translate }}
+                            </p>
+                        }
+                        @for (weight of weights; track weight) {
+                            <p class="type" [style.font-weight]="'var(--font-weight-' + weight + ')'">
+                                <code>{{ weight }}</code> {{ 'design.sample' | translate }}
+                            </p>
+                        }
+                    }
+                    @case ('shape') {
+                        <div class="boxes">
+                            @for (radius of radii; track radius) {
+                                <span class="box" [style.border-radius]="'var(--radius-' + radius + ')'">{{
+                                    radius
+                                }}</span>
+                            }
+                        </div>
+                        <div class="boxes">
+                            @for (shadow of shadows; track shadow) {
+                                <span class="box wide" [style.box-shadow]="'var(--' + shadow + ')'">{{ shadow }}</span>
+                            }
+                        </div>
+                    }
+                    @case ('icons') {
+                        <div class="boxes">
+                            @for (size of iconSizes; track size) {
+                                <span class="icon-size">
+                                    <app-icon name="barcode_scanner" [style.font-size]="'var(--icon-' + size + ')'" />
+                                    <code>{{ size }}</code>
+                                </span>
+                            }
+                        </div>
+                    }
+                    @case ('components') {
+                        <p class="page-title">{{ 'skin.' + column.skin | translate }}</p>
+                        <div class="row">
+                            <button type="button" class="btn primary">
+                                <app-icon name="check" />
+                                {{ 'common.save' | translate }}
+                            </button>
+                            <button type="button" class="btn">{{ 'common.cancel' | translate }}</button>
+                            <button type="button" class="btn danger">
+                                <app-icon name="delete" />
+                                {{ 'common.delete' | translate }}
+                            </button>
+                            <button type="button" class="btn" disabled>{{ 'common.done' | translate }}</button>
+                        </div>
+                        <div class="row">
+                            <button type="button" class="icon-button" [attr.aria-label]="'common.close' | translate">
+                                <app-icon name="close" />
+                            </button>
+                            <button
+                                type="button"
+                                class="icon-button accent"
+                                [attr.aria-label]="'design.add' | translate"
+                            >
+                                <app-icon name="add" />
+                            </button>
+                            <button
+                                type="button"
+                                class="icon-button"
+                                disabled
+                                [attr.aria-label]="'common.delete' | translate"
+                            >
+                                <app-icon name="delete" />
+                            </button>
+                        </div>
+                        <label class="field-label">
+                            {{ 'design.name' | translate }}
+                            <input class="field" [value]="'design.oatMilk' | translate" />
+                        </label>
+                        <app-search-field [placeholder]="'design.search' | translate" />
+                        <app-segments labels="shown" [options]="segments" [value]="column.mode" />
+                        <div class="check-list">
+                            <div class="check-item">
+                                <label class="check-row">
+                                    <input type="checkbox" checked />
+                                    {{ 'design.oatMilk' | translate }}
+                                </label>
+                            </div>
+                            <div class="check-item">
+                                <label class="check-row">
+                                    <input type="checkbox" />
+                                    {{ 'design.eggs' | translate }}
+                                </label>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <strong>{{ 'design.oatMilk' | translate }}</strong>
+                            <p class="muted">{{ 'design.sample' | translate }}</p>
+                        </div>
+                        <div class="row">
+                            <span class="pill">3</span>
+                            <span class="pill accent">{{ 'design.new' | translate }}</span>
+                            <span class="pill warning">{{ 'item.draft' | translate }}</span>
+                            <span class="count-badge">4</span>
+                            <app-icon class="draft-mark" name="warning" [label]="'item.draft' | translate" />
+                        </div>
+                        <div class="busy-bar" role="progressbar" [attr.aria-label]="'common.loading' | translate"></div>
+                        <app-confirm
+                            [question]="'design.question' | translate"
+                            [confirmLabel]="'common.delete' | translate"
+                        />
+                    }
+                }
+            </section>
+        }
+    </div>
+}

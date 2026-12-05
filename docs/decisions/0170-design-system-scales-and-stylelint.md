@@ -1,6 +1,6 @@
 # 0170. The web app's styles come from one design system: scales as tokens, checked by stylelint
 
-- Status: accepted
+- Status: accepted, partly changed by [0171](0171-design-system-page-with-every-theme.md)
 - Date: 2026-12-05
 - Decided by: the owner (he asked on 2026-12-03 whether a design system could be drawn from the app and what was inconsistent, and on 2026-12-05 took the proposal, with the log page following the theme and a visual reference page beside the files)
 

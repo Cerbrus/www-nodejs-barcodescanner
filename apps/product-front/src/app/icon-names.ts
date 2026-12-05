@@ -63,6 +63,7 @@ export const ICON_NAMES = [
     'nutrition',
     'open_in_new',
     'outbox',
+    'palette',
     'photo_camera',
     'print',
     'progress_activity',

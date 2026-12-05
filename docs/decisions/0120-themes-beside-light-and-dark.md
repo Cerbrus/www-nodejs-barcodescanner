@@ -1,6 +1,6 @@
 # 0120. Themes beside light and dark
 
-- Status: accepted
+- Status: accepted, partly changed by [0171](0171-design-system-page-with-every-theme.md)
 - Date: 2026-11-25
 - Decided by: the owner (he asked for more themes and named Comic, Console and Darcula; the rest was proposed to him and he took all of it)
 

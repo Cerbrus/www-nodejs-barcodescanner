@@ -92,7 +92,7 @@ describe('SystemPage', () => {
             Array.from(page.querySelectorAll('.row.link'), (link) =>
                 (link.querySelector('a') ?? link).getAttribute('href')
             )
-        ).toEqual(['/remarks', '/changelog', '/catalog', '/sounds', '/history', '/log']);
+        ).toEqual(['/remarks', '/changelog', '/catalog', '/sounds', '/history', '/log', '/design']);
         expect(texts(page, '.version')[0]).toContain('1.1.32 (c96a5b5)');
     });
 

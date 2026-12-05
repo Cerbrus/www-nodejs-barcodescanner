@@ -1,6 +1,6 @@
 # Design system
 
-The look of the web app in one place: the tokens, the shared classes and components, and what a theme may change. The source is `apps/product-front/src/styles.css` (tokens), `src/styles/` (shared classes and the themes) and `src/app/components/` (shared components); this page describes them, and the files win when they differ. Decided in [0170](decisions/0170-design-system-scales-and-stylelint.md), on top of [0089](decisions/0089-tailwind-and-css-variables.md), [0120](decisions/0120-themes-beside-light-and-dark.md), [0165](decisions/0165-global-styles-are-scss-partials.md) and [0167](decisions/0167-shared-pieces-of-the-web-app-are-components.md).
+The look of the web app in one place: the tokens, the shared classes and components, and what a theme may change. The source is `apps/product-front/src/styles.css` (tokens), `src/styles/` (shared classes and the themes) and `src/app/components/` (shared components); this page describes them, and the files win when they differ. The app shows them on its design system page (`/design`, for the owner, from the Management group of the System page): every theme in light and dark side by side, with the colours as drawn, their contrast, the type, corners, shadows, icons and the shared components ([0171](decisions/0171-design-system-page-with-every-theme.md)). Decided in [0170](decisions/0170-design-system-scales-and-stylelint.md), on top of [0089](decisions/0089-tailwind-and-css-variables.md), [0120](decisions/0120-themes-beside-light-and-dark.md), [0165](decisions/0165-global-styles-are-scss-partials.md) and [0167](decisions/0167-shared-pieces-of-the-web-app-are-components.md).
 
 ## Rules
 
@@ -63,6 +63,8 @@ Every icon is `<app-icon name="..." />` from the Material Symbols font. Its size
 
 ## Corners, borders and shadows
 
+The corners live with the colour tokens, on `:root` and every `[data-skin]`, so they follow the `--corner` of the theme around them; Tailwind's `rounded-*` reads them through `@theme inline reference`.
+
 | Token           | Value × `--corner` | Used for                               |
 | --------------- | ------------------ | -------------------------------------- |
 | `--radius-xs`   | 4px                | small pictures, the busy bar, code     |
@@ -102,4 +104,4 @@ Use these before writing the markup again: `app-sheet` (a dialog with its requir
 
 ## Themes
 
-A theme ([0120](decisions/0120-themes-beside-light-and-dark.md)) is a partial in `src/styles/themes/` under `:root[data-skin='<name>']`. It may set every colour, `--font`, `--corner`, `--border-width`, `--border-style`, `--tile-border-width`, the three shadows, `--page-image` and `--page-image-size`, `--section-prefix`, the tile icon inversion and the photo band, and carry a few rules of its own, such as a title font and its size. It does not change the type, icon, weight or corner scales, nor the camera and print colours.
+A theme ([0120](decisions/0120-themes-beside-light-and-dark.md)) is a partial in `src/styles/themes/` in the form `@scope ([data-skin='<name>']) to ([data-skin]) { :scope[data-skin='<name>'] { ... } }`, so it applies to the page and to any element that carries `data-skin`; the lower bound stops it at an element with a theme of its own. The standard tokens apply to `:root` and every `[data-skin]`, and `data-theme='light'` or `'dark'` on an element sets its appearance ([0171](decisions/0171-design-system-page-with-every-theme.md)). It may set every colour, `--font`, `--corner`, `--border-width`, `--border-style`, `--tile-border-width`, the three shadows, `--page-image` and `--page-image-size`, `--section-prefix`, the tile icon inversion and the photo band, and carry a few rules of its own, such as a title font and its size. It does not change the type, icon, weight or corner scales, nor the camera and print colours.
