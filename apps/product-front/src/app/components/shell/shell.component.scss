@@ -16,11 +16,11 @@
     padding: 6px 12px;
     background: var(--warning);
     color: var(--warning-text);
-    font-size: 0.85rem;
-    font-weight: 600;
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-semibold);
 
     app-icon {
-        font-size: 18px;
+        font-size: var(--icon-sm);
     }
 }
 
@@ -31,18 +31,18 @@
     padding: 8px 12px;
     background: var(--accent);
     color: var(--accent-text);
-    font-size: 0.9rem;
-    font-weight: 600;
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-semibold);
 
     app-icon {
-        font-size: 20px;
+        font-size: var(--icon-md);
     }
 
     &-cancel {
         padding: 4px 10px;
         border: var(--border-width) var(--border-style) currentcolor;
-        border-radius: calc(8px * var(--corner));
-        font-weight: 700;
+        border-radius: var(--radius-sm);
+        font-weight: var(--font-weight-bold);
     }
 
     &-at {
@@ -73,10 +73,10 @@
     align-items: center;
     gap: 2px;
     padding: 6px 2px;
-    border-radius: calc(10px * var(--corner));
+    border-radius: var(--radius-md);
     color: var(--text-muted);
-    font-size: 0.7rem;
-    font-weight: 600;
+    font-size: var(--text-2xs);
+    font-weight: var(--font-weight-semibold);
 
     &.active {
         color: var(--accent);
@@ -87,7 +87,7 @@
         display: flex;
 
         app-icon {
-            font-size: 26px;
+            font-size: var(--icon-lg);
         }
     }
 

@@ -11,7 +11,11 @@
                 (click)="useSuggestion(suggestion)"
             >
                 @if (suggestion.imageUrl) {
-                    <img class="h-14 w-14 rounded-lg bg-white object-contain" [src]="suggestion.imageUrl" alt="" />
+                    <img
+                        class="h-14 w-14 rounded-sm bg-(--photo-backdrop) object-contain"
+                        [src]="suggestion.imageUrl"
+                        alt=""
+                    />
                 }
                 <span class="grow">
                     <span class="block font-semibold">{{ suggestion.title }}</span>
@@ -28,7 +32,7 @@
                 }
                 @if (connectors[suggestion.connectorId]; as connector) {
                     <img
-                        class="h-6 w-6 shrink-0 rounded-sm object-contain"
+                        class="h-6 w-6 shrink-0 rounded-xs object-contain"
                         [src]="connector.logo"
                         [alt]="connector.name"
                         [title]="connector.name"

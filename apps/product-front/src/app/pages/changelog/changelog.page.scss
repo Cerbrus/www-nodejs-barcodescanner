@@ -2,7 +2,7 @@
     margin: 8px 0 4px;
     padding-left: 18px;
     list-style: disc;
-    font-size: 0.9rem;
+    font-size: var(--text-sm);
 
     li + li {
         margin-top: 4px;

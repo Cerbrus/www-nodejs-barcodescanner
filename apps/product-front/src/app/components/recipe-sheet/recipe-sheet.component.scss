@@ -7,7 +7,7 @@
         flex: 1 1 auto;
         min-width: 0;
         overflow: hidden;
-        font-weight: 600;
+        font-weight: var(--font-weight-semibold);
         text-overflow: ellipsis;
         white-space: nowrap;
     }
@@ -17,7 +17,7 @@
         min-width: 0;
         overflow: hidden;
         color: var(--text-muted);
-        font-size: 0.9rem;
+        font-size: var(--text-sm);
         text-align: right;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -25,7 +25,7 @@
 
     &-quantity {
         flex: none;
-        font-weight: 700;
+        font-weight: var(--font-weight-bold);
     }
 
     &-stocked {
@@ -35,7 +35,7 @@
         color: var(--text-muted);
 
         app-icon {
-            font-size: 18px;
+            font-size: var(--icon-sm);
         }
     }
 
@@ -46,7 +46,7 @@
         cursor: default;
 
         .choice-name {
-            font-weight: 400;
+            font-weight: var(--font-weight-normal);
         }
     }
 

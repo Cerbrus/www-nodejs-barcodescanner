@@ -8,7 +8,7 @@
     &.boxed {
         flex: none;
         padding: 4px;
-        border-radius: calc(8px * var(--corner));
+        border-radius: var(--radius-sm);
         background: var(--tile-neutral);
         color: var(--tile-text);
     }
@@ -17,7 +17,7 @@
         width: 28px;
         height: 28px;
         padding: 3px;
-        border-radius: calc(7px * var(--corner));
+        border-radius: var(--radius-sm);
     }
 
     &[data-size='md'] {
@@ -29,7 +29,7 @@
         width: 64px;
         height: 64px;
         padding: 8px;
-        border-radius: calc(16px * var(--corner));
+        border-radius: var(--radius-lg);
     }
 }
 
@@ -40,6 +40,6 @@
 
 .letter {
     font-size: 1.6em;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     opacity: 0.9;
 }

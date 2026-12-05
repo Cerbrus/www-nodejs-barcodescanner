@@ -6,7 +6,7 @@
     margin-top: 4px;
     padding: 4px;
     border: var(--border-width) var(--border-style) var(--line);
-    border-radius: calc(12px * var(--corner));
+    border-radius: var(--radius-lg);
     background: var(--surface);
 }
 
@@ -16,8 +16,8 @@
     gap: 10px;
     width: 100%;
     padding: 8px;
-    border-radius: calc(8px * var(--corner));
-    font-weight: 600;
+    border-radius: var(--radius-sm);
+    font-weight: var(--font-weight-semibold);
     text-align: left;
 
     &:hover,
@@ -31,7 +31,7 @@
 
         app-icon {
             width: 32px;
-            font-size: 26px;
+            font-size: var(--icon-lg);
             text-align: center;
         }
     }
@@ -40,5 +40,5 @@
 .none {
     padding: 8px;
     color: var(--text-muted);
-    font-size: 0.9rem;
+    font-size: var(--text-sm);
 }

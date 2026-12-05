@@ -8,12 +8,12 @@ layer(base);
     ::before,
     ::backdrop,
     ::file-selector-button {
-        border-color: var(--color-gray-200, currentcolor);
+        border-color: var(--line, currentcolor);
     }
 
     input::placeholder,
     textarea::placeholder {
-        color: var(--color-gray-400);
+        color: var(--text-muted);
     }
 
     button:not(:disabled),
@@ -33,10 +33,22 @@ layer(base);
     initial-value: #f3f4f6;
 }
 
-@theme {
-    --radius-sm: calc(0.25rem * var(--corner));
-    --radius-lg: calc(0.5rem * var(--corner));
-    --radius-2xl: calc(1rem * var(--corner));
+@theme static {
+    --text-2xs: 0.6875rem;
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.25rem;
+    --text-xl: 1.375rem;
+    --font-weight-normal: 400;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+    --radius-xs: calc(4px * var(--corner));
+    --radius-sm: calc(8px * var(--corner));
+    --radius-md: calc(10px * var(--corner));
+    --radius-lg: calc(14px * var(--corner));
+    --radius-xl: calc(18px * var(--corner));
+    --radius-full: calc(999px * var(--corner));
 }
 
 :root {
@@ -55,13 +67,28 @@ layer(base);
     --tile-text: #fff;
     --warning: #fbbf24;
     --warning-text: #1c2330;
-    --danger: #dc2626;
-    --danger-text: #fff;
+    --danger: light-dark(#dc2626, #f87171);
+    --danger-text: light-dark(#fff, #1c2330);
     --toast: #1f7a4d;
     --toast-text: #fff;
+    --backdrop: rgb(0 0 0 / 55%);
+    --photo-backdrop: #fff;
+    --camera: #000;
+    --camera-text: #fff;
+    --camera-scrim: rgb(0 0 0 / 65%);
+    --camera-shade: rgb(0 0 0 / 35%);
+    --camera-frame: rgb(255 255 255 / 85%);
+    --camera-frame-width: 3px;
+    --icon-xs: 16px;
+    --icon-sm: 18px;
+    --icon-md: 20px;
+    --icon-lg: 26px;
+    --icon-xl: 34px;
+    --icon-2xl: 48px;
     --font:
         ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
+    --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
     --corner: 1;
     --border-width: 1px;
     --border-style: solid;

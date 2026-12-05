@@ -1,6 +1,6 @@
 .kind {
     color: var(--text-muted);
-    font-size: 20px;
+    font-size: var(--icon-md);
 
     &.bug {
         color: var(--danger);
@@ -13,7 +13,7 @@
 
 .btn.small {
     padding: 4px 10px;
-    font-size: 0.85rem;
+    font-size: var(--text-sm);
 }
 
 .menu {
@@ -25,7 +25,7 @@
     margin-top: 4px;
     padding: 4px;
     border: var(--border-width) var(--border-style) var(--line);
-    border-radius: calc(10px * var(--corner));
+    border-radius: var(--radius-md);
     background: var(--surface);
     box-shadow: var(--shadow-float);
 
@@ -40,7 +40,7 @@
         gap: 8px;
         width: 100%;
         padding: 8px 10px;
-        border-radius: calc(8px * var(--corner));
+        border-radius: var(--radius-sm);
 
         &:hover {
             background: var(--line);
@@ -70,11 +70,11 @@
     gap: 4px;
     margin-top: 6px;
     color: var(--accent);
-    font-size: 0.85rem;
-    font-weight: 600;
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-semibold);
 
     app-icon {
-        font-size: 16px;
+        font-size: var(--icon-xs);
     }
 }
 
@@ -84,10 +84,10 @@
     gap: 4px;
     margin-top: 4px;
     color: var(--text-muted);
-    font-size: 0.85rem;
+    font-size: var(--text-sm);
 
     app-icon {
-        font-size: 16px;
+        font-size: var(--icon-xs);
     }
 
     &.done {
@@ -100,7 +100,7 @@
     align-items: center;
     gap: 8px;
     margin-top: 8px;
-    font-size: 0.9rem;
+    font-size: var(--text-sm);
 
     input {
         width: 18px;
@@ -113,13 +113,13 @@
     padding: 10px;
     overflow: auto;
     border: var(--border-width) var(--border-style) var(--line);
-    border-radius: calc(10px * var(--corner));
+    border-radius: var(--radius-md);
     background: var(--page);
 
     pre {
         margin-top: 6px;
         font-family: inherit;
-        font-size: 0.8rem;
+        font-size: var(--text-xs);
         white-space: pre-wrap;
         overflow-wrap: anywhere;
     }

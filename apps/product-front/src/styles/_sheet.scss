@@ -2,7 +2,7 @@
     max-height: 92dvh;
     padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
     overflow-y: auto;
-    border-radius: calc(18px * var(--corner)) calc(18px * var(--corner)) 0 0;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
     background: var(--surface);
     color: var(--text);
 
@@ -18,7 +18,7 @@
         color: var(--text);
 
         &::backdrop {
-            background: rgb(0 0 0 / 55%);
+            background: var(--backdrop);
         }
 
         &.full {

@@ -169,7 +169,7 @@ A page lists recent scans: time, source (handheld or phone), barcode, result (ad
 
 ### UC-11 Scanner and system log
 
-A page shows a live log of what the system is doing, in a monospaced, terminal-like view: scanner connected or lost, every raw read with its result, connector lookups and failures, notifications sent, start-up and seed messages. New lines appear as they happen; the page starts with the most recent few hundred lines, also after a restart. A line of the log file that cannot be read is skipped, and the rest still shows. It answers "did my scan arrive, and what happened to it" without SSH.
+A page shows a live log of what the system is doing, in a monospaced, terminal-like view in the colours of the theme: scanner connected or lost, every raw read with its result, connector lookups and failures, notifications sent, start-up and seed messages. New lines appear as they happen; the page starts with the most recent few hundred lines, also after a restart. A line of the log file that cannot be read is skipped, and the rest still shows. It answers "did my scan arrive, and what happened to it" without SSH.
 
 ### UC-12 Notification for an unknown product
 

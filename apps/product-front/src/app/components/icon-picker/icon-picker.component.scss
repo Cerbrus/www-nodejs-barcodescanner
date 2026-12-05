@@ -16,7 +16,7 @@
     gap: 2px;
     padding: 8px 4px 6px;
     border: calc(2 * var(--border-width)) var(--border-style) transparent;
-    border-radius: calc(12px * var(--corner));
+    border-radius: var(--radius-lg);
     background: var(--tile-neutral);
     color: var(--tile-text);
 
@@ -35,7 +35,7 @@
     }
 
     app-icon {
-        font-size: 34px;
+        font-size: var(--icon-xl);
         line-height: 40px;
         text-align: center;
     }
@@ -43,7 +43,7 @@
     span {
         max-width: 100%;
         overflow: hidden;
-        font-size: 0.62rem;
+        font-size: var(--text-2xs);
         text-overflow: ellipsis;
         white-space: nowrap;
     }

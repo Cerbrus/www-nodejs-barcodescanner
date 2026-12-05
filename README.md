@@ -51,7 +51,7 @@ First copy `apps/product-api/.env.example` to `apps/product-api/.env`: it sets `
 yarn install
 yarn product-api:serve                # API on port 3020
 yarn product-front:serve              # web app on port 4200, talks to the API on 3020
-yarn lint:all                         # lint and type check, formatting (Markdown included), a spec beside every web app file
+yarn lint:all                         # lint and type check, formatting (Markdown included), stylelint on the styles, a spec beside every web app file
 yarn product-api:test                 # rules, connectors, settings and session signing
 yarn product-api:test:integration     # services against a temporary SQLite file; login guard, every route's callers, push and the whole app over HTTP
 yarn product-front:test               # the web app's logic, components and service worker, without a browser

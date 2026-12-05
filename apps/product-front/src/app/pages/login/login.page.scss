@@ -13,15 +13,15 @@
 .logo {
     width: 96px;
     height: 96px;
-    border-radius: calc(22px * var(--corner));
+    border-radius: var(--radius-xl);
 }
 
 .error {
     width: 100%;
     padding: 10px 12px;
     border: var(--border-width) var(--border-style) var(--danger);
-    border-radius: calc(10px * var(--corner));
+    border-radius: var(--radius-md);
     color: var(--danger);
-    font-size: 0.9rem;
+    font-size: var(--text-sm);
     text-align: center;
 }

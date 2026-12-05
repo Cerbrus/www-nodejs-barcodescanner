@@ -11,7 +11,7 @@
             />
             <h1 class="page-title m-0 min-w-0 grow">{{ item.name }}</h1>
             @if (item.draft) {
-                <span class="draft-mark muted shrink-0 rounded-lg px-2 text-sm font-semibold">
+                <span class="draft-mark pill warning shrink-0">
                     {{ 'item.draft' | translate }}
                 </span>
             }
@@ -143,7 +143,7 @@
             <div class="flex flex-col gap-2">
                 @for (barcode of item.barcodes ?? []; track barcode.code) {
                     <div class="card">
-                        <div class="print-colours flex justify-center rounded-lg p-3">
+                        <div class="print-colours flex justify-center rounded-sm p-3">
                             <app-barcode [barcode]="barcode.code" [width]="240" />
                         </div>
                         <div class="mt-2 flex items-start gap-2">

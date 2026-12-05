@@ -23,8 +23,7 @@ import { ShoppingStore } from '../../services/shopping.store';
         IconComponent
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
-    templateUrl: './catalog.page.html',
-    styleUrl: './catalog.page.scss'
+    templateUrl: './catalog.page.html'
 })
 export class CatalogPage {
     protected readonly store = inject(ShoppingStore);

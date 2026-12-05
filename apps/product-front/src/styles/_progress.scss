@@ -1,7 +1,7 @@
 .busy-bar {
     height: 4px;
     overflow: hidden;
-    border-radius: calc(2px * var(--corner));
+    border-radius: var(--radius-xs);
     background: var(--line);
 
     &::after {

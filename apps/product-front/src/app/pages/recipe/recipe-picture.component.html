@@ -1,7 +1,7 @@
 <span class="field-label">{{ 'recipe.picture' | translate }}</span>
 <div class="flex items-center gap-2">
     @if (shown(); as shown) {
-        <img class="picture-preview h-[60px] w-20 rounded-lg object-cover" alt="" [src]="shown" />
+        <img class="picture-preview h-[60px] w-20 rounded-sm object-cover" alt="" [src]="shown" />
     }
     <label class="btn">
         <app-icon name="photo_camera" />
