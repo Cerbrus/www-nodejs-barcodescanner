@@ -83,7 +83,7 @@ jobs:
               run: bash "$RUNNER_TEMP/owner-comments.sh" "$ISSUE"
             - name: Investigate and implement
               if: github.event_name == 'issues'
-              uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c # v1.0.290
+              uses: anthropics/claude-code-action@8691f69327002595490e21392d8cf8d0308763df # v1.0.294
               env:
                   GH_TOKEN: ${{ github.token }}
               with:
@@ -103,7 +103,7 @@ jobs:
                       --jq "map(select(.headRefName | startswith(\"issue/$ISSUE-\"))) | first // empty | \"pull=\(.number)\nbranch=\(.headRefName)\nhead=\(.headRefOid)\"" >> "$GITHUB_OUTPUT"
             - name: Rebase the pull request onto master
               if: inputs.task == 'rebase' && steps.before.outputs.pull != ''
-              uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c # v1.0.290
+              uses: anthropics/claude-code-action@8691f69327002595490e21392d8cf8d0308763df # v1.0.294
               env:
                   GH_TOKEN: ${{ github.token }}
               with:
@@ -125,7 +125,7 @@ jobs:
                   bash "$RUNNER_TEMP/changes-requested.sh" "$PULL"
             - name: Change the pull request as the owner asks
               if: steps.asked.outputs.result == 'asked'
-              uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c # v1.0.290
+              uses: anthropics/claude-code-action@8691f69327002595490e21392d8cf8d0308763df # v1.0.294
               env:
                   GH_TOKEN: ${{ github.token }}
               with:
@@ -210,7 +210,7 @@ jobs:
                   name: checks-failed
                   path: .git
             - name: Repair the pull request when its checks failed
-              uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c # v1.0.290
+              uses: anthropics/claude-code-action@8691f69327002595490e21392d8cf8d0308763df # v1.0.294
               env:
                   GH_TOKEN: ${{ github.token }}
               with:
