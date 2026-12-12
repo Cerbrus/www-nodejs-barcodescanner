@@ -229,6 +229,25 @@ describe('CardSheetComponent', () => {
         });
     });
 
+    it('keeps what is typed when the cards are loaded again meanwhile, and starts over for another card', async () => {
+        await open(bonus);
+        type(sheet, '#card-name', 'werk');
+        type(sheet, '#card-details', 'tot 2027');
+        await settle();
+
+        fixture.componentRef.setInput('card', { ...bonus });
+        await settle();
+
+        expect((sheet.querySelector('#card-name') as HTMLInputElement).value).toBe('werk');
+        expect((sheet.querySelector('#card-details') as HTMLTextAreaElement).value).toBe('tot 2027');
+
+        fixture.componentRef.setInput('card', { ...bonus, id: 5, name: 'ander' });
+        await settle();
+
+        expect((sheet.querySelector('#card-name') as HTMLInputElement).value).toBe('ander');
+        expect((sheet.querySelector('#card-details') as HTMLTextAreaElement).value).toBe('');
+    });
+
     it('has no delete button for a new card and closes from its close button', async () => {
         await open();
 

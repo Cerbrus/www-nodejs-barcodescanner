@@ -1,12 +1,14 @@
 import {
     ChangeDetectionStrategy,
     Component,
+    WritableSignal,
     computed,
     inject,
     input,
     linkedSignal,
     output,
-    signal
+    signal,
+    untracked
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -64,6 +66,8 @@ export class CardSheetComponent {
     public readonly deleted = output<void>();
     public readonly closed = output<void>();
 
+    private readonly cardId = computed(() => this.card()?.id);
+
     protected readonly groups = CARD_SHOPS_BY_GROUP;
     protected readonly brands = CARD_SHOP_BRANDS;
     protected readonly formats = FORMAT_SEGMENTS;
@@ -73,11 +77,11 @@ export class CardSheetComponent {
         details: MAX_CARD_DETAILS_LENGTH
     };
 
-    protected readonly shop = linkedSignal<CardShop>(() => this.card()?.shop ?? 'ah');
-    protected readonly name = linkedSignal(() => this.card()?.name ?? '');
-    protected readonly format = linkedSignal<CardFormat>(() => this.card()?.format ?? CARD_SHOP_BRANDS.ah.format);
-    protected readonly code = linkedSignal(() => this.card()?.code ?? '');
-    protected readonly details = linkedSignal(() => this.card()?.details ?? '');
+    protected readonly shop = this.field<CardShop>((card) => card?.shop ?? 'ah');
+    protected readonly name = this.field((card) => card?.name ?? '');
+    protected readonly format = this.field<CardFormat>((card) => card?.format ?? CARD_SHOP_BRANDS.ah.format);
+    protected readonly code = this.field((card) => card?.code ?? '');
+    protected readonly details = this.field((card) => card?.details ?? '');
     protected readonly scanning = signal(false);
     protected readonly confirmingDelete = signal(false);
     protected readonly busy = signal(false);
@@ -121,5 +125,9 @@ export class CardSheetComponent {
             .delete(id)
             .pipe(finalize(() => this.busy.set(false)))
             .subscribe(() => this.deleted.emit());
+    }
+
+    private field<T>(of: (card: MembershipCard | undefined) => T): WritableSignal<T> {
+        return linkedSignal({ source: this.cardId, computation: () => untracked(() => of(this.card())) });
     }
 }
