@@ -11,6 +11,7 @@ import time
 import types
 import unittest
 import urllib.error
+from unittest import mock
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 KEYS = {f'KEY_{digit}': 100 + digit for digit in range(10)}
@@ -290,6 +291,33 @@ class RecordingBuzzer(agent.PwmBuzzer):
         return [value for written, value in self.writes if written == name]
 
 
+class SteppedClock:
+    def __init__(self):
+        self.moment = 0.0
+
+    def now(self):
+        return self.moment
+
+    def sleep(self, seconds):
+        self.moment += max(0, seconds)
+
+
+class SlowBuzzer(RecordingBuzzer):
+    def __init__(self, clock, write_seconds):
+        self.clock = clock
+        self.write_seconds = write_seconds
+        self.written_at = []
+        super().__init__()
+
+    def put(self, name, value):
+        self.written_at.append((name, value, self.clock.now()))
+        super().put(name, value)
+        self.clock.sleep(self.write_seconds)
+
+    def moments(self, name, value):
+        return [moment for written, given, moment in self.written_at if (written, given) == (name, value)]
+
+
 class BuzzerSounds(unittest.TestCase):
     def test_a_beep_sets_the_period_of_its_tone_at_half_duty_and_ends_silent(self):
         fake_pwm_chip(self)
@@ -328,12 +356,14 @@ class BuzzerSounds(unittest.TestCase):
 
     def test_a_buzz_keeps_its_beat_whatever_a_write_takes(self):
         fake_pwm_chip(self)
-        buzzer = RecordingBuzzer()
-        started = time.perf_counter()
-        buzzer.play([{'kind': 'gate', 'hz': 60, 'duty': 50, 'seconds': 0.5, 'tone': 2093}])
-        lasted = time.perf_counter() - started
-        self.assertEqual(buzzer.values('enable').count(1), 31)
-        self.assertAlmostEqual(lasted, 0.5, delta=0.08)
+        clock = SteppedClock()
+        buzzer = SlowBuzzer(clock, write_seconds=0.003)
+        with mock.patch.object(agent.time, 'perf_counter', clock.now), mock.patch.object(agent.time, 'sleep', clock.sleep):
+            buzzer.play([{'kind': 'gate', 'hz': 60, 'duty': 50, 'seconds': 0.5, 'tone': 2093}])
+        beats = buzzer.moments('enable', 1)[1:]
+        self.assertEqual(len(beats), 30)
+        for beat, moment in enumerate(beats):
+            self.assertAlmostEqual(moment - beats[0], beat / 60, delta=0.0001)
 
     def test_a_slide_moves_from_its_first_tone_to_its_last_in_small_steps(self):
         fake_pwm_chip(self)
