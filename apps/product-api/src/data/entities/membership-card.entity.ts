@@ -23,6 +23,9 @@ export class MembershipCardEntity {
     @Column({ type: 'text' })
     public code: string;
 
+    @Column({ type: 'text', default: '' })
+    public details: string;
+
     @Column({ type: 'datetime' })
     public createdAt: Date;
 }

@@ -566,6 +566,7 @@
         "name": "Naam",
         "formatLabel": "Soort code",
         "code": "Code",
+        "details": "Details",
         "scan": "Lezen met de camera of uit een afbeelding",
         "fromPicture": "Uit een afbeelding",
         "deleteConfirm": "Deze kaart verwijderen?",

@@ -6,6 +6,7 @@ import {
     CardFormat,
     CardShop,
     MAX_CARD_CODE_LENGTH,
+    MAX_CARD_DETAILS_LENGTH,
     MAX_CARD_NAME_LENGTH
 } from '@barcodescanner/shared';
 
@@ -24,4 +25,9 @@ export class MembershipCardDto {
     @IsString()
     @MaxLength(MAX_CARD_CODE_LENGTH)
     public code: string;
+
+    @IsOptional()
+    @IsString()
+    @MaxLength(MAX_CARD_DETAILS_LENGTH)
+    public details?: string;
 }

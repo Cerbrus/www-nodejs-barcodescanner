@@ -566,6 +566,7 @@
         "name": "Name",
         "formatLabel": "Kind of code",
         "code": "Code",
+        "details": "Details",
         "scan": "Read with the camera or from a picture",
         "fromPicture": "From a picture",
         "deleteConfirm": "Delete this card?",

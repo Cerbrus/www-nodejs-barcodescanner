@@ -19,6 +19,17 @@
         <p class="number">{{ shown.code }}</p>
     </div>
 
+    @if (shown.details) {
+        <div class="details">
+            <app-disclosure [(open)]="detailsOpen">
+                <span class="grow">{{ 'cards.details' | translate }}</span>
+            </app-disclosure>
+            @if (detailsOpen()) {
+                <app-markdown class="mt-2 block" [text]="shown.details" />
+            }
+        </div>
+    }
+
     @if (editing()) {
         <app-card-sheet [card]="shown" (saved)="editing.set(false)" (deleted)="leave()" (closed)="editing.set(false)" />
     }

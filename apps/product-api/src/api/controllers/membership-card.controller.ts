@@ -17,19 +17,19 @@ export class MembershipCardController {
 
     @Post()
     public create(
-        @Body() { name = '', ...card }: MembershipCardDto,
+        @Body() { name = '', details = '', ...card }: MembershipCardDto,
         @CurrentAccount() { email }: Account
     ): Promise<MembershipCardEntity> {
-        return this.cards.create(email, { ...card, name });
+        return this.cards.create(email, { ...card, name, details });
     }
 
     @Put(':id')
     public update(
         @Param('id', ParseIntPipe) id: number,
-        @Body() { name = '', ...card }: MembershipCardDto,
+        @Body() { name = '', details = '', ...card }: MembershipCardDto,
         @CurrentAccount() { email }: Account
     ): Promise<MembershipCardEntity> {
-        return this.cards.update(email, id, { ...card, name });
+        return this.cards.update(email, id, { ...card, name, details });
     }
 
     @Delete(':id')

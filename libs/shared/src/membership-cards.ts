@@ -49,12 +49,14 @@ export type CardFormat = (typeof CARD_FORMATS)[number];
 export const MAX_CARD_NAME_LENGTH = 40;
 export const MAX_CARD_CODE_LENGTH = 500;
 export const MAX_CODE128_LENGTH = 48;
+export const MAX_CARD_DETAILS_LENGTH = 500;
 
 export interface MembershipCardInput {
     shop: CardShop;
     name: string;
     format: CardFormat;
     code: string;
+    details: string;
 }
 
 export interface MembershipCard extends MembershipCardInput {
@@ -95,7 +97,12 @@ export function cardCodeFits(format: CardFormat, code: string): boolean {
 }
 
 export function cleanCard(input: MembershipCardInput): MembershipCardInput {
-    return { ...input, name: input.name.trim().replace(SPACES, ' '), code: cleanCardCode(input.format, input.code) };
+    return {
+        ...input,
+        name: input.name.trim().replace(SPACES, ' '),
+        code: cleanCardCode(input.format, input.code),
+        details: input.details.trim()
+    };
 }
 
 export function cardProblem(input: MembershipCardInput): CardProblem | undefined {

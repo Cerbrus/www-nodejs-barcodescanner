@@ -17,6 +17,7 @@ import {
     CardFormat,
     CardShop,
     MAX_CARD_CODE_LENGTH,
+    MAX_CARD_DETAILS_LENGTH,
     MAX_CARD_NAME_LENGTH,
     MembershipCard,
     MembershipCardInput,
@@ -66,11 +67,17 @@ export class CardSheetComponent {
     protected readonly groups = CARD_SHOPS_BY_GROUP;
     protected readonly brands = CARD_SHOP_BRANDS;
     protected readonly formats = FORMAT_SEGMENTS;
-    protected readonly limits = { name: MAX_CARD_NAME_LENGTH, code: MAX_CARD_CODE_LENGTH };
+    protected readonly limits = {
+        name: MAX_CARD_NAME_LENGTH,
+        code: MAX_CARD_CODE_LENGTH,
+        details: MAX_CARD_DETAILS_LENGTH
+    };
+
     protected readonly shop = linkedSignal<CardShop>(() => this.card()?.shop ?? 'ah');
     protected readonly name = linkedSignal(() => this.card()?.name ?? '');
     protected readonly format = linkedSignal<CardFormat>(() => this.card()?.format ?? CARD_SHOP_BRANDS.ah.format);
     protected readonly code = linkedSignal(() => this.card()?.code ?? '');
+    protected readonly details = linkedSignal(() => this.card()?.details ?? '');
     protected readonly scanning = signal(false);
     protected readonly confirmingDelete = signal(false);
     protected readonly busy = signal(false);
@@ -78,7 +85,8 @@ export class CardSheetComponent {
         shop: this.shop(),
         name: this.name(),
         format: this.format(),
-        code: this.code()
+        code: this.code(),
+        details: this.details()
     }));
 
     protected readonly problem = computed(() => cardProblem(this.entered()));

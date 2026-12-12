@@ -55,6 +55,16 @@
         <app-card-code class="mt-3" [format]="format()" [code]="drawn()" [label]="'cards.code' | translate" />
     }
 
+    <label class="field-label" for="card-details">{{ 'cards.details' | translate }}</label>
+    <textarea
+        id="card-details"
+        class="field"
+        rows="3"
+        [attr.maxlength]="limits.details"
+        [ngModel]="details()"
+        (ngModelChange)="details.set($event)"
+    ></textarea>
+
     @if (confirmingDelete()) {
         @if (card(); as existing) {
             <app-confirm

@@ -15,6 +15,7 @@ const bonus: MembershipCard = {
     name: '',
     format: 'ean13',
     code: '2620000000008',
+    details: '',
     createdAt: '2026-12-12T15:00:00.000Z'
 };
 
@@ -89,6 +90,29 @@ describe('CardPage', () => {
         fixture.debugElement.query((element) => element.name === 'app-card-sheet').triggerEventHandler('deleted');
 
         expect(navigate).toHaveBeenCalledWith('/cards');
+    });
+
+    it('keeps the details of a card behind a fold, shown as markdown once it is opened', () => {
+        open(4);
+        expect(page.querySelector('.details')).toBeNull();
+
+        cards.set([{ ...bonus, details: 'Geldig tot **2027**' }]);
+        fixture.detectChanges();
+        const fold = page.querySelector('.details .disclosure') as HTMLButtonElement;
+
+        expect(fold.textContent).toContain('cards.details');
+        expect(fold.getAttribute('aria-expanded')).toBe('false');
+        expect(page.querySelector('app-markdown')).toBeNull();
+
+        fold.click();
+        fixture.detectChanges();
+
+        expect(fold.getAttribute('aria-expanded')).toBe('true');
+        expect(page.querySelector('app-markdown strong')?.textContent).toBe('2027');
+
+        fold.click();
+        fixture.detectChanges();
+        expect(page.querySelector('app-markdown')).toBeNull();
     });
 
     it('says the card is gone when there is none with that number, and still leads back', () => {

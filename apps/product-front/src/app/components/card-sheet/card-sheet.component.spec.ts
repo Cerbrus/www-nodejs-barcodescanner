@@ -36,6 +36,7 @@ const bonus: MembershipCard = {
     name: 'thuis',
     format: 'ean13',
     code: '2620000000008',
+    details: '',
     createdAt: '2026-12-12T15:00:00.000Z'
 };
 
@@ -123,7 +124,8 @@ describe('CardSheetComponent', () => {
             shop: 'other',
             name: 'Bibliotheek',
             format: 'ean13',
-            code: '2620 0000 00008'
+            code: '2620 0000 00008',
+            details: ''
         });
         expect(events.saved).toHaveBeenCalledWith({ ...bonus, id: 9 });
     });
@@ -158,7 +160,8 @@ describe('CardSheetComponent', () => {
             shop: 'ah',
             name: 'thuis',
             format: 'ean13',
-            code: '2620000000008'
+            code: '2620000000008',
+            details: ''
         });
 
         click(sheet, '.btn.danger');
@@ -204,6 +207,26 @@ describe('CardSheetComponent', () => {
 
         sheet.querySelector('dialog')?.dispatchEvent(new Event('cancel'));
         expect(events.closed).toHaveBeenCalledTimes(1);
+    });
+
+    it('saves the details that are typed with the card, and opens a card with the ones it has', async () => {
+        await open({ ...bonus, details: 'tot **2027**' });
+        const field = sheet.querySelector('#card-details') as HTMLTextAreaElement;
+
+        expect(field.value).toBe('tot **2027**');
+        expect(field.getAttribute('maxlength')).toBe('500');
+
+        type(sheet, '#card-details', 'Klantnummer 44812');
+        await settle();
+        saveButton().click();
+
+        expect(store.save).toHaveBeenCalledWith(4, {
+            shop: 'ah',
+            name: 'thuis',
+            format: 'ean13',
+            code: '2620000000008',
+            details: 'Klantnummer 44812'
+        });
     });
 
     it('has no delete button for a new card and closes from its close button', async () => {

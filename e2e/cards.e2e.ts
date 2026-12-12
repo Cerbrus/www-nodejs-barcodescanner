@@ -26,9 +26,13 @@ test('add a membership card, show it in the colour of its shop, rename it and de
 
     await card.locator('button.btn').click();
     await sheet.locator('#card-name').fill('thuis');
+    await sheet.locator('#card-details').fill('Geldig tot **2027**');
     await sheet.locator('app-sheet-actions .btn.primary').click();
     await expect(sheet).toHaveCount(0);
     await expect(card.locator('.title')).toHaveText('thuis');
+    await expect(card.locator('app-markdown')).toHaveCount(0);
+    await card.locator('.details .disclosure').click();
+    await expect(card.locator('app-markdown strong')).toHaveText('2027');
 
     await card.locator('a.btn').click();
     await expect(page.locator('app-cards-page .shop-card .name')).toHaveText(['Albert Heijn · thuis']);

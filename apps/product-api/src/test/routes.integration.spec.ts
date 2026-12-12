@@ -797,6 +797,7 @@ describe('data routes over HTTP', () => {
             name: string;
             format: string;
             code: string;
+            details: string;
         }
         const bonus = { shop: 'ah', format: 'ean13', code: '2620 0000 00008' };
         const refused = [
@@ -804,6 +805,7 @@ describe('data routes over HTTP', () => {
             { ...bonus, shop: 'aldi' },
             { ...bonus, format: 'aztec' },
             { ...bonus, account: GUEST },
+            { ...bonus, details: 'x'.repeat(501) },
             { shop: 'other', format: 'qr', code: 'abc' },
             { shop: 'ah', format: 'code128', code: '' }
         ];
@@ -814,8 +816,8 @@ describe('data routes over HTTP', () => {
         const made = await call<Card>('POST', '/membership-cards', asUser, bonus);
         assert.equal(made.status, 201);
         assert.deepEqual(
-            [made.body.shop, made.body.name, made.body.format, made.body.code],
-            ['ah', '', 'ean13', '2620000000008']
+            [made.body.shop, made.body.name, made.body.format, made.body.code, made.body.details],
+            ['ah', '', 'ean13', '2620000000008', '']
         );
 
         const ofGuest = await call<Card>('POST', '/membership-cards', asGuest, {
@@ -837,7 +839,7 @@ describe('data routes over HTTP', () => {
             [ofGuest.body.id]
         );
 
-        const lidl = { shop: 'lidl', name: 'Plus', format: 'code128', code: 'ABC-123' };
+        const lidl = { shop: 'lidl', name: 'Plus', format: 'code128', code: 'ABC-123', details: ' tot **2027** ' };
         assert.equal((await call('PUT', `/membership-cards/${made.body.id}`, asGuest, lidl)).status, 404);
         assert.equal((await call('DELETE', `/membership-cards/${made.body.id}`, asGuest)).status, 404);
         assert.equal(
@@ -846,7 +848,10 @@ describe('data routes over HTTP', () => {
         );
 
         const changed = await call<Card>('PUT', `/membership-cards/${made.body.id}`, asUser, lidl);
-        assert.deepEqual([changed.body.shop, changed.body.name, changed.body.code], ['lidl', 'Plus', 'ABC-123']);
+        assert.deepEqual(
+            [changed.body.shop, changed.body.name, changed.body.code, changed.body.details],
+            ['lidl', 'Plus', 'ABC-123', 'tot **2027**']
+        );
 
         assert.equal((await call('DELETE', `/membership-cards/${made.body.id}`, asUser)).status, 204);
         assert.equal((await call('DELETE', `/membership-cards/${made.body.id}`, asUser)).status, 404);

@@ -8,7 +8,7 @@ import { EventsService } from './events.service';
 import { MembershipCardStore } from './membership-card.store';
 import { Snapshot, loadSnapshot, saveSnapshot } from './snapshot';
 
-const input: MembershipCardInput = { shop: 'ah', name: '', format: 'ean13', code: '2620000000008' };
+const input: MembershipCardInput = { shop: 'ah', name: '', format: 'ean13', code: '2620000000008', details: '' };
 const bonus: MembershipCard = { ...input, id: 4, createdAt: '2026-12-12T15:00:00.000Z' };
 const snapshot: Snapshot = { savedAt: '2026-12-12T08:00:00.000Z', sections: [], items: [], entries: [], inbox: [] };
 

@@ -98,9 +98,10 @@ The drawn barcode is there to recognise which package a number belongs to, and t
 2. The plus opens a sheet: the shop, from a list of Dutch chains in groups (groceries, drugstore and beauty, building supplies and garden, pets, clothing and sport, other) with "Other" last, a name of the user's own, the kind of code (EAN-13, EAN-8, Code 128 or QR) and the code. The kind starts at what the chosen shop usually has. A card of "Other" needs a name; for a known shop the name may stay empty.
 3. The code is typed, or read: the camera button shows the camera, which reads a plastic card, and a button that reads the code from a chosen picture, such as a screenshot of the shop's own app. Reading sets the kind with the code.
 4. While the code fits its kind, the sheet draws it. A code that does not fit, such as an EAN code with a wrong last digit, cannot be saved. Spaces in a typed number are left out.
-5. A saved card opens over the whole page in the colour of its shop: the shop's logo, the code drawn large in black on white, and the number below it. The till scans it from the screen.
-6. The cards page shows every card as a tile with the logo and the colour of its shop. The pencil on a card opens the same sheet to change it, or to delete it after a question.
-7. Cards are kept on the device with the list, so a card shows without a connection. Adding and changing one needs a connection.
+5. The sheet has a field for details, such as a member number or the date a card runs out; it may use markdown. It may stay empty.
+6. A saved card opens over the whole page in the colour of its shop: the shop's logo, the code drawn large in black on white, and the number below it. The till scans it from the screen. A card with details has a row "Details" under it, closed; a tap opens them, shown as markdown, so they are not on screen while the phone faces the till.
+7. The cards page shows every card as a tile with the logo and the colour of its shop. The pencil on a card opens the same sheet to change it, or to delete it after a question.
+8. Cards are kept on the device with the list, so a card shows without a connection. Adding and changing one needs a connection.
 
 ## Recipes
 

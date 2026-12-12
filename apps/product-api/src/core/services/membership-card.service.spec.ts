@@ -14,7 +14,13 @@ import { MembershipCardService } from './membership-card.service';
 
 const OWNER = 'owner@example.com';
 const GUEST = 'guest@example.com';
-const bonus: MembershipCardInput = { shop: 'ah', name: ' van  thuis ', format: 'ean13', code: '2620 0000 00008' };
+const bonus: MembershipCardInput = {
+    shop: 'ah',
+    name: ' van  thuis ',
+    format: 'ean13',
+    code: '2620 0000 00008',
+    details: ' tot **2027** '
+};
 
 describe('the membership card service', () => {
     let rows: Array<MembershipCardEntity>;
@@ -53,8 +59,8 @@ describe('the membership card service', () => {
         const card = await service.create(OWNER, bonus);
 
         assert.deepEqual(
-            [card.account, card.shop, card.name, card.format, card.code],
-            [OWNER, 'ah', 'van thuis', 'ean13', '2620000000008']
+            [card.account, card.shop, card.name, card.format, card.code, card.details],
+            [OWNER, 'ah', 'van thuis', 'ean13', '2620000000008', 'tot **2027**']
         );
         assert.ok(card.createdAt instanceof Date);
         assert.deepEqual(emitted, [{ cardId: card.id }]);
@@ -64,7 +70,7 @@ describe('the membership card service', () => {
 
     it('takes every shop and kind of code of the set, and refuses a card that does not hold up', async () => {
         for (const shop of CARD_SHOPS) {
-            await service.create(OWNER, { shop, name: 'pas', format: 'qr', code: 'x' });
+            await service.create(OWNER, { shop, name: 'pas', format: 'qr', code: 'x', details: '' });
         }
         for (const format of CARD_FORMATS) {
             await assert.rejects(service.create(OWNER, { ...bonus, format, code: '' }), BadRequestException);
@@ -80,7 +86,7 @@ describe('the membership card service', () => {
 
     it('changes and deletes only a card of the account that asks', async () => {
         const card = await service.create(OWNER, bonus);
-        const lidl: MembershipCardInput = { shop: 'lidl', name: '', format: 'qr', code: 'LIDL-1' };
+        const lidl: MembershipCardInput = { shop: 'lidl', name: '', format: 'qr', code: 'LIDL-1', details: '' };
 
         await assert.rejects(service.update(GUEST, card.id, lidl), NotFoundException);
         await assert.rejects(service.delete(GUEST, card.id), NotFoundException);

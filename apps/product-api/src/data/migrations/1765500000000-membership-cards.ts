@@ -12,6 +12,7 @@ export class MembershipCards1765500000000 implements MigrationInterface {
                 "name" varchar NOT NULL,
                 "format" varchar NOT NULL,
                 "code" text NOT NULL,
+                "details" text NOT NULL DEFAULT (''),
                 "created_at" datetime NOT NULL
             )
         `);

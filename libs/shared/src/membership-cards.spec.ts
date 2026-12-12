@@ -5,6 +5,7 @@ import {
     CARD_FORMATS,
     CARD_SHOPS,
     MAX_CARD_CODE_LENGTH,
+    MAX_CARD_DETAILS_LENGTH,
     MAX_CARD_NAME_LENGTH,
     MAX_CODE128_LENGTH,
     MembershipCardInput,
@@ -20,6 +21,7 @@ const card = (change: Partial<MembershipCardInput> = {}): MembershipCardInput =>
     name: '',
     format: 'ean13',
     code: '2620000000008',
+    details: '',
     ...change
 });
 
@@ -78,13 +80,18 @@ describe('the shops and kinds of code', () => {
 
 describe('a membership card', () => {
     it('is saved with a tidy name and a code without the spaces a printed number has', () => {
-        assert.deepEqual(cleanCard(card({ name: '  van   thuis ', code: ' 2620 0000 00008 ' })), {
-            shop: 'ah',
-            name: 'van thuis',
-            format: 'ean13',
-            code: '2620000000008'
-        });
+        assert.deepEqual(
+            cleanCard(card({ name: '  van   thuis ', code: ' 2620 0000 00008 ', details: ' tot 2027\n ' })),
+            {
+                shop: 'ah',
+                name: 'van thuis',
+                format: 'ean13',
+                code: '2620000000008',
+                details: 'tot 2027'
+            }
+        );
         assert.equal(cleanCard(card({ format: 'qr', code: ' a b ' })).code, 'a b');
+        assert.equal(cleanCard(card({ details: ` ${'x'.repeat(MAX_CARD_DETAILS_LENGTH)} ` })).details.length, 500);
     });
 
     it('needs a name only when its shop is not one of the known ones', () => {

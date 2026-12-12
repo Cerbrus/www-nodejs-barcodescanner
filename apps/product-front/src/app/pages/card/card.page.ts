@@ -5,13 +5,23 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { CARD_SHOP_BRANDS, cardTitle } from '../../card-shops';
 import { CardCodeComponent } from '../../components/card-code/card-code.component';
 import { CardSheetComponent } from '../../components/card-sheet/card-sheet.component';
+import { DisclosureComponent } from '../../components/disclosure/disclosure.component';
 import { IconComponent } from '../../components/icon/icon.component';
+import { MarkdownComponent } from '../../components/markdown/markdown.component';
 import { MembershipCardStore } from '../../services/membership-card.store';
 
 @Component({
     selector: 'app-card-page',
     standalone: true,
-    imports: [RouterLink, TranslatePipe, CardCodeComponent, CardSheetComponent, IconComponent],
+    imports: [
+        RouterLink,
+        TranslatePipe,
+        CardCodeComponent,
+        CardSheetComponent,
+        DisclosureComponent,
+        IconComponent,
+        MarkdownComponent
+    ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './card.page.html',
     styleUrl: './card.page.scss',
@@ -34,6 +44,7 @@ export class CardPage {
     });
 
     protected readonly editing = signal(false);
+    protected readonly detailsOpen = signal(false);
 
     private readonly store = inject(MembershipCardStore);
     private readonly router = inject(Router);
