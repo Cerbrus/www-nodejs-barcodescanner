@@ -1,0 +1,217 @@
+import { ComponentFixture, DeferBlockBehavior, DeferBlockState, TestBed } from '@angular/core/testing';
+import { BarcodeFormat } from '@zxing/library';
+import { of } from 'rxjs';
+
+import { MembershipCard } from '@barcodescanner/shared';
+
+import { click, type } from '../../../testing/fakes';
+import { TranslateTesting } from '../../../testing/translate';
+import { MembershipCardStore } from '../../services/membership-card.store';
+import { CardSheetComponent } from './card-sheet.component';
+
+interface Decoded {
+    getText(): string;
+    getBarcodeFormat(): BarcodeFormat;
+}
+
+const camera = vi.hoisted(() => ({ decoded: undefined as ((result?: Decoded) => void) | undefined }));
+
+vi.mock('@zxing/browser', () => ({
+    BrowserMultiFormatReader: class {
+        public decodeFromConstraints(
+            _: unknown,
+            __: unknown,
+            callback: (result?: Decoded) => void
+        ): Promise<{ stop(): void }> {
+            camera.decoded = callback;
+
+            return Promise.resolve({ stop: vi.fn() });
+        }
+    }
+}));
+
+const bonus: MembershipCard = {
+    id: 4,
+    shop: 'ah',
+    name: 'thuis',
+    format: 'ean13',
+    code: '2620000000008',
+    createdAt: '2026-12-12T15:00:00.000Z'
+};
+
+describe('CardSheetComponent', () => {
+    let fixture: ComponentFixture<CardSheetComponent>;
+    let sheet: HTMLElement;
+    const store = { save: vi.fn(), delete: vi.fn() };
+    const events = { saved: vi.fn(), deleted: vi.fn(), closed: vi.fn() };
+
+    const settle = async (): Promise<void> => {
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+    };
+    const open = async (card?: MembershipCard): Promise<void> => {
+        fixture = TestBed.createComponent(CardSheetComponent);
+        fixture.componentRef.setInput('card', card);
+        fixture.componentInstance.saved.subscribe(events.saved);
+        fixture.componentInstance.deleted.subscribe(events.deleted);
+        fixture.componentInstance.closed.subscribe(events.closed);
+        sheet = fixture.nativeElement as HTMLElement;
+        await settle();
+    };
+    const choose = async (shop: string): Promise<void> => {
+        const select = sheet.querySelector('#card-shop') as HTMLSelectElement;
+        select.value = shop;
+        select.dispatchEvent(new Event('change'));
+        await settle();
+    };
+    const chosenFormat = (): string | undefined => sheet.querySelector('.segment.chosen')?.textContent?.trim();
+    const saveButton = (): HTMLButtonElement =>
+        sheet.querySelector('app-sheet-actions .btn.primary') as HTMLButtonElement;
+
+    beforeEach(() => {
+        vi.clearAllMocks();
+        HTMLDialogElement.prototype.showModal ??= vi.fn();
+        HTMLDialogElement.prototype.close ??= vi.fn();
+        store.save.mockReturnValue(of({ ...bonus, id: 9 }));
+        store.delete.mockReturnValue(of(undefined));
+        camera.decoded = undefined;
+        Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia: vi.fn() } });
+        TestBed.configureTestingModule({
+            imports: [CardSheetComponent, TranslateTesting],
+            deferBlockBehavior: DeferBlockBehavior.Manual,
+            providers: [{ provide: MembershipCardStore, useValue: store }]
+        });
+    });
+
+    it('starts a new card at Albert Heijn with its kind of code, and follows the shop while no code is typed', async () => {
+        await open();
+
+        expect(chosenFormat()).toBe('cards.format.ean13');
+        expect(saveButton().disabled).toBe(true);
+
+        await choose('lidl');
+        expect(chosenFormat()).toBe('cards.format.qr');
+
+        type(sheet, '#card-code', 'LIDL-123');
+        await settle();
+        await choose('ah');
+
+        expect(chosenFormat()).toBe('cards.format.qr');
+        expect(sheet.querySelector('app-card-code svg')).not.toBeNull();
+    });
+
+    it('saves only a card whose code fits, and one of another shop only with a name', async () => {
+        await open();
+        type(sheet, '#card-code', '2620000000001');
+        await settle();
+
+        expect(saveButton().disabled).toBe(true);
+        expect(sheet.querySelector('app-card-code')).toBeNull();
+
+        type(sheet, '#card-code', '2620 0000 00008');
+        await settle();
+        expect(sheet.querySelector('app-card-code svg')).not.toBeNull();
+        await choose('other');
+        expect(saveButton().disabled).toBe(true);
+
+        type(sheet, '#card-name', 'Bibliotheek');
+        await settle();
+        saveButton().click();
+
+        expect(store.save).toHaveBeenCalledWith(undefined, {
+            shop: 'other',
+            name: 'Bibliotheek',
+            format: 'ean13',
+            code: '2620 0000 00008'
+        });
+        expect(events.saved).toHaveBeenCalledWith({ ...bonus, id: 9 });
+    });
+
+    it('takes the code and its kind from the scanner and shows the code again', async () => {
+        await open();
+        click(sheet, 'button[aria-pressed]:not(.segment)');
+        await settle();
+        const [block] = await fixture.getDeferBlocks();
+        await block.render(DeferBlockState.Complete);
+        await settle();
+
+        expect(sheet.querySelector('app-card-scanner video')).not.toBeNull();
+
+        camera.decoded?.({ getText: () => 'ACTION-9', getBarcodeFormat: () => BarcodeFormat.QR_CODE });
+        await settle();
+
+        expect((sheet.querySelector('#card-code') as HTMLInputElement).value).toBe('ACTION-9');
+        expect(chosenFormat()).toBe('cards.format.qr');
+        expect(sheet.querySelector('app-card-scanner')).toBeNull();
+        expect(sheet.querySelector('app-card-code svg')).not.toBeNull();
+    });
+
+    it('opens an existing card with what it holds, changes it, and deletes it only after the question', async () => {
+        await open(bonus);
+
+        expect((sheet.querySelector('#card-name') as HTMLInputElement).value).toBe('thuis');
+        expect((sheet.querySelector('#card-code') as HTMLInputElement).value).toBe('2620000000008');
+
+        saveButton().click();
+        expect(store.save).toHaveBeenCalledWith(4, {
+            shop: 'ah',
+            name: 'thuis',
+            format: 'ean13',
+            code: '2620000000008'
+        });
+
+        click(sheet, '.btn.danger');
+        await settle();
+        expect(store.delete).not.toHaveBeenCalled();
+
+        click(sheet, 'app-confirm .btn.danger');
+        expect(store.delete).toHaveBeenCalledWith(4);
+        expect(events.deleted).toHaveBeenCalledTimes(1);
+    });
+
+    it('takes the kind of code that is picked, and hides the scanner again from its button', async () => {
+        await open();
+        type(sheet, '#card-code', 'AB-12');
+        await settle();
+        expect(saveButton().disabled).toBe(true);
+
+        click(sheet, '.segment', 2);
+        await settle();
+
+        expect(chosenFormat()).toBe('cards.format.code128');
+        expect(saveButton().disabled).toBe(false);
+
+        click(sheet, 'button[aria-pressed]:not(.segment)');
+        await settle();
+        expect(sheet.querySelector('app-card-code')).toBeNull();
+
+        click(sheet, 'button[aria-pressed]:not(.segment)');
+        await settle();
+        expect(sheet.querySelector('app-card-code svg')).not.toBeNull();
+    });
+
+    it('keeps the card when the delete question is answered with no, and closes on Escape', async () => {
+        await open(bonus);
+        click(sheet, '.btn.danger');
+        await settle();
+        click(sheet, 'app-confirm .btn:not(.danger)');
+        await settle();
+
+        expect(store.delete).not.toHaveBeenCalled();
+        expect(sheet.querySelector('app-confirm')).toBeNull();
+        expect(sheet.querySelector('app-sheet-actions')).not.toBeNull();
+
+        sheet.querySelector('dialog')?.dispatchEvent(new Event('cancel'));
+        expect(events.closed).toHaveBeenCalledTimes(1);
+    });
+
+    it('has no delete button for a new card and closes from its close button', async () => {
+        await open();
+
+        expect(sheet.querySelector('.btn.danger')).toBeNull();
+
+        click(sheet, 'app-sheet-actions .btn:not(.primary)');
+        expect(events.closed).toHaveBeenCalledTimes(1);
+    });
+});

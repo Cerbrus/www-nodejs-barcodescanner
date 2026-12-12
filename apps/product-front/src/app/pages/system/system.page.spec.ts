@@ -92,7 +92,7 @@ describe('SystemPage', () => {
             Array.from(page.querySelectorAll('.row.link'), (link) =>
                 (link.querySelector('a') ?? link).getAttribute('href')
             )
-        ).toEqual(['/remarks', '/changelog', '/catalog', '/sounds', '/history', '/log', '/design']);
+        ).toEqual(['/remarks', '/cards', '/changelog', '/catalog', '/sounds', '/history', '/log', '/design']);
         expect(texts(page, '.version')[0]).toContain('1.1.32 (c96a5b5)');
     });
 
@@ -114,7 +114,7 @@ describe('SystemPage', () => {
             Array.from(page.querySelectorAll('.row.link'), (link) =>
                 (link.querySelector('a') ?? link).getAttribute('href')
             )
-        ).toEqual(['/remarks', '/changelog']);
+        ).toEqual(['/remarks', '/cards', '/changelog']);
         expect(api.getAgentStatus).not.toHaveBeenCalled();
         expect(texts(page, '.row .truncate')).toEqual(['guest@example.com']);
     });
@@ -257,7 +257,7 @@ describe('SystemPage', () => {
         expect(
             Array.from(row('remark.mine').querySelectorAll('button')).map((button) => button.getAttribute('aria-label'))
         ).toEqual(['remark.point', 'remark.write']);
-        expect(texts(page, '.row.link .label')).toEqual(['remark.mine', 'changelog.title']);
+        expect(texts(page, '.row.link .label')).toEqual(['remark.mine', 'cards.title', 'changelog.title']);
 
         click(row('remark.mine'), 'button', 1);
         expect(remarks.draft()).toEqual({ target: undefined });

@@ -86,6 +86,7 @@ What was finished, and when. Open work is in [../plan.md](../plan.md); when an i
 | Every theme passes the contrast check in light and dark, the accessibility baseline is empty, and the design page opens at its start ([0173](../decisions/0173-every-theme-passes-the-contrast-check.md))                                                                                     | 2026-12-05 22:15 | 1.3.7                         |
 | The design page shows list and recipe tiles through the shared `app-recipe-face`, and Sticky notes folds and tilts its buttons ([0174](../decisions/0174-design-page-shows-tiles-and-sticky-buttons-fold.md))                                                                                 | 2026-12-05 22:45 | 1.3.8                         |
 | The design page shows the back link, a sheet, toasts, log lines, the empty and version texts, product icons and choices, through the shared `app-toast` and `app-log-line`; pills have a `--text-muted` outline ([0175](../decisions/0175-design-page-shows-every-themed-piece.md))           | 2026-12-05 23:15 | 1.3.9                         |
+| Membership cards per account: forty Dutch chains with their own colour and logo, a code typed, read by the camera or from a screenshot, shown large for the till, also without a connection (issue 122, [0176](../decisions/0176-membership-cards.md))                                        | 2026-12-12 16:10 |                               |
 
 ## Stories
 

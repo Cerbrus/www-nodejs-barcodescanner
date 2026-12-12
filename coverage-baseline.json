@@ -1,23 +1,23 @@
 {
     "api-unit": {
-        "lines": 97.32,
-        "branches": 92.47,
-        "functions": 92.14
+        "lines": 97.8,
+        "branches": 92.37,
+        "functions": 93.36
     },
     "api-integration": {
-        "lines": 96.45,
-        "branches": 89.75,
-        "functions": 94.67
+        "lines": 96.54,
+        "branches": 89.97,
+        "functions": 94.69
     },
     "shared": {
-        "lines": 97.82,
-        "branches": 98.14,
-        "functions": 85.91
+        "lines": 98.38,
+        "branches": 98.07,
+        "functions": 89.36
     },
     "web": {
-        "lines": 96.89,
-        "branches": 91.11,
-        "functions": 94.21
+        "lines": 97.16,
+        "branches": 91.68,
+        "functions": 94.44
     },
     "agent": {
         "lines": 89.09,

@@ -1,6 +1,6 @@
 # 0045. One owner account gets the system parts, other accounts share the rest
 
-- Status: accepted
+- Status: accepted, partly changed by [0176](0176-membership-cards.md)
 - Date: 2026-11-13
 - Decided by: the owner
 

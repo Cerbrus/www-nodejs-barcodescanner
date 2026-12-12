@@ -1,0 +1,37 @@
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+}
+
+.shop-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    aspect-ratio: 8 / 5;
+    padding: 12px;
+    border-radius: var(--radius-lg);
+    background: var(--print-paper);
+    box-shadow:
+        inset 0 10px 0 var(--brand, var(--accent)),
+        var(--shadow);
+    color: var(--print-ink);
+
+    .logo {
+        height: 44px;
+        max-width: 70%;
+        object-fit: contain;
+        font-size: var(--icon-xl);
+    }
+
+    .name {
+        max-width: 100%;
+        overflow: hidden;
+        font-size: var(--text-sm);
+        font-weight: var(--font-weight-semibold);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}

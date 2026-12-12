@@ -1,0 +1,27 @@
+<div class="bar">
+    <a class="btn" routerLink="/cards" [attr.aria-label]="'cards.title' | translate">
+        <app-icon name="arrow_back" />
+    </a>
+    @if (card()) {
+        <button type="button" class="btn" [attr.aria-label]="'cards.edit' | translate" (click)="editing.set(true)">
+            <app-icon name="edit" />
+        </button>
+    }
+</div>
+
+@if (card(); as shown) {
+    <div class="panel">
+        @if (brand()?.logo; as logo) {
+            <img class="logo" [src]="logo" [alt]="brand()?.name" />
+        }
+        <h1 class="title" [class.sr-only]="brand()?.logo && !shown.name">{{ shown.name || title() }}</h1>
+        <app-card-code [format]="shown.format" [code]="shown.code" [label]="title()" />
+        <p class="number">{{ shown.code }}</p>
+    </div>
+
+    @if (editing()) {
+        <app-card-sheet [card]="shown" (saved)="editing.set(false)" (deleted)="leave()" (closed)="editing.set(false)" />
+    }
+} @else {
+    <p class="panel">{{ 'cards.gone' | translate }}</p>
+}

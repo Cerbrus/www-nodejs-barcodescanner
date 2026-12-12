@@ -144,7 +144,7 @@ describe('routes, settings and the console banner', () => {
                     .map((route) => route.loadComponent?.())
             );
 
-            expect(pages.length).toBe(16);
+            expect(pages.length).toBe(18);
             expect(pages.every((page) => typeof page === 'function')).toBe(true);
         },
         PAGE_LOAD_TIMEOUT_MILLISECONDS

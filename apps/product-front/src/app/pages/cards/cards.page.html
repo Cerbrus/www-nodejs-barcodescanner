@@ -1,0 +1,34 @@
+<div class="page">
+    <app-back-link path="/list" label="nav.list" />
+    <div class="mb-3 flex items-center justify-between gap-2">
+        <h1 class="page-title grow">{{ 'cards.title' | translate }}</h1>
+        <button
+            type="button"
+            class="btn primary"
+            [attr.aria-label]="'cards.add' | translate"
+            (click)="adding.set(true)"
+        >
+            <app-icon name="add" />
+        </button>
+    </div>
+
+    <div class="cards">
+        @for (card of store.cards(); track card.id) {
+            @let brand = brands[card.shop];
+            <a class="shop-card" [routerLink]="['/cards', card.id]" [style.--brand]="brand.colour">
+                @if (brand.logo; as logo) {
+                    <img class="logo" alt="" [src]="logo" />
+                } @else {
+                    <app-icon class="logo" name="card_membership" />
+                }
+                <span class="name">{{ titleOf(card) }}</span>
+            </a>
+        } @empty {
+            <p class="empty">{{ 'cards.empty' | translate }}</p>
+        }
+    </div>
+</div>
+
+@if (adding()) {
+    <app-card-sheet (saved)="open($event)" (closed)="adding.set(false)" />
+}

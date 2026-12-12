@@ -555,5 +555,40 @@
         "add": "Add",
         "new": "New",
         "question": "Delete semi-skimmed milk?"
+    },
+    "cards": {
+        "title": "Membership cards",
+        "add": "Add card",
+        "edit": "Edit card",
+        "empty": "No cards yet",
+        "shop": "Shop",
+        "otherShop": "Other",
+        "name": "Name",
+        "formatLabel": "Kind of code",
+        "code": "Code",
+        "scan": "Read with the camera or from a picture",
+        "fromPicture": "From a picture",
+        "deleteConfirm": "Delete this card?",
+        "gone": "This card is gone",
+        "format": {
+            "ean13": "EAN-13",
+            "ean8": "EAN-8",
+            "code128": "Code 128",
+            "qr": "QR"
+        },
+        "scanner": {
+            "starting": "Starting the camera…",
+            "blocked": "No access to the camera",
+            "unsupported": "This browser has no camera here",
+            "unread": "No code found in that picture"
+        },
+        "group": {
+            "groceries": "Groceries",
+            "care": "Drugstore and beauty",
+            "diy": "Building supplies and garden",
+            "pets": "Pets",
+            "fashion": "Clothing and sport",
+            "other": "Other"
+        }
     }
 }

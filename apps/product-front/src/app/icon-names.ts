@@ -18,6 +18,7 @@ export const ICON_NAMES = [
     'bug_report',
     'cake',
     'cancel',
+    'card_membership',
     'category',
     'celebration',
     'check',

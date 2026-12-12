@@ -10,7 +10,17 @@ interface AppEvent {
     data: unknown;
 }
 
-const EVENT_TYPES: Array<AppEventType> = ['scan', 'list', 'barcode', 'catalog', 'log', 'agent', 'remark', 'recipe'];
+const EVENT_TYPES: Array<AppEventType> = [
+    'scan',
+    'list',
+    'barcode',
+    'catalog',
+    'log',
+    'agent',
+    'remark',
+    'recipe',
+    'membership_card'
+];
 const RETRY_MILLISECONDS = 3000;
 const SILENCE_LIMIT_MILLISECONDS = 40000;
 

@@ -555,5 +555,40 @@
         "add": "Toevoegen",
         "new": "Nieuw",
         "question": "Halfvolle melk verwijderen?"
+    },
+    "cards": {
+        "title": "Klantenkaarten",
+        "add": "Kaart toevoegen",
+        "edit": "Kaart bewerken",
+        "empty": "Nog geen kaarten",
+        "shop": "Winkel",
+        "otherShop": "Anders",
+        "name": "Naam",
+        "formatLabel": "Soort code",
+        "code": "Code",
+        "scan": "Lezen met de camera of uit een afbeelding",
+        "fromPicture": "Uit een afbeelding",
+        "deleteConfirm": "Deze kaart verwijderen?",
+        "gone": "Deze kaart is er niet meer",
+        "format": {
+            "ean13": "EAN-13",
+            "ean8": "EAN-8",
+            "code128": "Code 128",
+            "qr": "QR"
+        },
+        "scanner": {
+            "starting": "Camera starten…",
+            "blocked": "Geen toegang tot de camera",
+            "unsupported": "Deze browser heeft hier geen camera",
+            "unread": "Geen code gevonden in die afbeelding"
+        },
+        "group": {
+            "groceries": "Boodschappen",
+            "care": "Drogist en beauty",
+            "diy": "Bouwmarkt en tuin",
+            "pets": "Dieren",
+            "fashion": "Kleding en sport",
+            "other": "Overig"
+        }
     }
 }

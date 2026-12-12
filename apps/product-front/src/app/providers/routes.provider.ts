@@ -39,6 +39,14 @@ export const appRoutes: Array<Route> = [
                 loadComponent: () => import('../pages/recipe/recipe.page').then((m) => m.RecipePage)
             },
             {
+                path: 'cards',
+                loadComponent: () => import('../pages/cards/cards.page').then((m) => m.CardsPage)
+            },
+            {
+                path: 'cards/:id',
+                loadComponent: () => import('../pages/card/card.page').then((m) => m.CardPage)
+            },
+            {
                 path: 'catalog',
                 canActivate: [requireOwner],
                 loadComponent: () => import('../pages/catalog/catalog.page').then((m) => m.CatalogPage)

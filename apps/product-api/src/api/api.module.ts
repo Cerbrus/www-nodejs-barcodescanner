@@ -14,6 +14,7 @@ import { HealthController } from './controllers/health.controller';
 import { IconController } from './controllers/icon.controller';
 import { ListController } from './controllers/list.controller';
 import { LogController } from './controllers/log.controller';
+import { MembershipCardController } from './controllers/membership-card.controller';
 import { PushController } from './controllers/push.controller';
 import { RecipeController } from './controllers/recipe.controller';
 import { RemarkController } from './controllers/remark.controller';
@@ -36,6 +37,7 @@ import { AuthGuard } from './guards/auth.guard';
         IconController,
         ListController,
         LogController,
+        MembershipCardController,
         PushController,
         RecipeController,
         RemarkController,

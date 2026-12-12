@@ -25,6 +25,7 @@ export interface AppEvents {
     agent: AgentStatus;
     remark: { id: number; kind: RemarkKind; fromOwner: boolean } | { id: number; changed: true };
     recipe: { recipeId: number; deleted?: true } | { offered: boolean };
+    membership_card: { cardId: number; deleted?: true };
 }
 
 export type AppEventType = keyof AppEvents;

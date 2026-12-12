@@ -1,0 +1,22 @@
+:host {
+    display: block;
+}
+
+.code {
+    display: block;
+    width: 100%;
+    height: auto;
+
+    &.square {
+        max-width: 60vh;
+        margin: 0 auto;
+    }
+}
+
+.paper {
+    fill: var(--print-paper);
+}
+
+.ink {
+    fill: var(--print-ink);
+}

@@ -26,6 +26,7 @@ import { Barcode, CatalogItem, ListEntry, Recipe, ScannedRecipeCode, Section } f
 import { ApiService } from './api.service';
 import { AuthService } from './auth.service';
 import { EventsService } from './events.service';
+import { MembershipCardStore } from './membership-card.store';
 import { PendingChange, loadOutbox, saveOutbox } from './outbox';
 import { RecipeStore } from './recipe.store';
 import { loadSnapshot, saveSnapshot } from './snapshot';
@@ -74,6 +75,7 @@ export class ShoppingStore {
     private readonly auth = inject(AuthService);
     private readonly events = inject(EventsService);
     private readonly recipeStore = inject(RecipeStore);
+    private readonly cardStore = inject(MembershipCardStore);
     private readonly toasts = inject(ToastService);
     private readonly translate = inject(TranslateService);
 
@@ -126,7 +128,8 @@ export class ShoppingStore {
                     this.api.getCatalog(),
                     this.api.getList(),
                     this.api.getInbox(),
-                    this.recipeStore.load()
+                    this.recipeStore.load(),
+                    this.cardStore.load()
                 ])
             ),
             timeout(ANSWER_WAIT_MILLISECONDS),
@@ -418,7 +421,8 @@ export class ShoppingStore {
             entries: this.entries(),
             inbox: this.inbox(),
             recipes: this.recipeStore.recipes(),
-            recipeOffers: this.recipeStore.offers()
+            recipeOffers: this.recipeStore.offers(),
+            membershipCards: this.cardStore.cards()
         });
     }
 
@@ -433,6 +437,7 @@ export class ShoppingStore {
         this.entries.set(snapshot.entries);
         this.inbox.set(snapshot.inbox);
         this.recipeStore.restore(snapshot.recipes ?? [], snapshot.recipeOffers ?? []);
+        this.cardStore.restore(snapshot.membershipCards ?? []);
         this.updatedAt.set(snapshot.savedAt);
         this.loaded.set(true);
     }

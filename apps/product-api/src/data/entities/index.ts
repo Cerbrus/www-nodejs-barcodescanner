@@ -2,6 +2,7 @@ import { BarcodeEntity } from './barcode.entity';
 import { CatalogItemEntity } from './catalog-item.entity';
 import { FeedbackSettingEntity } from './feedback-setting.entity';
 import { ListEntryEntity } from './list-entry.entity';
+import { MembershipCardEntity } from './membership-card.entity';
 import { PushSubscriptionEntity } from './push-subscription.entity';
 import { RecipeIngredientEntity } from './recipe-ingredient.entity';
 import { RecipeOfferEntity } from './recipe-offer.entity';
@@ -25,6 +26,7 @@ export * from './sound.entity';
 export * from './recipe.entity';
 export * from './recipe-ingredient.entity';
 export * from './recipe-offer.entity';
+export * from './membership-card.entity';
 
 export const Entities = [
     SectionEntity,
@@ -39,5 +41,6 @@ export const Entities = [
     SoundEntity,
     RecipeEntity,
     RecipeIngredientEntity,
-    RecipeOfferEntity
+    RecipeOfferEntity,
+    MembershipCardEntity
 ];

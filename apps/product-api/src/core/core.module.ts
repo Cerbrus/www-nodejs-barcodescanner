@@ -18,6 +18,7 @@ import { GoogleLoginService } from './services/google-login.service';
 import { HealthService } from './services/health.service';
 import { ListService } from './services/list.service';
 import { LogService } from './services/log.service';
+import { MembershipCardService } from './services/membership-card.service';
 import { NamingService } from './services/naming.service';
 import { PushService } from './services/push.service';
 import { RecipeAdditionService } from './services/recipe-addition.service';
@@ -47,6 +48,7 @@ const services = [
     HealthService,
     ListService,
     LogService,
+    MembershipCardService,
     NamingService,
     PushService,
     RecipeAdditionService,

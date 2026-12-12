@@ -1,0 +1,92 @@
+<app-sheet [heading]="(card() ? 'cards.edit' : 'cards.add') | translate" (closed)="closed.emit()">
+    <label class="field-label mt-0" for="card-shop">{{ 'cards.shop' | translate }}</label>
+    <select id="card-shop" class="field" [ngModel]="shop()" (ngModelChange)="useShop($event)">
+        @for (group of groups; track group.group) {
+            <optgroup [label]="'cards.group.' + group.group | translate">
+                @for (option of group.shops; track option) {
+                    <option [value]="option">{{ brands[option].name ?? ('cards.otherShop' | translate) }}</option>
+                }
+            </optgroup>
+        }
+    </select>
+
+    <label class="field-label" for="card-name">{{ 'cards.name' | translate }}</label>
+    <input
+        id="card-name"
+        class="field"
+        type="text"
+        autocomplete="off"
+        [attr.maxlength]="limits.name"
+        [ngModel]="name()"
+        (ngModelChange)="name.set($event)"
+    />
+
+    <span class="field-label">{{ 'cards.formatLabel' | translate }}</span>
+    <app-segments labels="shown" [wide]="true" [options]="formats" [(value)]="format" />
+
+    <label class="field-label" for="card-code">{{ 'cards.code' | translate }}</label>
+    <div class="flex gap-2">
+        <input
+            id="card-code"
+            class="field font-mono"
+            type="text"
+            autocomplete="off"
+            [attr.maxlength]="limits.code"
+            [ngModel]="code()"
+            (ngModelChange)="code.set($event)"
+        />
+        <button
+            type="button"
+            class="btn"
+            [class.primary]="scanning()"
+            [attr.aria-pressed]="scanning()"
+            [attr.aria-label]="'cards.scan' | translate"
+            (click)="scanning.set(!scanning())"
+        >
+            <app-icon name="photo_camera" />
+        </button>
+    </div>
+
+    @if (scanning()) {
+        @defer {
+            <app-card-scanner class="mt-3" (read)="take($event)" />
+        }
+    } @else if (!problem()) {
+        <app-card-code class="mt-3" [format]="format()" [code]="drawn()" [label]="'cards.code' | translate" />
+    }
+
+    @if (confirmingDelete()) {
+        @if (card(); as existing) {
+            <app-confirm
+                class="mt-4"
+                [question]="'cards.deleteConfirm' | translate"
+                [confirmLabel]="'common.delete' | translate"
+                [busy]="busy()"
+                (confirmed)="remove(existing.id)"
+                (cancelled)="confirmingDelete.set(false)"
+            />
+        }
+    } @else {
+        <div class="flex items-end gap-2">
+            <app-sheet-actions
+                class="grow"
+                submitIcon="save"
+                [submitLabel]="'common.save' | translate"
+                [submitDisabled]="!!problem() || busy()"
+                [busy]="busy()"
+                (submitted)="save()"
+                (cancelled)="closed.emit()"
+            />
+            @if (card()) {
+                <button
+                    type="button"
+                    class="btn danger"
+                    [attr.aria-label]="'common.delete' | translate"
+                    (click)="confirmingDelete.set(true)"
+                >
+                    <app-icon name="delete" />
+                </button>
+            }
+        </div>
+    }
+</app-sheet>

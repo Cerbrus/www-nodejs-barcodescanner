@@ -790,6 +790,70 @@ describe('data routes over HTTP', () => {
         assert.equal((await call('DELETE', `/feedback/sounds/${id}`, asUser)).status, 400);
     });
 
+    it('keeps membership cards per account, with a code that fits its format', async () => {
+        interface Card {
+            id: number;
+            shop: string;
+            name: string;
+            format: string;
+            code: string;
+        }
+        const bonus = { shop: 'ah', format: 'ean13', code: '2620 0000 00008' };
+        const refused = [
+            { ...bonus, code: '2620000000002' },
+            { ...bonus, shop: 'aldi' },
+            { ...bonus, format: 'aztec' },
+            { ...bonus, account: GUEST },
+            { shop: 'other', format: 'qr', code: 'abc' },
+            { shop: 'ah', format: 'code128', code: '' }
+        ];
+        for (const card of refused) {
+            assert.equal((await call('POST', '/membership-cards', asUser, card)).status, 400, JSON.stringify(card));
+        }
+
+        const made = await call<Card>('POST', '/membership-cards', asUser, bonus);
+        assert.equal(made.status, 201);
+        assert.deepEqual(
+            [made.body.shop, made.body.name, made.body.format, made.body.code],
+            ['ah', '', 'ean13', '2620000000008']
+        );
+
+        const ofGuest = await call<Card>('POST', '/membership-cards', asGuest, {
+            shop: 'other',
+            name: ' Bibliotheek ',
+            format: 'qr',
+            code: 'LID-123'
+        });
+        assert.equal(ofGuest.body.name, 'Bibliotheek');
+
+        const mine = await call<Array<Card>>('GET', '/membership-cards', asUser);
+        const theirs = await call<Array<Card>>('GET', '/membership-cards', asGuest);
+        assert.deepEqual(
+            mine.body.map((card) => card.id),
+            [made.body.id]
+        );
+        assert.deepEqual(
+            theirs.body.map((card) => card.id),
+            [ofGuest.body.id]
+        );
+
+        const lidl = { shop: 'lidl', name: 'Plus', format: 'code128', code: 'ABC-123' };
+        assert.equal((await call('PUT', `/membership-cards/${made.body.id}`, asGuest, lidl)).status, 404);
+        assert.equal((await call('DELETE', `/membership-cards/${made.body.id}`, asGuest)).status, 404);
+        assert.equal(
+            (await call('PUT', `/membership-cards/${made.body.id}`, asUser, { ...lidl, code: 'é' })).status,
+            400
+        );
+
+        const changed = await call<Card>('PUT', `/membership-cards/${made.body.id}`, asUser, lidl);
+        assert.deepEqual([changed.body.shop, changed.body.name, changed.body.code], ['lidl', 'Plus', 'ABC-123']);
+
+        assert.equal((await call('DELETE', `/membership-cards/${made.body.id}`, asUser)).status, 204);
+        assert.equal((await call('DELETE', `/membership-cards/${made.body.id}`, asUser)).status, 404);
+        assert.deepEqual((await call('GET', '/membership-cards', asUser)).body, []);
+        assert.equal((await call<Array<Card>>('GET', '/membership-cards', asGuest)).body.length, 1);
+    });
+
     it('keeps the agent to its own four routes', async () => {
         assert.equal((await call('GET', '/feedback/settings', asAgent)).status, 200);
         assert.equal(

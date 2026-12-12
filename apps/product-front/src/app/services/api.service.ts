@@ -11,6 +11,8 @@ import {
     IssueSending,
     ListEntryChange,
     LogLine,
+    MembershipCard,
+    MembershipCardInput,
     PushResult,
     RecipeContent,
     RecipeOffer,
@@ -165,6 +167,22 @@ export class ApiService {
 
     public deleteRecipe(id: number): Observable<void> {
         return this.http.delete<void>(`${this.baseUrl}/recipes/${id}`);
+    }
+
+    public getMembershipCards(): Observable<Array<MembershipCard>> {
+        return this.http.get<Array<MembershipCard>>(`${this.baseUrl}/membership-cards`);
+    }
+
+    public createMembershipCard(card: MembershipCardInput): Observable<MembershipCard> {
+        return this.http.post<MembershipCard>(`${this.baseUrl}/membership-cards`, card);
+    }
+
+    public updateMembershipCard(id: number, card: MembershipCardInput): Observable<MembershipCard> {
+        return this.http.put<MembershipCard>(`${this.baseUrl}/membership-cards/${id}`, card);
+    }
+
+    public deleteMembershipCard(id: number): Observable<void> {
+        return this.http.delete<void>(`${this.baseUrl}/membership-cards/${id}`);
     }
 
     public fetchPicture(source: string): Observable<Blob> {

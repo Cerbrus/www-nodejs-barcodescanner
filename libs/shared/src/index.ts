@@ -2,6 +2,7 @@ export * from './api';
 export * from './barcode-candidates';
 export * from './events';
 export * from './list';
+export * from './membership-cards';
 export * from './name-proposal';
 export * from './product-suggestion';
 export * from './products';

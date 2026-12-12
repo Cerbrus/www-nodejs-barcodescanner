@@ -1,4 +1,4 @@
-import { RecipeOffer } from '@barcodescanner/shared';
+import { MembershipCard, RecipeOffer } from '@barcodescanner/shared';
 
 import { Barcode, CatalogItem, ListEntry, Recipe, Section } from '../models';
 
@@ -10,6 +10,7 @@ export interface Snapshot {
     inbox: Array<Barcode>;
     recipes?: Array<Recipe>;
     recipeOffers?: Array<RecipeOffer>;
+    membershipCards?: Array<MembershipCard>;
 }
 
 const SNAPSHOT_KEY = 'snapshot';

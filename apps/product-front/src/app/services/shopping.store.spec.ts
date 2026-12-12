@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { NEVER, Observable, Subject, filter, of, throwError } from 'rxjs';
 
-import { RecipeOffer } from '@barcodescanner/shared';
+import { MembershipCard, RecipeOffer } from '@barcodescanner/shared';
 
 import { CatalogItem, ListEntry, Recipe, Section } from '../models';
 import { ApiService } from './api.service';
@@ -40,6 +40,14 @@ const offer: RecipeOffer = {
     unknown: [],
     nameTaken: false
 };
+const bonusCard: MembershipCard = {
+    id: 4,
+    shop: 'ah',
+    name: '',
+    format: 'ean13',
+    code: '2620000000008',
+    createdAt: '2026-12-12T15:00:00.000Z'
+};
 const pancakes: Recipe = {
     id: 7,
     name: 'Pannenkoeken',
@@ -59,6 +67,7 @@ describe('ShoppingStore', () => {
         getInbox: vi.fn(),
         getRecipes: vi.fn(),
         getRecipeOffers: vi.fn(),
+        getMembershipCards: vi.fn(),
         dropRecipeOffer: vi.fn(),
         addRecipe: vi.fn(),
         undoScan: vi.fn(),
@@ -103,6 +112,7 @@ describe('ShoppingStore', () => {
         api.getInbox.mockReturnValue(of([]));
         api.getRecipes.mockReturnValue(of([pancakes]));
         api.getRecipeOffers.mockReturnValue(of([offer]));
+        api.getMembershipCards.mockReturnValue(of([bonusCard]));
         api.dropRecipeOffer.mockReturnValue(of(undefined));
         api.undoScan.mockReturnValue(of({}));
         api.changeListEntry.mockReturnValue(of(entry(milk, 'recent')));
@@ -294,6 +304,7 @@ describe('ShoppingStore', () => {
     it('keeps a snapshot of what it loaded and starts from it when the server is away', () => {
         create();
         expect(loadSnapshot()?.entries.length).toBe(2);
+        expect(loadSnapshot()?.membershipCards).toEqual([bonusCard]);
 
         TestBed.resetTestingModule();
         api.getSections.mockReturnValue(throwError(noConnection));

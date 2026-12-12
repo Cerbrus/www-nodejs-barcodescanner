@@ -1,0 +1,11 @@
+<div class="camera">
+    <video #video class="video" playsinline muted autoplay></video>
+    @if (state() !== 'running') {
+        <p class="notice" role="status">{{ 'cards.scanner.' + state() | translate }}</p>
+    }
+</div>
+<label class="btn mt-2 w-full">
+    <app-icon name="image" />
+    {{ 'cards.fromPicture' | translate }}
+    <input #picture class="sr-only" type="file" accept="image/*" (change)="readPicture(picture)" />
+</label>
