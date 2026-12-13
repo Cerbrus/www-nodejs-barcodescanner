@@ -33,6 +33,7 @@ import { RemarkReceivedAt1765350000000 } from './migrations/1765350000000-remark
 import { ProductNameKey1765360000000 } from './migrations/1765360000000-product-name-key';
 import { ForeignKeyNames1765370000000 } from './migrations/1765370000000-foreign-key-names';
 import { MembershipCards1765500000000 } from './migrations/1765500000000-membership-cards';
+import { FavouriteCards1765600000000 } from './migrations/1765600000000-favourite-cards';
 import { SnakeNamingStrategy } from './snake-naming.strategy';
 
 export function databaseOptions(databasePath: string): TypeOrmModuleOptions {
@@ -72,7 +73,8 @@ export function databaseOptions(databasePath: string): TypeOrmModuleOptions {
             RemarkReceivedAt1765350000000,
             ProductNameKey1765360000000,
             ForeignKeyNames1765370000000,
-            MembershipCards1765500000000
+            MembershipCards1765500000000,
+            FavouriteCards1765600000000
         ],
         migrationsRun: true,
         synchronize: false,

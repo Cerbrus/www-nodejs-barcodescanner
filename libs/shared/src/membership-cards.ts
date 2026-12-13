@@ -2,6 +2,8 @@ export const CARD_SHOPS = [
     'action',
     'airmiles',
     'ah',
+    'anwb',
+    'avia',
     'bijenkorf',
     'ca',
     'decathlon',
@@ -22,8 +24,10 @@ export const CARD_SHOPS = [
     'intersport',
     'intratuin',
     'jumbo',
+    'karwei',
     'kruidvat',
     'lidl',
+    'louis',
     'makro',
     'maxizoo',
     'mediamarkt',
@@ -35,6 +39,7 @@ export const CARD_SHOPS = [
     'scapino',
     'shell',
     'shoeby',
+    'texaco',
     'vanharen',
     'vomar',
     'welkoop',
@@ -57,10 +62,12 @@ export interface MembershipCardInput {
     format: CardFormat;
     code: string;
     details: string;
+    favourite?: boolean;
 }
 
 export interface MembershipCard extends MembershipCardInput {
     id: number;
+    favourite: boolean;
     createdAt: string;
 }
 
@@ -69,6 +76,7 @@ export type CardProblem = 'name' | 'code';
 const EAN_LENGTHS: Partial<Record<CardFormat, number>> = { ean13: 13, ean8: 8 };
 const CODE128_TEXT = /^[\x20-\x7e]+$/;
 const SPACES = /\s+/g;
+const DIGITS = /^\d+$/;
 
 export function eanCheckDigit(digits: string): number {
     const sum = [...digits]
@@ -79,14 +87,16 @@ export function eanCheckDigit(digits: string): number {
 }
 
 export function cleanCardCode(format: CardFormat, code: string): string {
-    return EAN_LENGTHS[format] ? code.replace(SPACES, '') : code.trim();
+    const bare = code.replace(SPACES, '');
+
+    return EAN_LENGTHS[format] || DIGITS.test(bare) ? bare : code.trim();
 }
 
 export function cardCodeFits(format: CardFormat, code: string): boolean {
     const eanLength = EAN_LENGTHS[format];
     if (eanLength) {
         return (
-            code.length === eanLength && /^\d+$/.test(code) && eanCheckDigit(code.slice(0, -1)) === Number(code.at(-1))
+            code.length === eanLength && DIGITS.test(code) && eanCheckDigit(code.slice(0, -1)) === Number(code.at(-1))
         );
     }
     if (format === 'code128') {

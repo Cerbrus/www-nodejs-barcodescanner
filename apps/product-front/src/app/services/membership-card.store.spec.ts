@@ -9,7 +9,7 @@ import { MembershipCardStore } from './membership-card.store';
 import { Snapshot, loadSnapshot, saveSnapshot } from './snapshot';
 
 const input: MembershipCardInput = { shop: 'ah', name: '', format: 'ean13', code: '2620000000008', details: '' };
-const bonus: MembershipCard = { ...input, id: 4, createdAt: '2026-12-12T15:00:00.000Z' };
+const bonus: MembershipCard = { ...input, id: 4, favourite: false, createdAt: '2026-12-12T15:00:00.000Z' };
 const snapshot: Snapshot = { savedAt: '2026-12-12T08:00:00.000Z', sections: [], items: [], entries: [], inbox: [] };
 
 describe('MembershipCardStore', () => {
@@ -82,6 +82,17 @@ describe('MembershipCardStore', () => {
         expect(api.updateMembershipCard).toHaveBeenCalledWith(4, input);
         expect(api.deleteMembershipCard).toHaveBeenCalledWith(4);
         expect(api.getMembershipCards).toHaveBeenCalledTimes(3);
+    });
+
+    it('marks a card as a favourite or not by sending what the card holds, and reloads after it', () => {
+        api.updateMembershipCard.mockReturnValue(of({ ...bonus, favourite: true }));
+        const saved: Array<boolean> = [];
+
+        store.setFavourite({ ...bonus, details: 'tot 2027' }, true).subscribe((card) => saved.push(card.favourite));
+
+        expect(saved).toEqual([true]);
+        expect(api.updateMembershipCard).toHaveBeenCalledWith(4, { ...input, details: 'tot 2027', favourite: true });
+        expect(api.getMembershipCards).toHaveBeenCalledTimes(1);
     });
 
     it('finishes a change and leaves the cards as they were when the reload after it fails', () => {

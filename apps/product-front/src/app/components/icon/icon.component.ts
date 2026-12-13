@@ -12,10 +12,12 @@ import { IconName } from '../../icon-names';
         translate: 'no',
         '[attr.aria-hidden]': 'label() ? null : true',
         '[attr.role]': "label() ? 'img' : null",
-        '[attr.aria-label]': 'label() || null'
+        '[attr.aria-label]': 'label() || null',
+        '[class.filled]': 'filled()'
     }
 })
 export class IconComponent {
     public readonly name = input.required<IconName>();
     public readonly label = input<string>();
+    public readonly filled = input(false);
 }

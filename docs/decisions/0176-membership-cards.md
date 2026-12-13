@@ -1,6 +1,6 @@
 # 0176. Membership cards of shops, per account, shown in the shop's own colour
 
-- Status: accepted
+- Status: accepted, partly changed by [0177](0177-card-code-kind-follows-from-the-code.md)
 - Date: 2026-12-12
 - Decided by: the owner (issue 122, sent from the app as remark 48 on 2026-12-12: register shop membership cards to scan in the shop, as a barcode or QR code, on a page in the shop's branding that is looked up and not assumed, the code large with the code below it, with at least Albert Heijn, Jumbo, Lidl and Action; said while it was built that cards belong to an account and that one "other" shop beside those four is not enough)
 - Changes: [0045](0045-owner-and-other-accounts.md), only for membership cards: they are the first data that an account does not share with the others. The rest of 0045 stands. [0089](0089-tailwind-and-css-variables.md), only for the colour of a shop: it is data of the shop, not a token of a theme. The rest of 0089 stands.

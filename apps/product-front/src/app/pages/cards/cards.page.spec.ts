@@ -16,6 +16,7 @@ const card = (id: number, change: Partial<MembershipCard> = {}): MembershipCard 
     format: 'ean13',
     code: '2620000000008',
     details: '',
+    favourite: false,
     createdAt: '2026-12-12T15:00:00.000Z',
     ...change
 });
@@ -60,6 +61,31 @@ describe('CardsPage', () => {
             undefined
         ]);
         expect(tiles[2].querySelector('app-icon')?.textContent).toBe('card_membership');
+    });
+
+    it('shows the favourites first in a group of their own, each with a star, and the others below them', () => {
+        cards.set([
+            card(1, { favourite: true }),
+            card(2, { shop: 'lidl', favourite: true }),
+            card(3, { shop: 'hema' })
+        ]);
+        fixture.detectChanges();
+
+        expect(texts(page, '.cards.favourites .shop-card .name')).toEqual(['Albert Heijn', 'Lidl']);
+        expect(texts(page, '.cards:not(.favourites) .shop-card .name')).toEqual(['HEMA']);
+        expect(page.querySelectorAll('.cards.favourites .star')).toHaveLength(2);
+        expect(page.querySelector('.cards:not(.favourites) .star')).toBeNull();
+        expect(page.querySelector('.empty')).toBeNull();
+    });
+
+    it('has no group of favourites without one, and no empty message when every card is a favourite', () => {
+        cards.set([card(1)]);
+        fixture.detectChanges();
+        expect(page.querySelector('.cards.favourites')).toBeNull();
+
+        cards.set([card(1, { favourite: true })]);
+        fixture.detectChanges();
+        expect(page.querySelector('.empty')).toBeNull();
     });
 
     it('opens the sheet for a new card, and goes to the card once it is saved', async () => {

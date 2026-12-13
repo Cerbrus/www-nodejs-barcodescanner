@@ -74,6 +74,7 @@ describe('the shops and kinds of code', () => {
 
     it('lose the spaces of a printed number, and only the outer ones of other text', () => {
         assert.equal(cleanCardCode('ean8', ' 8710 4004 '), '87104004');
+        assert.equal(cleanCardCode('code128', '0706 4087 1102 0'), '0706408711020');
         assert.equal(cleanCardCode('code128', ' AB 12 '), 'AB 12');
     });
 });

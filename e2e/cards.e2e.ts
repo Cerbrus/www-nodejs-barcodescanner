@@ -24,7 +24,7 @@ test('add a membership card, show it in the colour of its shop, rename it and de
     await expect(card.locator('img.logo')).toHaveAttribute('alt', 'Albert Heijn');
     await expect(card).toHaveCSS('background-color', 'rgb(0, 173, 230)');
 
-    await card.locator('button.btn').click();
+    await card.locator('button.btn:not(.favourite)').click();
     await sheet.locator('#card-name').fill('thuis');
     await sheet.locator('#card-details').fill('Geldig tot **2027**');
     await sheet.locator('app-sheet-actions .btn.primary').click();
@@ -34,13 +34,21 @@ test('add a membership card, show it in the colour of its shop, rename it and de
     await card.locator('.details .disclosure').click();
     await expect(card.locator('app-markdown strong')).toHaveText('2027');
 
+    const star = card.locator('button.favourite');
+    await expect(star).toHaveAttribute('aria-pressed', 'false');
+    await star.click();
+    await expect(star).toHaveAttribute('aria-pressed', 'true');
+
     await card.locator('a.btn').click();
-    await expect(page.locator('app-cards-page .shop-card .name')).toHaveText(['Albert Heijn · thuis']);
+    await expect(page.locator('app-cards-page .cards.favourites .shop-card .name')).toHaveText([
+        'Albert Heijn · thuis'
+    ]);
+    await expect(page.locator('app-cards-page .cards.favourites .star')).toBeVisible();
 
     await page.goto('/#/list');
     await page.locator('app-list-page a.btn[href$="/cards"]').click();
     await page.locator('app-cards-page .shop-card').click();
-    await card.locator('button.btn').click();
+    await card.locator('button.btn:not(.favourite)').click();
     await sheet.locator('.btn.danger').click();
     await sheet.locator('app-confirm .btn.danger').click();
 

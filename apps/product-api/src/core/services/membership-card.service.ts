@@ -15,7 +15,7 @@ export class MembershipCardService {
     ) {}
 
     public getAll(account: string): Promise<Array<MembershipCardEntity>> {
-        return this.cards.find({ where: { account }, order: { id: 'ASC' } });
+        return this.cards.find({ where: { account }, order: { favourite: 'DESC', id: 'ASC' } });
     }
 
     public async create(account: string, input: MembershipCardInput): Promise<MembershipCardEntity> {

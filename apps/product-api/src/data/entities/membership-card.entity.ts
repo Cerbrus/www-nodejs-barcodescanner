@@ -26,6 +26,9 @@ export class MembershipCardEntity {
     @Column({ type: 'text', default: '' })
     public details: string;
 
+    @Column({ type: 'boolean', default: false })
+    public favourite: boolean;
+
     @Column({ type: 'datetime' })
     public createdAt: Date;
 }

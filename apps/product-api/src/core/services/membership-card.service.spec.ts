@@ -26,13 +26,18 @@ describe('the membership card service', () => {
     let rows: Array<MembershipCardEntity>;
     let emitted: Array<AppEvents['membership_card']>;
     let service: MembershipCardService;
+    let order: unknown;
 
     beforeEach(() => {
         rows = [];
         emitted = [];
+        order = undefined;
         const cards = {
-            find: ({ where }: { where: { account: string } }): Promise<Array<MembershipCardEntity>> =>
-                Promise.resolve(rows.filter((row) => row.account === where.account)),
+            find: (query: { where: { account: string }; order: unknown }): Promise<Array<MembershipCardEntity>> => {
+                order = query.order;
+
+                return Promise.resolve(rows.filter((row) => row.account === query.where.account));
+            },
             findOneBy: ({ id, account }: { id: number; account: string }): Promise<MembershipCardEntity | null> =>
                 Promise.resolve(rows.find((row) => row.id === id && row.account === account) ?? null),
             create: (row: MembershipCardEntity): MembershipCardEntity => row,
@@ -82,6 +87,18 @@ describe('the membership card service', () => {
             BadRequestException
         );
         assert.equal(rows.length, CARD_SHOPS.length);
+    });
+
+    it('lists the favourites first, then by age, and keeps a favourite when a change leaves it out', async () => {
+        const card = await service.create(OWNER, { ...bonus, favourite: true });
+        await service.getAll(OWNER);
+        assert.deepEqual(order, { favourite: 'DESC', id: 'ASC' });
+
+        const changed = await service.update(OWNER, card.id, { ...bonus, name: 'werk' });
+        assert.deepEqual([changed.name, changed.favourite], ['werk', true]);
+
+        const unmarked = await service.update(OWNER, card.id, { ...bonus, favourite: false });
+        assert.equal(unmarked.favourite, false);
     });
 
     it('changes and deletes only a card of the account that asks', async () => {

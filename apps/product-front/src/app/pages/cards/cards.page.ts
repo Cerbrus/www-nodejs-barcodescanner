@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -23,6 +23,14 @@ export class CardsPage {
     protected readonly brands = CARD_SHOP_BRANDS;
     protected readonly titleOf = cardTitle;
     protected readonly adding = signal(false);
+    protected readonly groups = computed(() =>
+        [true, false]
+            .map((favourite) => ({
+                favourite,
+                cards: this.store.cards().filter((card) => card.favourite === favourite)
+            }))
+            .filter((group) => group.cards.length)
+    );
 
     private readonly router = inject(Router);
 

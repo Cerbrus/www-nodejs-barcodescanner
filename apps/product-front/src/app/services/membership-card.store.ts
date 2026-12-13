@@ -47,6 +47,13 @@ export class MembershipCardStore {
         return saved.pipe(switchMap((card) => this.refresh().pipe(map(() => card))));
     }
 
+    public setFavourite(
+        { id, shop, name, format, code, details }: MembershipCard,
+        favourite: boolean
+    ): Observable<MembershipCard> {
+        return this.save(id, { shop, name, format, code, details, favourite });
+    }
+
     public delete(id: number): Observable<void> {
         return this.api.deleteMembershipCard(id).pipe(switchMap(() => this.refresh()));
     }

@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
+import { Subject } from 'rxjs';
 
 import { MembershipCard } from '@barcodescanner/shared';
 
@@ -16,6 +17,7 @@ const bonus: MembershipCard = {
     format: 'ean13',
     code: '2620000000008',
     details: '',
+    favourite: false,
     createdAt: '2026-12-12T15:00:00.000Z'
 };
 
@@ -23,6 +25,7 @@ describe('CardPage', () => {
     let fixture: ComponentFixture<CardPage>;
     let page: HTMLElement;
     const cards = signal<Array<MembershipCard>>([]);
+    const setFavourite = vi.fn();
 
     const open = (id: number): void => {
         fixture = TestBed.createComponent(CardPage);
@@ -35,13 +38,14 @@ describe('CardPage', () => {
         HTMLDialogElement.prototype.showModal ??= vi.fn();
         HTMLDialogElement.prototype.close ??= vi.fn();
         cards.set([bonus, { ...bonus, id: 5, shop: 'other', name: 'Bibliotheek', format: 'qr', code: 'LID-123' }]);
+        setFavourite.mockReset();
         TestBed.configureTestingModule({
             imports: [CardPage, TranslateTesting],
             providers: [
                 provideRouter([]),
                 {
                     provide: MembershipCardStore,
-                    useValue: { cards, cardById: (id: number) => cards().find((card) => card.id === id) }
+                    useValue: { cards, setFavourite, cardById: (id: number) => cards().find((card) => card.id === id) }
                 }
             ]
         });
@@ -66,11 +70,36 @@ describe('CardPage', () => {
         expect(page.querySelector('app-card-code svg')?.classList.contains('square')).toBe(true);
     });
 
+    it('marks the card as a favourite from the star, which is pressed and filled for a favourite', () => {
+        const answer = new Subject<MembershipCard>();
+        setFavourite.mockReturnValue(answer);
+        open(4);
+        const star = page.querySelector('button.favourite') as HTMLButtonElement;
+
+        expect(star.getAttribute('aria-pressed')).toBe('false');
+        expect(star.querySelector('app-icon')?.classList.contains('filled')).toBe(false);
+
+        star.click();
+        fixture.detectChanges();
+        expect(setFavourite).toHaveBeenCalledWith(bonus, true);
+        expect(star.disabled).toBe(true);
+
+        cards.update((all) => all.map((card) => (card.id === 4 ? { ...card, favourite: true } : card)));
+        answer.next({ ...bonus, favourite: true });
+        answer.complete();
+        fixture.detectChanges();
+
+        expect(star.disabled).toBe(false);
+        expect(star.classList.contains('on')).toBe(true);
+        expect(star.getAttribute('aria-pressed')).toBe('true');
+        expect(star.querySelector('app-icon')?.classList.contains('filled')).toBe(true);
+    });
+
     it('opens the sheet from the pencil, closes it after saving, and leaves for the cards after a delete', async () => {
         const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
         open(4);
 
-        click(page, 'button.btn');
+        click(page, 'button.btn:not(.favourite)');
         fixture.detectChanges();
         await fixture.whenStable();
         const sheet = fixture.debugElement.query((element) => element.name === 'app-card-sheet');
@@ -79,13 +108,13 @@ describe('CardPage', () => {
         fixture.detectChanges();
         expect(page.querySelector('app-card-sheet')).toBeNull();
 
-        click(page, 'button.btn');
+        click(page, 'button.btn:not(.favourite)');
         fixture.detectChanges();
         fixture.debugElement.query((element) => element.name === 'app-card-sheet').triggerEventHandler('closed');
         fixture.detectChanges();
         expect(page.querySelector('app-card-sheet')).toBeNull();
 
-        click(page, 'button.btn');
+        click(page, 'button.btn:not(.favourite)');
         fixture.detectChanges();
         fixture.debugElement.query((element) => element.name === 'app-card-sheet').triggerEventHandler('deleted');
 

@@ -1,4 +1,4 @@
-import { IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsBoolean, IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
 
 import {
     CARD_FORMATS,
@@ -30,4 +30,8 @@ export class MembershipCardDto {
     @IsString()
     @MaxLength(MAX_CARD_DETAILS_LENGTH)
     public details?: string;
+
+    @IsOptional()
+    @IsBoolean()
+    public favourite?: boolean;
 }

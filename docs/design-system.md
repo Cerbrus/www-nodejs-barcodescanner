@@ -50,7 +50,7 @@ Weights: `--font-weight-normal` 400, `--font-weight-semibold` 600 for controls a
 
 ## Icons
 
-Every icon is `<app-icon name="..." />` from the Material Symbols font. Its size is a font size:
+Every icon is `<app-icon name="..." />` from the Material Symbols font, outlined, or filled with `[filled]="true"` (the favourite star). Its size is a font size:
 
 | Token        | Size | Used for                                         |
 | ------------ | ---- | ------------------------------------------------ |

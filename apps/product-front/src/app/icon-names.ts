@@ -81,6 +81,7 @@ export const ICON_NAMES = [
     'shopping_cart',
     'smartphone',
     'soup_kitchen',
+    'star',
     'sticky_note_2',
     'swap_horiz',
     'terminal',

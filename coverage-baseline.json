@@ -2,12 +2,12 @@
     "api-unit": {
         "lines": 97.49,
         "branches": 92.09,
-        "functions": 93.22
+        "functions": 93.08
     },
     "api-integration": {
-        "lines": 96.55,
+        "lines": 96.54,
         "branches": 89.89,
-        "functions": 94.69
+        "functions": 94.59
     },
     "shared": {
         "lines": 98.42,

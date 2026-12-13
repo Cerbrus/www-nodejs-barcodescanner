@@ -12,21 +12,26 @@
         </button>
     </div>
 
-    <div class="cards">
-        @for (card of store.cards(); track card.id) {
-            @let brand = brands[card.shop];
-            <a class="shop-card" [routerLink]="['/cards', card.id]" [style.--brand]="brand.colour">
-                @if (brand.logo; as logo) {
-                    <img class="logo" alt="" [src]="logo" />
-                } @else {
-                    <app-icon class="logo" name="card_membership" />
-                }
-                <span class="name">{{ titleOf(card) }}</span>
-            </a>
-        } @empty {
-            <p class="empty">{{ 'cards.empty' | translate }}</p>
-        }
-    </div>
+    @for (group of groups(); track group.favourite) {
+        <div class="cards" [class.favourites]="group.favourite">
+            @for (card of group.cards; track card.id) {
+                @let brand = brands[card.shop];
+                <a class="shop-card" [routerLink]="['/cards', card.id]" [style.--brand]="brand.colour">
+                    @if (card.favourite) {
+                        <app-icon class="star" name="star" [filled]="true" [label]="'cards.favourite' | translate" />
+                    }
+                    @if (brand.logo; as logo) {
+                        <img class="logo" alt="" [src]="logo" />
+                    } @else {
+                        <app-icon class="logo" name="card_membership" />
+                    }
+                    <span class="name">{{ titleOf(card) }}</span>
+                </a>
+            }
+        </div>
+    } @empty {
+        <p class="empty">{{ 'cards.empty' | translate }}</p>
+    }
 </div>
 
 @if (adding()) {

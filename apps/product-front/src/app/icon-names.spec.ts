@@ -54,10 +54,10 @@ describe('the icons in the font request', () => {
         expect(listed.filter((name) => !inTemplates.includes(name) && !code.includes(`'${name}'`))).toEqual([]);
     });
 
-    it('asks the font host for exactly these icons, in one weight and size', () => {
+    it('asks the font host for exactly these icons, in one weight and size, outlined or filled', () => {
         const request = FONT_REQUEST.exec(readFileSync(join(SOURCE_FOLDER, 'styles.css'), 'utf-8'))?.[0];
 
-        expect(request).toContain('opsz,wght,FILL,GRAD@24,400,0,0');
+        expect(request).toContain('opsz,wght,FILL,GRAD@24,400,0..1,0');
         expect(request).toMatch(new RegExp(`[?&]icon_names=${listed.join(',')}(&|$)`));
     });
 });

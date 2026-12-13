@@ -564,19 +564,13 @@
         "shop": "Shop",
         "otherShop": "Other",
         "name": "Name",
-        "formatLabel": "Kind of code",
         "code": "Code",
         "details": "Details",
+        "favourite": "Favourite",
         "scan": "Read with the camera or from a picture",
         "fromPicture": "From a picture",
         "deleteConfirm": "Delete this card?",
         "gone": "This card is gone",
-        "format": {
-            "ean13": "EAN-13",
-            "ean8": "EAN-8",
-            "code128": "Code 128",
-            "qr": "QR"
-        },
         "scanner": {
             "starting": "Starting the camera…",
             "blocked": "No access to the camera",

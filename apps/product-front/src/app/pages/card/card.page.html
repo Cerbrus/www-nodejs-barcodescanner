@@ -2,10 +2,23 @@
     <a class="btn" routerLink="/cards" [attr.aria-label]="'cards.title' | translate">
         <app-icon name="arrow_back" />
     </a>
-    @if (card()) {
-        <button type="button" class="btn" [attr.aria-label]="'cards.edit' | translate" (click)="editing.set(true)">
-            <app-icon name="edit" />
-        </button>
+    @if (card(); as shown) {
+        <div class="actions">
+            <button
+                type="button"
+                class="btn favourite"
+                [class.on]="shown.favourite"
+                [attr.aria-pressed]="shown.favourite"
+                [attr.aria-label]="'cards.favourite' | translate"
+                [disabled]="busy()"
+                (click)="toggleFavourite(shown)"
+            >
+                <app-icon name="star" [filled]="shown.favourite" />
+            </button>
+            <button type="button" class="btn" [attr.aria-label]="'cards.edit' | translate" (click)="editing.set(true)">
+                <app-icon name="edit" />
+            </button>
+        </div>
     }
 </div>
 

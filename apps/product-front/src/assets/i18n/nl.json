@@ -564,19 +564,13 @@
         "shop": "Winkel",
         "otherShop": "Anders",
         "name": "Naam",
-        "formatLabel": "Soort code",
         "code": "Code",
         "details": "Details",
+        "favourite": "Favoriet",
         "scan": "Lezen met de camera of uit een afbeelding",
         "fromPicture": "Uit een afbeelding",
         "deleteConfirm": "Deze kaart verwijderen?",
         "gone": "Deze kaart is er niet meer",
-        "format": {
-            "ean13": "EAN-13",
-            "ean8": "EAN-8",
-            "code128": "Code 128",
-            "qr": "QR"
-        },
         "scanner": {
             "starting": "Camera starten…",
             "blocked": "Geen toegang tot de camera",

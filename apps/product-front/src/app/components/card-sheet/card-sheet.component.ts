@@ -15,7 +15,6 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { finalize } from 'rxjs';
 
 import {
-    CARD_FORMATS,
     CardFormat,
     CardShop,
     MAX_CARD_CODE_LENGTH,
@@ -27,20 +26,15 @@ import {
     cleanCardCode
 } from '@barcodescanner/shared';
 
+import { cardFormatOf } from '../../card-format';
 import { CARD_SHOPS_BY_GROUP, CARD_SHOP_BRANDS } from '../../card-shops';
 import { MembershipCardStore } from '../../services/membership-card.store';
 import { CardCodeComponent } from '../card-code/card-code.component';
 import { CardScannerComponent, ReadCard } from '../card-scanner/card-scanner.component';
 import { ConfirmComponent } from '../confirm/confirm.component';
 import { IconComponent } from '../icon/icon.component';
-import { Segment, SegmentsComponent } from '../segments/segments.component';
 import { SheetComponent } from '../sheet/sheet.component';
 import { SheetActionsComponent } from '../sheet-actions/sheet-actions.component';
-
-const FORMAT_SEGMENTS: ReadonlyArray<Segment<CardFormat>> = CARD_FORMATS.map((format) => ({
-    value: format,
-    label: `cards.format.${format}`
-}));
 
 @Component({
     selector: 'app-card-sheet',
@@ -52,7 +46,6 @@ const FORMAT_SEGMENTS: ReadonlyArray<Segment<CardFormat>> = CARD_FORMATS.map((fo
         CardScannerComponent,
         ConfirmComponent,
         IconComponent,
-        SegmentsComponent,
         SheetActionsComponent,
         SheetComponent
     ],
@@ -70,7 +63,6 @@ export class CardSheetComponent {
 
     protected readonly groups = CARD_SHOPS_BY_GROUP;
     protected readonly brands = CARD_SHOP_BRANDS;
-    protected readonly formats = FORMAT_SEGMENTS;
     protected readonly limits = {
         name: MAX_CARD_NAME_LENGTH,
         code: MAX_CARD_CODE_LENGTH,
@@ -79,9 +71,13 @@ export class CardSheetComponent {
 
     protected readonly shop = this.field<CardShop>((card) => card?.shop ?? 'ah');
     protected readonly name = this.field((card) => card?.name ?? '');
-    protected readonly format = this.field<CardFormat>((card) => card?.format ?? CARD_SHOP_BRANDS.ah.format);
     protected readonly code = this.field((card) => card?.code ?? '');
     protected readonly details = this.field((card) => card?.details ?? '');
+    private readonly kept = this.field<CardFormat | undefined>((card) => card?.format);
+    protected readonly format = computed(() =>
+        cardFormatOf(this.code(), CARD_SHOP_BRANDS[this.shop()].format, this.kept())
+    );
+
     protected readonly scanning = signal(false);
     protected readonly confirmingDelete = signal(false);
     protected readonly busy = signal(false);
@@ -98,15 +94,8 @@ export class CardSheetComponent {
 
     private readonly store = inject(MembershipCardStore);
 
-    protected useShop(shop: CardShop): void {
-        this.shop.set(shop);
-        if (!this.code().trim()) {
-            this.format.set(CARD_SHOP_BRANDS[shop].format);
-        }
-    }
-
     protected take({ format, code }: ReadCard): void {
-        this.format.set(format);
+        this.kept.set(format);
         this.code.set(code);
         this.scanning.set(false);
     }

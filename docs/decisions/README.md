@@ -10,7 +10,7 @@ One record per decision, in the MADR layout. Read this page first; open a record
 - Each record has: status, date, who decided, context, the options weighed, the decision, the consequences. "Not recorded" means the old text did not say.
 - Records marked "found afterwards" are choices that were made but never written down; their date and the person who decided are not known. Their source is named in the context.
 - To change a decision: add the new record, mark the old one, add a row here, then change the affected documents.
-- Number the next record 0176 or higher: the highest number plus one.
+- Number the next record 0179 or higher: the highest number plus one.
 
 ## Product
 
@@ -56,7 +56,9 @@ One record per decision, in the MADR layout. Read this page first; open a record
 | [0132](0132-products-always-in-the-house.md)          | A product can be marked as always in the house, and a recipe then leaves it unticked                  | accepted                         | 2026-11-28   |
 | [0134](0134-barcodes-looked-up-by-name.md)            | Barcodes of a product can be looked up by name and linked by hand                                     | accepted                         | 2026-11-28   |
 | [0161](0161-product-names-are-unique-by-their-key.md) | Product names are unique, apart from case, spaces and accents                                         | accepted                         | 2026-11-30   |
-| [0176](0176-membership-cards.md)                      | Membership cards of shops, per account, shown in the shop's own colour                                | accepted                         | 2026-12-12   |
+| [0176](0176-membership-cards.md)                      | Membership cards of shops, per account, shown in the shop's own colour                                | accepted, partly changed by 0177 | 2026-12-12   |
+| [0177](0177-card-code-kind-follows-from-the-code.md)  | The kind of a card's code follows from the code; five more shops; every shop has a logo               | accepted                         | 2026-12-13   |
+| [0178](0178-favourite-membership-cards.md)            | Favourite membership cards, first and larger on the cards page                                        | accepted                         | 2026-12-13   |
 
 ## Scanner and sounds
 

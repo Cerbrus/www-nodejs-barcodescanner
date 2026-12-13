@@ -47,6 +47,7 @@ const bonusCard: MembershipCard = {
     format: 'ean13',
     code: '2620000000008',
     details: '',
+    favourite: false,
     createdAt: '2026-12-12T15:00:00.000Z'
 };
 const pancakes: Recipe = {

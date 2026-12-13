@@ -37,6 +37,7 @@ const bonus: MembershipCard = {
     format: 'ean13',
     code: '2620000000008',
     details: '',
+    favourite: false,
     createdAt: '2026-12-12T15:00:00.000Z'
 };
 
@@ -66,7 +67,8 @@ describe('CardSheetComponent', () => {
         select.dispatchEvent(new Event('change'));
         await settle();
     };
-    const chosenFormat = (): string | undefined => sheet.querySelector('.segment.chosen')?.textContent?.trim();
+    const drawnSquare = (): boolean | undefined =>
+        sheet.querySelector('app-card-code svg')?.classList.contains('square');
     const saveButton = (): HTMLButtonElement =>
         sheet.querySelector('app-sheet-actions .btn.primary') as HTMLButtonElement;
 
@@ -85,21 +87,28 @@ describe('CardSheetComponent', () => {
         });
     });
 
-    it('starts a new card at Albert Heijn with its kind of code, and follows the shop while no code is typed', async () => {
+    it("picks the kind of code from what is typed and the shop's usual kind", async () => {
         await open();
-
-        expect(chosenFormat()).toBe('cards.format.ean13');
         expect(saveButton().disabled).toBe(true);
 
-        await choose('lidl');
-        expect(chosenFormat()).toBe('cards.format.qr');
+        type(sheet, '#card-code', '0706 4087 1102 0');
+        await settle();
+        expect(saveButton().disabled).toBe(true);
 
-        type(sheet, '#card-code', 'LIDL-123');
+        await choose('makro');
+        expect(drawnSquare()).toBe(false);
+        saveButton().click();
+        expect(store.save).toHaveBeenLastCalledWith(undefined, expect.objectContaining({ format: 'code128' }));
+
+        await choose('lidl');
+        expect(drawnSquare()).toBe(true);
+
+        type(sheet, '#card-code', 'AB-12');
         await settle();
         await choose('ah');
-
-        expect(chosenFormat()).toBe('cards.format.qr');
-        expect(sheet.querySelector('app-card-code svg')).not.toBeNull();
+        expect(drawnSquare()).toBe(false);
+        saveButton().click();
+        expect(store.save).toHaveBeenLastCalledWith(undefined, expect.objectContaining({ format: 'code128' }));
     });
 
     it('saves only a card whose code fits, and one of another shop only with a name', async () => {
@@ -132,7 +141,7 @@ describe('CardSheetComponent', () => {
 
     it('takes the code and its kind from the scanner and shows the code again', async () => {
         await open();
-        click(sheet, 'button[aria-pressed]:not(.segment)');
+        click(sheet, 'button[aria-pressed]');
         await settle();
         const [block] = await fixture.getDeferBlocks();
         await block.render(DeferBlockState.Complete);
@@ -144,7 +153,7 @@ describe('CardSheetComponent', () => {
         await settle();
 
         expect((sheet.querySelector('#card-code') as HTMLInputElement).value).toBe('ACTION-9');
-        expect(chosenFormat()).toBe('cards.format.qr');
+        expect(drawnSquare()).toBe(true);
         expect(sheet.querySelector('app-card-scanner')).toBeNull();
         expect(sheet.querySelector('app-card-code svg')).not.toBeNull();
     });
@@ -173,23 +182,16 @@ describe('CardSheetComponent', () => {
         expect(events.deleted).toHaveBeenCalledTimes(1);
     });
 
-    it('takes the kind of code that is picked, and hides the scanner again from its button', async () => {
+    it('hides the scanner again from its button', async () => {
         await open();
         type(sheet, '#card-code', 'AB-12');
         await settle();
-        expect(saveButton().disabled).toBe(true);
 
-        click(sheet, '.segment', 2);
-        await settle();
-
-        expect(chosenFormat()).toBe('cards.format.code128');
-        expect(saveButton().disabled).toBe(false);
-
-        click(sheet, 'button[aria-pressed]:not(.segment)');
+        click(sheet, 'button[aria-pressed]');
         await settle();
         expect(sheet.querySelector('app-card-code')).toBeNull();
 
-        click(sheet, 'button[aria-pressed]:not(.segment)');
+        click(sheet, 'button[aria-pressed]');
         await settle();
         expect(sheet.querySelector('app-card-code svg')).not.toBeNull();
     });

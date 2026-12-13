@@ -859,6 +859,29 @@ describe('data routes over HTTP', () => {
         assert.equal((await call<Array<Card>>('GET', '/membership-cards', asGuest)).body.length, 1);
     });
 
+    it('lists the favourite membership cards first, and keeps a favourite through a change that leaves it out', async () => {
+        interface Card {
+            id: number;
+            favourite: boolean;
+        }
+        const bonus = { shop: 'ah', format: 'ean13', code: '2620000000008' };
+        const lidl = { shop: 'lidl', format: 'qr', code: 'LIDL-1' };
+        assert.equal((await call('POST', '/membership-cards', asUser, { ...lidl, favourite: 'yes' })).status, 400);
+
+        const first = await call<Card>('POST', '/membership-cards', asUser, bonus);
+        const second = await call<Card>('POST', '/membership-cards', asUser, { ...lidl, favourite: true });
+        assert.deepEqual([first.body.favourite, second.body.favourite], [false, true]);
+        const order = async (): Promise<Array<number>> =>
+            (await call<Array<Card>>('GET', '/membership-cards', asUser)).body.map((card) => card.id);
+        assert.deepEqual(await order(), [second.body.id, first.body.id]);
+
+        const kept = await call<Card>('PUT', `/membership-cards/${second.body.id}`, asUser, { ...lidl, name: 'werk' });
+        assert.equal(kept.body.favourite, true);
+
+        await call('PUT', `/membership-cards/${second.body.id}`, asUser, { ...lidl, favourite: false });
+        assert.deepEqual(await order(), [first.body.id, second.body.id]);
+    });
+
     it('keeps the agent to its own four routes', async () => {
         assert.equal((await call('GET', '/feedback/settings', asAgent)).status, 200);
         assert.equal(
