@@ -1,52 +1,4 @@
-export const CARD_SHOPS = [
-    'action',
-    'airmiles',
-    'ah',
-    'anwb',
-    'avia',
-    'bijenkorf',
-    'ca',
-    'decathlon',
-    'dekamarkt',
-    'douglas',
-    'ekoplaza',
-    'etos',
-    'gamma',
-    'hm',
-    'hema',
-    'hollandbarrett',
-    'hoogvliet',
-    'hornbach',
-    'hubo',
-    'hunkemoller',
-    'iciparisxl',
-    'ikea',
-    'intersport',
-    'intratuin',
-    'jumbo',
-    'karwei',
-    'kruidvat',
-    'lidl',
-    'louis',
-    'makro',
-    'maxizoo',
-    'mediamarkt',
-    'petsplace',
-    'plus',
-    'poiesz',
-    'praxis',
-    'rituals',
-    'scapino',
-    'shell',
-    'shoeby',
-    'texaco',
-    'vanharen',
-    'vomar',
-    'welkoop',
-    'wefashion',
-    'other'
-] as const;
-export type CardShop = (typeof CARD_SHOPS)[number];
+import { CARD_SHOP_NAMES, CardShop } from './card-shops';
 
 export const CARD_FORMATS = ['ean13', 'ean8', 'code128', 'qr'] as const;
 export type CardFormat = (typeof CARD_FORMATS)[number];
@@ -104,6 +56,10 @@ export function cardCodeFits(format: CardFormat, code: string): boolean {
     }
 
     return code.length > 0 && code.length <= MAX_CARD_CODE_LENGTH;
+}
+
+export function cardTitle({ shop, name }: Pick<MembershipCardInput, 'shop' | 'name'>): string {
+    return [CARD_SHOP_NAMES[shop], name].filter(Boolean).join(' · ');
 }
 
 export function cleanCard(input: MembershipCardInput): MembershipCardInput {

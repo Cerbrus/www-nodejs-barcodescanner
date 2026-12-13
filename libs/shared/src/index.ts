@@ -1,5 +1,6 @@
 export * from './api';
 export * from './barcode-candidates';
+export * from './card-shops';
 export * from './events';
 export * from './list';
 export * from './membership-cards';

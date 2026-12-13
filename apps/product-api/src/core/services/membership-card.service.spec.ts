@@ -26,18 +26,13 @@ describe('the membership card service', () => {
     let rows: Array<MembershipCardEntity>;
     let emitted: Array<AppEvents['membership_card']>;
     let service: MembershipCardService;
-    let order: unknown;
 
     beforeEach(() => {
         rows = [];
         emitted = [];
-        order = undefined;
         const cards = {
-            find: (query: { where: { account: string }; order: unknown }): Promise<Array<MembershipCardEntity>> => {
-                order = query.order;
-
-                return Promise.resolve(rows.filter((row) => row.account === query.where.account));
-            },
+            find: ({ where }: { where: { account: string } }): Promise<Array<MembershipCardEntity>> =>
+                Promise.resolve(rows.filter((row) => row.account === where.account)),
             findOneBy: ({ id, account }: { id: number; account: string }): Promise<MembershipCardEntity | null> =>
                 Promise.resolve(rows.find((row) => row.id === id && row.account === account) ?? null),
             create: (row: MembershipCardEntity): MembershipCardEntity => row,
@@ -89,10 +84,46 @@ describe('the membership card service', () => {
         assert.equal(rows.length, CARD_SHOPS.length);
     });
 
-    it('lists the favourites first, then by age, and keeps a favourite when a change leaves it out', async () => {
+    it('lists the favourites first, each group by its title in Dutch order, the oldest first on a tie', async () => {
+        const card = (shop: MembershipCardInput['shop'], name = '', favourite = false): MembershipCardInput => ({
+            ...bonus,
+            shop,
+            name,
+            format: 'qr',
+            code: 'X-1',
+            details: '',
+            favourite
+        });
+        for (const input of [
+            card('lidl'),
+            card('ah'),
+            card('other', 'bibliotheek'),
+            card('airmiles'),
+            card('ah', 'Werk', true),
+            card('other', 'Écoles'),
+            card('other', 'Bibliotheek'),
+            card('hema', '', true)
+        ]) {
+            await service.create(OWNER, input);
+        }
+
+        assert.deepEqual(
+            (await service.getAll(OWNER)).map((row) => [row.id, row.shop, row.name]),
+            [
+                [5, 'ah', 'Werk'],
+                [8, 'hema', ''],
+                [4, 'airmiles', ''],
+                [2, 'ah', ''],
+                [3, 'other', 'bibliotheek'],
+                [7, 'other', 'Bibliotheek'],
+                [6, 'other', 'Écoles'],
+                [1, 'lidl', '']
+            ]
+        );
+    });
+
+    it('keeps a favourite when a change leaves it out', async () => {
         const card = await service.create(OWNER, { ...bonus, favourite: true });
-        await service.getAll(OWNER);
-        assert.deepEqual(order, { favourite: 'DESC', id: 'ASC' });
 
         const changed = await service.update(OWNER, card.id, { ...bonus, name: 'werk' });
         assert.deepEqual([changed.name, changed.favourite], ['werk', true]);

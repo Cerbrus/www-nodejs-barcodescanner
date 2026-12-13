@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { CARD_SHOPS } from '@barcodescanner/shared';
 
-import { CARD_SHOPS_BY_GROUP, CARD_SHOP_BRANDS, cardTitle } from './card-shops';
+import { CARD_SHOPS_BY_GROUP, CARD_SHOP_BRANDS } from './card-shops';
 
 const SOURCE_FOLDER = join(process.cwd(), 'apps/product-front/src');
 const HEX_COLOUR = /^#[0-9a-f]{6}$/;
@@ -39,11 +39,5 @@ describe('the shops of a membership card', () => {
 
         expect([...grouped].sort()).toEqual([...CARD_SHOPS].sort());
         expect(grouped.at(-1)).toBe('other');
-    });
-
-    it('titles a card by its shop and its own name', () => {
-        expect(cardTitle({ shop: 'ah', name: '' })).toBe('Albert Heijn');
-        expect(cardTitle({ shop: 'hm', name: 'thuis' })).toBe('H&M · thuis');
-        expect(cardTitle({ shop: 'other', name: 'Bibliotheek' })).toBe('Bibliotheek');
     });
 });

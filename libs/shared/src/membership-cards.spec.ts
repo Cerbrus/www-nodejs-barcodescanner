@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { CARD_SHOPS, CARD_SHOP_NAMES } from './card-shops';
 import {
     CARD_FORMATS,
-    CARD_SHOPS,
     MAX_CARD_CODE_LENGTH,
     MAX_CARD_DETAILS_LENGTH,
     MAX_CARD_NAME_LENGTH,
@@ -11,6 +11,7 @@ import {
     MembershipCardInput,
     cardCodeFits,
     cardProblem,
+    cardTitle,
     cleanCard,
     cleanCardCode,
     eanCheckDigit
@@ -55,6 +56,21 @@ describe('the code of a membership card', () => {
         assert.equal(cardCodeFits('qr', 'https://example.com/kaart?é=1'), true);
         assert.equal(cardCodeFits('qr', ''), false);
         assert.equal(cardCodeFits('qr', 'x'.repeat(MAX_CARD_CODE_LENGTH + 1)), false);
+    });
+});
+
+describe('the title of a membership card', () => {
+    it('names every shop but "other"', () => {
+        assert.deepEqual(
+            CARD_SHOPS.filter((shop) => !CARD_SHOP_NAMES[shop]),
+            ['other']
+        );
+    });
+
+    it('is its shop and its own name, or its own name for another shop', () => {
+        assert.equal(cardTitle({ shop: 'ah', name: '' }), 'Albert Heijn');
+        assert.equal(cardTitle({ shop: 'hm', name: 'thuis' }), 'H&M · thuis');
+        assert.equal(cardTitle({ shop: 'other', name: 'Bibliotheek' }), 'Bibliotheek');
     });
 });
 

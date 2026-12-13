@@ -1,6 +1,6 @@
 # 0178. Favourite membership cards, first and larger on the cards page
 
-- Status: accepted
+- Status: accepted, partly changed by [0179](0179-membership-cards-sorted-by-name.md)
 - Date: 2026-12-13
 - Decided by: the owner (2026-12-13: asked to mark cards as favourites so they show at the top of the list; out of four designs chose the star on the card page, with the favourites in a group of their own and space between; of four list views chose the larger favourites with a star on them; of two buttons chose the white pill behind a gold star when a card is a favourite)
 - Changes: nothing; it adds to [0176](0176-membership-cards.md) and [0177](0177-card-code-kind-follows-from-the-code.md).

@@ -3,9 +3,9 @@ import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { finalize } from 'rxjs';
 
-import { MembershipCard } from '@barcodescanner/shared';
+import { MembershipCard, cardTitle } from '@barcodescanner/shared';
 
-import { CARD_SHOP_BRANDS, cardTitle } from '../../card-shops';
+import { CARD_SHOP_BRANDS } from '../../card-shops';
 import { CardCodeComponent } from '../../components/card-code/card-code.component';
 import { CardSheetComponent } from '../../components/card-sheet/card-sheet.component';
 import { DisclosureComponent } from '../../components/disclosure/disclosure.component';

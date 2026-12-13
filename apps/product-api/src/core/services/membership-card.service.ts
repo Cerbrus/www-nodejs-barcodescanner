@@ -2,10 +2,12 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
-import { MembershipCardInput, cardProblem, cleanCard } from '@barcodescanner/shared';
+import { MembershipCardInput, cardProblem, cardTitle, cleanCard } from '@barcodescanner/shared';
 
 import { MembershipCardEntity } from '../../data/entities';
 import { EventsService } from './events.service';
+
+const TITLES = new Intl.Collator('nl', { sensitivity: 'base', numeric: true });
 
 @Injectable()
 export class MembershipCardService {
@@ -14,8 +16,15 @@ export class MembershipCardService {
         private readonly events: EventsService
     ) {}
 
-    public getAll(account: string): Promise<Array<MembershipCardEntity>> {
-        return this.cards.find({ where: { account }, order: { favourite: 'DESC', id: 'ASC' } });
+    public async getAll(account: string): Promise<Array<MembershipCardEntity>> {
+        const cards = await this.cards.find({ where: { account } });
+
+        return cards.sort(
+            (one, other) =>
+                Number(other.favourite) - Number(one.favourite) ||
+                TITLES.compare(cardTitle(one), cardTitle(other)) ||
+                one.id - other.id
+        );
     }
 
     public async create(account: string, input: MembershipCardInput): Promise<MembershipCardEntity> {
