@@ -10,7 +10,7 @@ One record per decision, in the MADR layout. Read this page first; open a record
 - Each record has: status, date, who decided, context, the options weighed, the decision, the consequences. "Not recorded" means the old text did not say.
 - Records marked "found afterwards" are choices that were made but never written down; their date and the person who decided are not known. Their source is named in the context.
 - To change a decision: add the new record, mark the old one, add a row here, then change the affected documents.
-- Number the next record 0180 or higher: the highest number plus one.
+- Number the next record 0181 or higher: the highest number plus one.
 
 ## Product
 
@@ -60,6 +60,7 @@ One record per decision, in the MADR layout. Read this page first; open a record
 | [0177](0177-card-code-kind-follows-from-the-code.md)  | The kind of a card's code follows from the code; five more shops; every shop has a logo               | accepted                         | 2026-12-13   |
 | [0178](0178-favourite-membership-cards.md)            | Favourite membership cards, first and larger on the cards page                                        | accepted, partly changed by 0179 | 2026-12-13   |
 | [0179](0179-membership-cards-sorted-by-name.md)       | Membership cards are sorted by name                                                                   | accepted                         | 2026-12-14   |
+| [0180](0180-card-tiles-take-the-theme.md)             | Card tiles take the theme, with the logo as a sticker                                                 | accepted                         | 2026-12-14   |
 
 ## Scanner and sounds
 

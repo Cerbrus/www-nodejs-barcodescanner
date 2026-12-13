@@ -43,6 +43,13 @@ describe('CardsPage', () => {
         expect(texts(page, '.empty')).toEqual(['cards.empty']);
     });
 
+    it('holds the filter that outlines each logo as a sticker, hidden from screen readers', () => {
+        const filters = page.querySelector('svg.filters');
+
+        expect(filters?.getAttribute('aria-hidden')).toBe('true');
+        expect(filters?.querySelector('filter#card-sticker feMorphology')?.getAttribute('operator')).toBe('dilate');
+    });
+
     it('shows each card in the colour and with the logo of its shop, linked to its own page', () => {
         cards.set([
             card(1),

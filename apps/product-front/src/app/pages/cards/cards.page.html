@@ -1,3 +1,15 @@
+<svg class="filters" aria-hidden="true" focusable="false">
+    <filter id="card-sticker">
+        <feMorphology in="SourceAlpha" operator="dilate" radius="1" result="edge" />
+        <feFlood class="sticker-edge" />
+        <feComposite in2="edge" operator="in" result="outline" />
+        <feMerge>
+            <feMergeNode in="outline" />
+            <feMergeNode in="SourceGraphic" />
+        </feMerge>
+    </filter>
+</svg>
+
 <div class="page">
     <app-back-link path="/list" label="nav.list" />
     <div class="mb-3 flex items-center justify-between gap-2">
