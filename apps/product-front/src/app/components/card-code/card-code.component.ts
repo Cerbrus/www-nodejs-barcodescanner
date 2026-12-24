@@ -42,6 +42,7 @@ export class CardCodeComponent {
     public readonly format = input.required<CardFormat>();
     public readonly code = input.required<string>();
     public readonly label = input.required<string>();
+    public readonly asBytes = input(false);
 
     protected readonly drawing = computed<Drawing | undefined>(() => {
         const format = this.format();
@@ -50,6 +51,8 @@ export class CardCodeComponent {
             return undefined;
         }
 
-        return format === 'qr' ? qrDrawing(qrModules(code)) : linearDrawing(linearModules(format, code));
+        return format === 'qr'
+            ? qrDrawing(qrModules(code, this.asBytes()))
+            : linearDrawing(linearModules(format, code));
     });
 }

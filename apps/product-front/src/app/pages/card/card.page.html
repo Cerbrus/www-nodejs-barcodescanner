@@ -28,7 +28,7 @@
             <img class="logo" [src]="logo" [alt]="brand()?.name" />
         }
         <h1 class="title" [class.sr-only]="brand()?.logo && !shown.name">{{ shown.name || title() }}</h1>
-        <app-card-code [format]="shown.format" [code]="shown.code" [label]="title()" />
+        <app-card-code [format]="shown.format" [code]="shown.code" [label]="title()" [asBytes]="olderQr()" />
         <p class="number">{{ shown.code }}</p>
     </div>
 
@@ -40,6 +40,21 @@
             @if (detailsOpen()) {
                 <app-markdown class="mt-2 block" [text]="shown.details" />
             }
+        </div>
+    }
+
+    @if (shown.format === 'qr') {
+        <div class="bar foot">
+            <button
+                type="button"
+                class="btn older-qr"
+                [class.on]="olderQr()"
+                [attr.aria-pressed]="olderQr()"
+                [attr.aria-label]="'cards.olderQr' | translate"
+                (click)="olderQr.set(!olderQr())"
+            >
+                <app-icon name="swap_horiz" />
+            </button>
         </div>
     }
 

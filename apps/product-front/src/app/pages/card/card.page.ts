@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, numberAttribute, signal } from '@angular/core';
+import {
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    inject,
+    input,
+    linkedSignal,
+    numberAttribute,
+    signal
+} from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { finalize } from 'rxjs';
@@ -46,6 +55,7 @@ export class CardPage {
         return card ? cardTitle(card) : '';
     });
 
+    protected readonly olderQr = linkedSignal({ source: this.id, computation: () => false });
     protected readonly editing = signal(false);
     protected readonly detailsOpen = signal(false);
     protected readonly busy = signal(false);

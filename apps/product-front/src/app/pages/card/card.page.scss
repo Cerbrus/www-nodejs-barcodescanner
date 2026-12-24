@@ -13,6 +13,15 @@
     width: 100%;
     max-width: 720px;
     margin: 0 auto;
+
+    &.foot {
+        margin-top: auto;
+    }
+}
+
+.older-qr.on {
+    background: var(--print-ink);
+    color: var(--print-paper);
 }
 
 .actions {

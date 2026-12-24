@@ -567,6 +567,7 @@
         "code": "Code",
         "details": "Details",
         "favourite": "Favourite",
+        "olderQr": "Older QR code",
         "scan": "Read with the camera or from a picture",
         "fromPicture": "From a picture",
         "deleteConfirm": "Delete this card?",

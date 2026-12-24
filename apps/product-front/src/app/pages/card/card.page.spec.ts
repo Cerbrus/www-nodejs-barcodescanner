@@ -70,6 +70,36 @@ describe('CardPage', () => {
         expect(page.querySelector('app-card-code svg')?.classList.contains('square')).toBe(true);
     });
 
+    it('switches a QR code to the older drawing and back, and starts with the new one on every card', () => {
+        const drawing = (): string | null | undefined => page.querySelector('app-card-code path')?.getAttribute('d');
+        const toggle = (): HTMLButtonElement => page.querySelector('button.older-qr') as HTMLButtonElement;
+        cards.update((all) => [...all, { ...all[1], id: 6 }]);
+        open(5);
+        const packed = drawing();
+
+        expect(toggle().getAttribute('aria-pressed')).toBe('false');
+        toggle().click();
+        fixture.detectChanges();
+        expect(toggle().getAttribute('aria-pressed')).toBe('true');
+        expect(drawing()).not.toBe(packed);
+
+        toggle().click();
+        fixture.detectChanges();
+        expect(drawing()).toBe(packed);
+
+        toggle().click();
+        fixture.componentRef.setInput('id', '6');
+        fixture.detectChanges();
+        expect(toggle().getAttribute('aria-pressed')).toBe('false');
+        expect(drawing()).toBe(packed);
+    });
+
+    it('has no switch on a barcode', () => {
+        open(4);
+
+        expect(page.querySelector('button.older-qr')).toBeNull();
+    });
+
     it('marks the card as a favourite from the star, which is pressed and filled for a favourite', () => {
         const answer = new Subject<MembershipCard>();
         setFavourite.mockReturnValue(answer);

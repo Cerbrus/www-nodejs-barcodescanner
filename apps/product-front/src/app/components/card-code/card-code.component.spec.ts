@@ -6,7 +6,8 @@ import {
     DecodeHintType,
     HybridBinarizer,
     MultiFormatReader,
-    RGBLuminanceSource
+    RGBLuminanceSource,
+    ResultMetadataType
 } from '@zxing/library';
 
 import { CardFormat } from '@barcodescanner/shared';
@@ -25,7 +26,12 @@ interface Read {
     format: BarcodeFormat;
 }
 
-function decode(rows: Array<Array<boolean>>, quietZone: number): Read {
+interface Decoded extends Read {
+    bytes: Array<number>;
+    level: string;
+}
+
+function decodeFully(rows: Array<Array<boolean>>, quietZone: number): Decoded {
     const width = (rows[0].length + quietZone * 2) * PIXELS_A_MODULE;
     const height = (rows.length + quietZone * 2) * PIXELS_A_MODULE;
     const pixels = new Uint8ClampedArray(width * height).fill(WHITE);
@@ -44,7 +50,18 @@ function decode(rows: Array<Array<boolean>>, quietZone: number): Read {
     reader.setHints(new Map<DecodeHintType, unknown>([[DecodeHintType.POSSIBLE_FORMATS, FORMATS]]));
     const result = reader.decode(new BinaryBitmap(new HybridBinarizer(new RGBLuminanceSource(pixels, width, height))));
 
-    return { text: result.getText(), format: result.getBarcodeFormat() };
+    return {
+        text: result.getText(),
+        format: result.getBarcodeFormat(),
+        bytes: Array.from(result.getRawBytes() ?? []),
+        level: String(result.getResultMetadata()?.get(ResultMetadataType.ERROR_CORRECTION_LEVEL))
+    };
+}
+
+function decode(modules: Array<Array<boolean>>, quietZone: number): Read {
+    const { text, format } = decodeFully(modules, quietZone);
+
+    return { text, format };
 }
 
 function readLinear(format: Exclude<CardFormat, 'qr'>, code: string): Read {
@@ -95,6 +112,29 @@ describe('CardCodeComponent', () => {
     it('draws a QR code that reads back, accents included', () => {
         expect(decode(qrModules('LIDL-123 é€'), 4)).toEqual({ text: 'LIDL-123 é€', format: BarcodeFormat.QR_CODE });
     });
+
+    it('packs a letter and a long number in a QR code the way the shop does', () => {
+        const { text, bytes, level } = decodeFully(qrModules('L1234567890128'), 4);
+
+        expect(text).toBe('L1234567890128');
+        expect(level).toBe('L');
+        expect(bytes.slice(0, 4)).toEqual([0x20, 0x0a, 0xa2, 0x06]);
+    });
+
+    it('can still write the whole text as bytes, with more error correction', () => {
+        const { text, bytes, level } = decodeFully(qrModules('L1234567890128', true), 4);
+
+        expect(text).toBe('L1234567890128');
+        expect(level).toBe('M');
+        expect(bytes[0] >> 4).toBe(4);
+    });
+
+    it.each(['1', '1234567890128', 'ABC 12-34', 'abc1234567def', 'é1234567890😀', 'a\nb', '12345678\n'])(
+        'draws a QR code that reads back whatever its parts are: %j',
+        (code) => {
+            expect(decode(qrModules(code), 4)).toEqual({ text: code, format: BarcodeFormat.QR_CODE });
+        }
+    );
 
     it('shows a barcode as a wide picture and a QR code as a square one, named by its label', () => {
         const barcode = show('ean13', '2620000000008').querySelector('svg') as SVGElement;

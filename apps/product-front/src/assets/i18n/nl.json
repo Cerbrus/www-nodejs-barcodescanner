@@ -567,6 +567,7 @@
         "code": "Code",
         "details": "Details",
         "favourite": "Favoriet",
+        "olderQr": "Oudere QR-code",
         "scan": "Lezen met de camera of uit een afbeelding",
         "fromPicture": "Uit een afbeelding",
         "deleteConfirm": "Deze kaart verwijderen?",
