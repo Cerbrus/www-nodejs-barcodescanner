@@ -142,6 +142,8 @@ A pull request lands through the owner's approval, not through a merge by hand. 
 
 Every pull request gets its labels by itself, from `.github/scripts/pull-request-labels.sh`: `area: ...` for the parts it touches, `migration`, `no deploy` (landing it publishes no version) and `lands by hand` (a workflow file or a fork: the train refuses it, merge it by rebase yourself), and for a pull request that closes an issue that issue's `bug` or `enhancement`, `complexity: ...` and `severity: ...`. The release train adds `train: on board`, `train: left behind` or `train: derailed`, so `label:"train: left behind"` lists what is stuck. A label set by hand that is not one of these stays. The labels are set again at every push, when the body changes and each time the train looks at the pull request; a label of these kinds that you remove by hand comes back.
 
+GitHub blocks the trigger `pull_request_target` on public repositories by default, and a blocked workflow ends in a startup failure. An Actions policy of this repository (Settings, Actions, Policies: "Labels workflow may use pull_request_target") allows it for `pull-request-labels.yml` only. That workflow runs the script from `master` and never the pull request's code; another workflow with this trigger needs its own policy.
+
 ## Settings (`.env`)
 
 `install.sh` copies `deployment/env.template` to `.env` once; updates never overwrite it. The app reads the whole file; the hardware agent gets only its own settings, through the compose file.
